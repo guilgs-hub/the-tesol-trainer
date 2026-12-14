@@ -43,6 +43,8 @@
 
   function liveBar(text, button, tone) {
     var bar = $('#liveBar'); if (!bar) return;
+    var slot = document.getElementById('ttActions');
+    if (slot && bar.parentNode !== slot) slot.insertBefore(bar, slot.firstChild);
     bar.hidden = false;
     bar.className = 'livebar' + (tone ? ' ' + tone : '');
     $('#liveText').innerHTML = text;
@@ -72,7 +74,7 @@
     }
     if (e.type === 'closed') {
       live.on = false;
-      liveBar('The class has ended. Your answers stay on this screen.', null, 'done');
+      liveBar('Class ended', null, 'done');
       renderTask();
     }
   }
@@ -83,7 +85,7 @@
       var s = await P.live.host(lessonKey(), liveEvent);
       live.on = true; live.role = 'teacher';
       try { sessionStorage.setItem('tt:live', JSON.stringify({ id: s.id, role: 'teacher', code: s.join_code })); } catch (e) {}
-      liveBar('Class open – learners join with <b>' + esc(s.join_code) + '</b>', 'End class', 'on');
+      liveBar('Code <b>' + esc(s.join_code) + '</b>', 'End class', 'on');
       try { window.open('../../live.html?session=' + encodeURIComponent(s.id), '_blank', 'noopener'); } catch (err) {}
     } catch (err) {
       liveBar('Could not start the class: ' + esc(err && err.message ? err.message : 'unknown'), 'Try again', 'warn');
@@ -98,7 +100,7 @@
       await P.live.join(code.trim(), liveEvent);
       live.on = true; live.role = 'learner'; live.sent = {};
       try { sessionStorage.setItem('tt:live', JSON.stringify({ id: (P.live.session || {}).id, role: 'learner', code: code.trim() })); } catch (e) {}
-      liveBar('You are in the class. Your teacher moves between the tasks.', 'Leave', 'on');
+      liveBar('In class', 'Leave', 'on');
       renderTask();
       liveSend();
     } catch (err) {
@@ -129,8 +131,8 @@
     live.role = profile.role === 'teacher' ? 'teacher' : 'learner';
     if (live.on) return;
     liveBar(live.role === 'teacher'
-      ? 'Run this lesson as a live class and your learners follow on their screens.'
-      : 'Your teacher can give you a code to join this lesson live.',
+      ? ''
+      : '',
       live.role === 'teacher' ? 'Start live class' : 'Join a class');
   }
 

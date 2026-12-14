@@ -41,28 +41,43 @@
   function block() {
     var p = document.getElementById('ttAssign');
     if (p) return p;
-    p = document.createElement('details');
+    p = document.createElement('div');
     p.id = 'ttAssign';
     p.className = 'tt-assign';
-    p.innerHTML = '<summary><span class="ttl"></span><span class="n"></span></summary>' +
+    p.hidden = true;
+    p.innerHTML = '<div class="hd"><b class="ttl"></b><button class="x" type="button">&times;</button></div>' +
                   '<div class="who"></div><p class="note"></p>';
-    var a = anchor();
-    a.parent.insertBefore(p, a.before);
-    p.addEventListener('toggle', function () { if (p.open) fill(); });
+    document.body.appendChild(p);
+    p.querySelector('.x').onclick = function () { p.hidden = true; };
     return p;
   }
 
+  function trigger() {
+    var b = document.getElementById('ttAssignBtn');
+    if (b) return b;
+    b = document.createElement('button');
+    b.id = 'ttAssignBtn';
+    b.type = 'button';
+    b.className = 'tt-act';
+    b.innerHTML = 'Assign to <span class="n"></span>';
+    var slot = document.getElementById('ttActions');
+    if (slot) slot.appendChild(b);
+    else document.body.insertBefore(b, document.body.firstChild);
+    b.onclick = function () {
+      var p = block();
+      p.hidden = !p.hidden;
+      if (!p.hidden) fill();
+    };
+    return b;
+  }
+
   function place() {
-    var p = document.getElementById('ttAssign');
-    var a = anchor();
-    if (!p) { if (key) show(); return; }
-    if (p.parentNode !== a.parent || p.nextSibling !== a.before) {
-      a.parent.insertBefore(p, a.before);
-    }
+    if (key) trigger();
   }
 
   async function fill() {
     var p = block();
+    p.querySelector('.ttl').textContent = key ? 'Assign \u201c' + key.title + '\u201d to' : 'Assign to';
     var box = p.querySelector('.who');
     box.textContent = 'Loading\u2026';
     try {
@@ -106,22 +121,25 @@
   }
 
   function count() {
-    var p = document.getElementById('ttAssign');
-    if (!p) return;
+    var b = document.getElementById('ttAssignBtn');
+    if (!b) return;
     var n = Object.keys(given).length;
-    p.querySelector('.n').textContent = n ? n + ' assigned' : 'nobody yet';
+    b.querySelector('.n').textContent = n ? n : '';
+    b.classList.toggle('has', !!n);
   }
 
   function show() {
-    var p = block();
-    p.hidden = false;
-    p.querySelector('.ttl').textContent = 'Assign \u201c' + key.title + '\u201d to';
-    place();
-    if (p.open) fill(); else count();
+    trigger();
+    var p = document.getElementById('ttAssign');
+    if (p) p.querySelector('.ttl').textContent = 'Assign \u201c' + key.title + '\u201d to';
+    count();
+    if (p && !p.hidden) fill();
   }
   function hide() {
+    var b = document.getElementById('ttAssignBtn');
+    if (b && b.parentNode) b.parentNode.removeChild(b);
     var p = document.getElementById('ttAssign');
-    if (p) { p.hidden = true; p.open = false; }
+    if (p) p.hidden = true;
   }
 
   async function boot() {

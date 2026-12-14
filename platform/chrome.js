@@ -22,6 +22,7 @@
         '<img src="' + up + 'logo.png" alt="The TESOL Trainer">' +
       '</a>' +
       '<span class="tt-sp"></span>' +
+      '<span class="tt-actions" id="ttActions"></span>' +
       '<a class="tt-back" href="' + up + 'index.html">All courses</a>';
     document.body.insertBefore(band, document.body.firstChild);
     document.documentElement.classList.add('tt-chromed');

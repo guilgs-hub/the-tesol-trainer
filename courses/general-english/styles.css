@@ -494,3 +494,21 @@ body.following .tabs .tab{opacity:.55; cursor:default}
 body.following .tabs .tab[aria-selected="true"]{opacity:1}
 body.following .navbtns{display:none}
 @media print{.livebar{display:none!important}}
+
+
+/* the live controls live in the platform band */
+.tt-band .livebar{
+  display:flex; align-items:center; gap:8px; padding:0; background:none; border:0;
+  font-size:.82rem; color:rgba(255,255,255,.88);
+}
+.tt-band .livebar .live-sp{display:none}
+.tt-band .livebar b{color:#e6b370}
+.tt-band .livebar .livedot{background:rgba(255,255,255,.45)}
+.tt-band .livebar.on{background:none; color:rgba(255,255,255,.9)}
+.tt-band .livebar.on .livedot{background:#8fd6a6}
+.tt-band .livebar.warn{background:none; color:#ffd9d2}
+.tt-band .livebar .btn.ghost.sm{
+  border:1px solid rgba(255,255,255,.45); color:#fff; background:transparent;
+  padding:7px 15px; border-radius:999px; font-size:.82rem; font-weight:600; white-space:nowrap;
+}
+.tt-band .livebar .btn.ghost.sm:hover{background:rgba(255,255,255,.14)}

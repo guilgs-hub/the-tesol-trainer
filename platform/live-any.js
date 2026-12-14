@@ -10,6 +10,13 @@
      here we only add what it does not send: clicks and opened panels */
   var watchOnly = !!window.TTL_LESSONS;
 
+  /* Pages that are the teacher's own: answer keys, scripts, printable sheets.
+     A class must never be started from one, because the page the teacher is on
+     is the page the learners are sent to. */
+  var TEACHER_ONLY = /(^|\/)(key|script|share|print|sheet)\.html$/i;
+  var privatePage = TEACHER_ONLY.test(location.pathname) ||
+                    /[?&]v=teacher\b/.test(location.search);
+
   var KEY = 'tt:live';
   /* the path only: a query string can carry the teacher's own view of a page
      (an answer key, a printable sheet) and must not travel to the learners */
@@ -36,13 +43,13 @@
   function bar(text, button, tone) {
     var el = document.getElementById('ttLive');
     if (!el) {
-      el = document.createElement('div');
+      el = document.createElement('span');
       el.id = 'ttLive';
       el.className = 'tt-live';
       el.innerHTML = '<span class="dot"></span><span class="txt"></span>' +
-                     '<span class="sp"></span><button type="button"></button>';
-      var band = document.querySelector('.tt-band');
-      if (band && band.parentNode) band.parentNode.insertBefore(el, band.nextSibling);
+                     '<button type="button"></button>';
+      var slot = document.getElementById('ttActions');
+      if (slot) slot.appendChild(el);
       else document.body.insertBefore(el, document.body.firstChild);
     }
     el.className = 'tt-live' + (tone ? ' ' + tone : '');
@@ -161,7 +168,7 @@
       keep(mine);
       await TT.live.setPage(here);
       bar.action = stop;
-      bar('Class open — learners join with <b>' + s.join_code + '</b>', 'End class', 'on');
+      bar('Code <b>' + s.join_code + '</b>', 'End class', 'on');
       try { window.open(up() + 'live.html?session=' + encodeURIComponent(s.id), '_blank', 'noopener'); } catch (e) {}
     } catch (err) {
       bar('Could not start the class: ' + (err && err.message ? err.message : 'unknown'), 'Try again', 'warn');
@@ -175,7 +182,7 @@
       mine = { id: s.id, role: 'learner', code: s.join_code };
       keep(mine);
       bar.action = leave;
-      bar('You are in the class.', 'Leave', 'on');
+      bar('In class', 'Leave', 'on');
       if (s.current_page && s.current_page !== here) {
         location.href = up().replace(/\/$/, '') + s.current_page;
       }
@@ -197,16 +204,17 @@
   function idle() {
     if (me && me.role === 'teacher') {
       bar.action = start;
-      bar('Run this page as a live class.', 'Start live class');
+      bar('', 'Start live class');
     } else {
       bar.action = join;
-      bar('Your teacher can give you a code to join.', 'Join a class');
+      bar('', 'Join a class');
     }
   }
 
   /* ------------------------------------------------------------- startup */
   async function boot() {
     if (!window.TT || !TT.auth || !TT.auth.configured || !TT.live) return;
+    if (privatePage) return;
     if (watchOnly) {
       /* follow the session the engine started, so clicks still travel */
       var w = saved();
@@ -224,10 +232,10 @@
         if (s.role === 'teacher') {
           await TT.live.setPage(here);
           bar.action = stop;
-          bar('Class open — learners join with <b>' + row.join_code + '</b>', 'End class', 'on');
+          bar('Code <b>' + row.join_code + '</b>', 'End class', 'on');
         } else {
           bar.action = leave;
-          bar('You are in the class.', 'Leave', 'on');
+          bar('In class', 'Leave', 'on');
         }
         return;
       } catch (e) { keep(null); }

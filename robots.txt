@@ -1,0 +1,5 @@
+# Crawling is allowed on purpose: a crawler must be able to fetch a page to
+# read its noindex header. "Disallow: /" would hide the pages without ever
+# telling search engines not to list them.
+User-agent: *
+Allow: /

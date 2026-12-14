@@ -1,0 +1,132 @@
+/* The live classroom.
+   The teacher opens a lesson and starts a session; learners join with a code.
+   The teacher's current task is pushed to every learner, and whatever the
+   learners type comes back to the teacher. Nothing here is meant to be kept:
+   a session is wiped when it ends, after the teacher exports the record. */
+window.TT = window.TT || {};
+(function () {
+  'use strict';
+
+  function code4() {
+    var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
+    for (var i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)];
+    return s;
+  }
+
+  TT.live = {
+    session: null,
+    channel: null,
+    role: null,
+
+    /* ---------------- teacher ---------------- */
+    async host(lessonKey, onEvent) {
+      var c = TT.sb(); if (!c) throw new Error('Not connected.');
+      var s = await TT.auth.session(); if (!s) throw new Error('Sign in first.');
+      var join = code4();
+      var r = await c.from('live_sessions').insert({
+        teacher_id: s.user.id, lesson_key: lessonKey, join_code: join,
+        current_task: 0, is_open: true
+      }).select().single();
+      if (r.error) throw r.error;
+      this.session = r.data; this.role = 'teacher';
+      this._listen(c, r.data.id, onEvent);
+      return r.data;
+    },
+
+    /* the teacher moves: everyone follows */
+    async setTask(index) {
+      if (!this.session || this.role !== 'teacher') return;
+      var c = TT.sb();
+      this.session.current_task = index;
+      await c.from('live_sessions').update({ current_task: index }).eq('id', this.session.id);
+      if (this.channel) this.channel.send({ type: 'broadcast', event: 'task', payload: { index: index } });
+    },
+
+    async close() {
+      if (!this.session) return;
+      var c = TT.sb();
+      await c.from('live_sessions').update({ is_open: false }).eq('id', this.session.id);
+      if (this.channel) { await c.removeChannel(this.channel); this.channel = null; }
+    },
+
+    /* everything the class typed, for the end-of-lesson PDF */
+    async record() {
+      if (!this.session) return [];
+      var c = TT.sb();
+      var r = await c.from('live_answers')
+        .select('user_id, task_key, item_key, value, updated_at, profiles ( full_name )')
+        .eq('session_id', this.session.id).order('updated_at');
+      return r.error ? [] : r.data;
+    },
+
+    /* wipe the session's answers once the teacher has the PDF */
+    async wipe() {
+      if (!this.session) return;
+      var c = TT.sb();
+      await c.from('live_answers').delete().eq('session_id', this.session.id);
+    },
+
+    /* ---------------- learner ---------------- */
+    async join(joinCode, onEvent) {
+      var c = TT.sb(); if (!c) throw new Error('Not connected.');
+      var s = await TT.auth.session(); if (!s) throw new Error('Sign in first.');
+      var r = await c.from('live_sessions').select('*')
+        .eq('join_code', joinCode.toUpperCase()).eq('is_open', true).maybeSingle();
+      if (r.error || !r.data) throw new Error('No open class with that code.');
+      this.session = r.data; this.role = 'learner';
+      await c.from('live_participants').upsert(
+        { session_id: r.data.id, user_id: s.user.id, last_seen: new Date().toISOString() },
+        { onConflict: 'session_id,user_id' });
+      this._listen(c, r.data.id, onEvent);
+      return r.data;
+    },
+
+    /* a learner's answer travels to the teacher as they type */
+    async answer(taskKey, itemKey, value) {
+      if (!this.session || this.role !== 'learner') return;
+      var c = TT.sb();
+      var s = await TT.auth.session(); if (!s) return;
+      await c.from('live_answers').upsert({
+        session_id: this.session.id, user_id: s.user.id,
+        task_key: String(taskKey), item_key: String(itemKey),
+        value: String(value == null ? '' : value), updated_at: new Date().toISOString()
+      }, { onConflict: 'session_id,user_id,task_key,item_key' });
+    },
+
+    /* ---------------- shared ---------------- */
+    _listen(c, sessionId, onEvent) {
+      var self = this;
+      var ch = c.channel('live:' + sessionId, { config: { presence: { key: String(Date.now()) } } });
+
+      ch.on('broadcast', { event: 'task' }, function (m) {
+        if (self.role === 'learner' && onEvent) onEvent({ type: 'task', index: m.payload.index });
+      });
+      ch.on('postgres_changes',
+        { event: '*', schema: 'public', table: 'live_sessions', filter: 'id=eq.' + sessionId },
+        function (p) {
+          if (!p.new) return;
+          self.session = p.new;
+          if (self.role === 'learner' && onEvent) {
+            if (!p.new.is_open) onEvent({ type: 'closed' });
+            else onEvent({ type: 'task', index: p.new.current_task });
+          }
+        });
+      ch.on('postgres_changes',
+        { event: '*', schema: 'public', table: 'live_answers', filter: 'session_id=eq.' + sessionId },
+        function (p) {
+          if (self.role === 'teacher' && onEvent) onEvent({ type: 'answer', row: p.new });
+        });
+      ch.on('presence', { event: 'sync' }, function () {
+        if (self.role === 'teacher' && onEvent) onEvent({ type: 'roster', state: ch.presenceState() });
+      });
+
+      ch.subscribe(async function (status) {
+        if (status !== 'SUBSCRIBED') return;
+        var s = await TT.auth.session();
+        var p = await TT.auth.profile();
+        ch.track({ user_id: s ? s.user.id : null, name: p ? p.full_name : 'Learner', role: self.role });
+      });
+      this.channel = ch;
+    }
+  };
+})();

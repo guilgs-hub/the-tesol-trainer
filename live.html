@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Live class — The TESOL Trainer</title>
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="platform/platform.css">
+<style>
+  .grid{display:grid; gap:20px; grid-template-columns:260px 1fr; align-items:start}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .code{font-family:"Zilla Slab",Georgia,serif; font-size:2.4rem; letter-spacing:.14em;
+    color:var(--rust); text-align:center; margin:6px 0 2px}
+  .codehint{text-align:center; font-size:.8rem; color:var(--muted); margin-bottom:18px}
+  .roster{list-style:none; margin:0; padding:0; font-size:.9rem}
+  .roster li{padding:7px 0; border-bottom:1px solid var(--line); display:flex; gap:8px; align-items:center}
+  .dot{width:8px; height:8px; border-radius:50%; background:var(--deep); flex:none}
+  table{width:100%; border-collapse:collapse; font-size:.88rem}
+  th,td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{font-size:.74rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+  td.val{font-weight:500}
+  .rowbtns{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
+  .rowbtns .btn{width:auto; padding:10px 16px}
+  .fresh{animation:flash 1.2s ease-out}
+  @keyframes flash{from{background:var(--cream)}to{background:transparent}}
+  @media print{
+    .masthead{border-bottom:2px solid #000} .rowbtns,.roster,footer,.sidecard{display:none!important}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <img src="logo.png" alt="The TESOL Trainer">
+    <div><div class="name">Live class</div><div class="tag" id="lessonName">—</div></div>
+    <div class="spacer"></div>
+    <div class="who"><a href="index.html" style="font-size:.86rem">&larr; Courses</a></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="msg" id="msg"></div>
+    <div class="grid">
+
+      <aside class="card sidecard">
+        <div class="code" id="code">····</div>
+        <div class="codehint">Learners join with this code</div>
+        <h2 style="font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">In the class</h2>
+        <ul class="roster" id="roster"><li style="color:var(--muted);border:0">Nobody yet</li></ul>
+      </aside>
+
+      <section class="card">
+        <h2 style="font-size:1.1rem;margin-bottom:4px">What they are typing</h2>
+        <p style="color:var(--muted);font-size:.86rem;margin:0 0 16px">
+          Answers appear here as learners type them.</p>
+        <table>
+          <thead><tr><th>Learner</th><th>Task</th><th>Item</th><th>Answer</th></tr></thead>
+          <tbody id="answers"><tr><td colspan="4" style="color:var(--muted)">Nothing yet</td></tr></tbody>
+        </table>
+        <div class="rowbtns">
+          <button class="btn" id="print">Save as PDF</button>
+          <button class="btn ghost" id="end">End class and clear answers</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap"><span>&copy; The TESOL Trainer</span></div></footer>
+
+<script src="platform/vendor/supabase.js"></script>
+<script src="platform/config.js"></script>
+<script src="platform/auth.js"></script>
+<script src="platform/live.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var names = {}, rows = {};
+
+  function say(t, k) { var m = $('msg'); m.textContent = t; m.className = 'msg ' + (k || 'err'); }
+
+  function paintRoster(state) {
+    var list = [];
+    Object.keys(state || {}).forEach(function (k) {
+      (state[k] || []).forEach(function (p) {
+        if (p.role === 'learner' && p.user_id) { names[p.user_id] = p.name; list.push(p); }
+      });
+    });
+    var ul = $('roster');
+    ul.textContent = '';
+    if (!list.length) { ul.innerHTML = '<li style="color:var(--muted);border:0">Nobody yet</li>'; return; }
+    list.forEach(function (p) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="dot"></span><span></span>';
+      li.querySelector('span:last-child').textContent = p.name || 'Learner';
+      ul.appendChild(li);
+    });
+  }
+
+  function paintAnswer(r) {
+    if (!r) return;
+    var key = r.user_id + '|' + r.task_key + '|' + r.item_key;
+    var tb = $('answers');
+    if (rows.first !== true) { tb.textContent = ''; rows.first = true; }
+    var tr = rows[key];
+    if (!tr) {
+      tr = document.createElement('tr');
+      tr.innerHTML = '<td class="nm"></td><td class="tk"></td><td class="it"></td><td class="val"></td>';
+      tb.appendChild(tr);
+      rows[key] = tr;
+    }
+    tr.querySelector('.nm').textContent = names[r.user_id] || 'Learner';
+    tr.querySelector('.tk').textContent = r.task_key;
+    tr.querySelector('.it').textContent = r.item_key;
+    tr.querySelector('.val').textContent = r.value;
+    tr.classList.remove('fresh'); void tr.offsetWidth; tr.classList.add('fresh');
+  }
+
+  function onEvent(e) {
+    if (e.type === 'roster') paintRoster(e.state);
+    if (e.type === 'answer') paintAnswer(e.row);
+  }
+
+  async function start() {
+    if (!TT.auth.configured) {
+      say('The live classroom needs the Supabase settings in platform/config.js.', 'err');
+      return;
+    }
+    var session = await TT.auth.guard();
+    if (!session) return;
+    var profile = await TT.auth.profile();
+    if (!profile || profile.role !== 'teacher') { say('Only a teacher can host a class.', 'err'); return; }
+
+    var lessonKey = new URLSearchParams(location.search).get('lesson') || '';
+    if (!lessonKey) { say('Open a lesson and press "Start live class" there.', 'err'); return; }
+    $('lessonName').textContent = lessonKey;
+
+    try {
+      var s = await TT.live.host(lessonKey, onEvent);
+      $('code').textContent = s.join_code;
+    } catch (err) {
+      say(err && err.message ? err.message : 'Could not start the class.', 'err');
+    }
+  }
+
+  $('print').addEventListener('click', function () { window.print(); });
+
+  $('end').addEventListener('click', async function () {
+    if (!confirm('End the class and clear what the learners typed? Save the PDF first.')) return;
+    await TT.live.close();
+    await TT.live.wipe();
+    say('Class ended and answers cleared.', 'ok');
+  });
+
+  window.addEventListener('beforeunload', function () { TT.live.close(); });
+
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+# The TESOL Trainer — platform
+
+A static site: plain HTML, CSS and JavaScript, no build step. Netlify (or any
+static host) serves the folder as it is. Supabase handles sign-in, progress and
+the live classroom.
+
+```
+index.html                  sign-in, then the learner's courses
+live.html                   the teacher's live-class console
+platform/config.js          the two Supabase values — fill these in
+platform/auth.js            sign-in, profile, who may open which course
+platform/progress.js        saves answers (falls back to this browser)
+platform/live.js            the live classroom
+platform/platform.css       shell styling
+db/schema.sql               the whole database: run once in Supabase
+courses/general-english/    the lesson library (three lessons, by CEFR level)
+courses/cae/                C1 Advanced — not moved in yet
+courses/tkt/                TKT — prepared in the database, no content yet
+logo.png
+```
+
+## Setting it up
+
+**1. Supabase.**  Create a project at supabase.com. Open Database → SQL editor,
+paste `db/schema.sql`, run it. Then Project settings → API: copy the project URL
+and the **anon** key into `platform/config.js`. The anon key is meant to sit in
+front-end code. The `service_role` key never goes in this repo.
+
+**2. Invite only.** Authentication → Providers → Email: turn **off**
+"Enable sign ups". Learners cannot then create their own accounts — you add them
+under Authentication → Users → Invite, and they set a password from the email.
+
+**3. Make yourself the teacher.** After your own account exists, run in the SQL
+editor:
+
+```sql
+update public.profiles set role = 'teacher', full_name = 'Gus'
+where id = (select id from auth.users where email = 'you@example.com');
+```
+
+**4. Add the courses** (the slugs must match the ones in `index.html`):
+
+```sql
+insert into public.courses (slug, title, kind, summary, href, position) values
+  ('general-english', 'General English', 'general-english',
+   'Ready-to-use interactive lessons, by CEFR level.',
+   'courses/general-english/index.html', 1),
+  ('cae', 'C1 Advanced (CAE)', 'cae',
+   'Exam lessons and a full mock.', 'courses/cae/index.html', 2),
+  ('tkt', 'TKT', 'tkt', 'Teaching Knowledge Test preparation.', '', 3)
+on conflict (slug) do nothing;
+```
+
+**5. Enrol a learner** in a whole course:
+
+```sql
+insert into public.enrolments (user_id, course_id)
+select u.id, c.id from auth.users u, public.courses c
+where u.email = 'learner@example.com' and c.slug = 'general-english';
+```
+
+Or give them single lessons only — add rows to `lesson_access` instead.
+
+**6. Netlify.** New site → import from this Git repository → publish directory `.`,
+no build command. `netlify.toml` and `_headers` keep the site out of search
+results while the link still works for anyone you send it to.
+
+## Running it before Supabase exists
+
+With `platform/config.js` still empty the site runs in preview mode: no sign-in,
+every course open, answers saved in the browser only. Useful for checking the
+courses themselves.
+
+## The live classroom
+
+The teacher opens a lesson and starts a class; the site makes a four-character
+join code. Learners enter the code, and from then on the teacher's current task
+is pushed to their screens, and whatever they type comes back to `live.html` as
+they type it. "Save as PDF" prints the record; "End class" closes the session
+and deletes the answers. Nothing from a live class is kept.
+
+## No outside dependencies
+
+The Supabase browser library is kept in the repo at
+`platform/vendor/supabase.js` (v2.120.0) rather than loaded from a CDN, so the
+site has no third-party script at run time. To update it later:
+`npm pack @supabase/supabase-js@2` and copy `dist/umd/supabase.js` over it.

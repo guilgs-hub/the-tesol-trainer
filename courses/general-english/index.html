@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<title>Lesson Library | The TESOL Trainer</title>
+<meta name="claude:search" content="A library of ready-to-use English lessons organised in tabs by CEFR level. Each lesson opens as an interactive classroom app: the tasks are split across numbered tabs, a YouTube player is cued to each video segment, marked tasks explain why every wrong answer is wrong, and each lesson ends with revision, a quiz, discussion questions using the new vocabulary and a vocabulary bank. Teacher notes open in a separate window.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="mast">
+  <div class="mast-in">
+    <a class="brand" href="#" id="homeLink">
+      <img src="logo.png" alt="The TESOL Trainer">
+      <div class="brand-txt">The TESOL Trainer<b>Lesson Library</b></div>
+    </a>
+    <div class="mast-sp"></div>
+    <span class="chip" id="libCount"></span>
+    <a class="btn ghost sm" id="teacherBtn" href="#" target="_blank" rel="noopener" hidden>Teacher&rsquo;s Guide</a>
+    <button class="btn ghost sm" id="backBtn" hidden>All lessons</button>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Levels and tasks"></nav>
+</header>
+
+<main id="view"></main>
+
+<footer class="foot">
+  The TESOL Trainer · Lesson Library · answers and notes are stored in this browser only
+</footer>
+
+<script src="lessons/why-are-we-late.js"></script>
+<script src="lessons/symptoms-and-treatment.js"></script>
+<script src="lessons/beyond-resolutions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

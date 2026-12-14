@@ -24,6 +24,9 @@ a{color:var(--rust); text-decoration:none}
   display:flex; align-items:center; gap:14px; padding:0 22px;
 }
 .wordmark{font-family:"Zilla Slab",Georgia,serif; font-size:1.3rem; font-weight:600; color:#fff; letter-spacing:-.01em}
+.brandmark{display:flex; align-items:center}
+.brandmark img{height:38px; width:auto; display:block}
+.gate .band .brandmark img{height:34px}
 .wordmark em{font-family:"Source Serif 4",Georgia,serif; font-style:italic; font-weight:400; color:var(--gold)}
 .topbar .sp{flex:1}
 .chip-user{
@@ -155,3 +158,32 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 .avatar-big{width:116px; height:116px; border-radius:50%; object-fit:cover; border:3px solid var(--cream)}
 .filebtn{position:relative; overflow:hidden; display:inline-block}
 .filebtn input{position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%}
+
+
+/* ------------------------------------------------- the hub, signed out */
+.hubwrap{display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; justify-content:center}
+.elsewhere{width:300px; display:flex; flex-direction:column; gap:12px}
+.elsewhere h3{font-size:.74rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:2px}
+.lnk{
+  display:flex; align-items:center; gap:13px; padding:15px 17px; border-radius:14px;
+  text-decoration:none; color:#fff; background:var(--deep); transition:transform .12s, box-shadow .12s;
+}
+.lnk:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(43,35,32,.14)}
+.lnk b{display:block; font-size:.96rem; font-family:"Zilla Slab",Georgia,serif; font-weight:600}
+.lnk span{display:block; font-size:.78rem; opacity:.85; margin-top:1px}
+.lnk .dot{width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;
+  justify-content:center;background:rgba(255,255,255,.17);font-weight:700;font-size:.9rem}
+.lnk.elo{background:var(--deepest)}
+.lnk.sub{background:var(--terracotta)}
+.lnk.ig{background:var(--gold); color:#4a3414}
+.lnk.ig .dot{background:rgba(0,0,0,.12)}
+
+/* assigned-work list on the learner's home */
+.worklist{display:flex; flex-direction:column; gap:2px; margin-top:4px}
+.workrow{display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid rgba(0,0,0,.08)}
+.workrow:last-child{border-bottom:0}
+.workrow .t{flex:1; font-size:.9rem}
+.workrow .t small{display:block; font-size:.76rem; opacity:.72; margin-top:2px}
+.workrow a{font-size:.82rem; font-weight:600; white-space:nowrap}
+.bk.paper .workrow a{color:var(--rust)}

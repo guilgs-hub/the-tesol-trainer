@@ -15,13 +15,14 @@
 
 <!-- ------------------------------------------------- signed out / preview -->
 <div class="gate" id="gate" hidden>
-  <div class="band"><span class="wordmark">the tesol <em>trainer</em></span></div>
+  <div class="band"><a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a></div>
   <div class="mid">
     <div>
       <div class="notice" id="previewNote" hidden>
         <strong>Preview.</strong> Sign-in is not connected yet, so every course is open and
         nothing is saved. Fill in <code>platform/config.js</code> and redeploy.
       </div>
+      <div class="hubwrap">
       <section class="card signin" id="signin" hidden>
         <div class="mark"><img src="logo.png" alt="The TESOL Trainer"></div>
         <h2>Sign in</h2>
@@ -35,7 +36,24 @@
           <button class="btn" type="submit" id="submit">Sign in</button>
         </form>
         <div class="linkrow"><a id="forgot">I forgot my password</a></div>
+        <div class="linkrow" style="margin-top:6px;color:var(--muted)">
+          Invited? <a href="join.html">Set up your account</a>
+        </div>
       </section>
+
+      <div class="elsewhere">
+        <h3>Elsewhere</h3>
+        <a class="lnk elo" href="https://instituto-elo-teste.netlify.app" target="_blank" rel="noopener">
+          <span class="dot">E</span><span><b>Instituto ELO</b><span>Courses and teacher development</span></span>
+        </a>
+        <a class="lnk sub" href="https://substack.com/@thetesoltrainer" target="_blank" rel="noopener">
+          <span class="dot">S</span><span><b>Substack</b><span>Writing on teaching and language</span></span>
+        </a>
+        <a class="lnk ig" href="https://instagram.com/thetesoltrainer" target="_blank" rel="noopener">
+          <span class="dot">IG</span><span><b>Instagram</b><span>@thetesoltrainer</span></span>
+        </a>
+      </div>
+      </div>
       <div class="blocks" id="previewBlocks" style="max-width:900px"></div>
     </div>
   </div>
@@ -44,7 +62,7 @@
 <!-- ------------------------------------------------------------ signed in -->
 <div id="app" hidden>
   <header class="topbar">
-    <span class="wordmark">the tesol <em>trainer</em></span>
+    <a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>
     <span class="sp"></span>
     <a class="chip-user" href="profile.html" id="chip"></a>
     <button class="pill" id="signout">Sign out</button>
@@ -57,6 +75,7 @@
       <nav class="nav">
         <a class="on" href="index.html"><span class="ico"></span>Home</a>
         <a href="#courses"><span class="ico"></span>My courses</a>
+        <a href="students.html" id="navStudents" hidden><span class="ico"></span>Students</a>
         <a href="profile.html"><span class="ico"></span>My profile</a>
         <a href="#" id="navLive"><span class="ico"></span>Live class</a>
       </nav>
@@ -76,6 +95,8 @@
 <script src="platform/config.js"></script>
 <script src="platform/auth.js"></script>
 <script src="platform/courses.js"></script>
+<script src="platform/catalog.js"></script>
+<script src="platform/students.js"></script>
 <script>
 (function () {
   'use strict';
@@ -114,6 +135,47 @@
   function paint(list, into) {
     into.textContent = '';
     list.forEach(function (c) { into.appendChild(courseBlock(c)); });
+  }
+
+  function when(iso) {
+    if (!iso) return '';
+    var d = new Date(iso), days = Math.round((Date.now() - d) / 86400000);
+    return days === 0 ? 'today' : days === 1 ? 'yesterday'
+      : days < 30 ? days + ' days ago' : d.toLocaleDateString();
+  }
+
+  /* a learner sees what they were given and what they have done; both stay
+     open, so anything can be done again */
+  async function paintWork(profile) {
+    var given = [], done = [];
+    try { given = await TT.students.assignments(profile.id); } catch (e) {}
+    try { done  = await TT.students.progress(profile.id); } catch (e) {}
+    var doneKeys = {};
+    done.forEach(function (d) { doneKeys[d.lesson_key] = d; });
+
+    function rows(items, empty, showWhen) {
+      var html = items.map(function (it) {
+        var l = TT.lessonByKey(it.lesson_key);
+        if (!l) return '';
+        var sub = l.level + (showWhen && doneKeys[l.key] ? ' \u00b7 ' + when(doneKeys[l.key].updated_at) : '');
+        return '<div class="workrow"><span class="t"><b>' + esc(l.title) + '</b>' +
+               '<small>' + esc(sub) + '</small></span>' +
+               '<a href="' + esc(l.href) + '">' + (doneKeys[l.key] ? 'Do it again' : 'Start') + '</a></div>';
+      }).join('');
+      if (!html) return '<p style="font-size:.86rem;opacity:.8;margin-top:6px">' + empty + '</p>';
+      return '<div class="worklist">' + html + '</div>';
+    }
+
+    var wrap = document.createElement('div');
+    wrap.className = 'blocks';
+    wrap.style.marginTop = '26px';
+    wrap.innerHTML =
+      '<div class="bk w6 paper" style="min-height:0"><span class="lab">Set for you</span>' +
+        rows(given, 'Nothing set just now.', false) + '</div>' +
+      '<div class="bk w6 cream" style="min-height:0"><span class="lab">You have worked on</span>' +
+        rows(done.map(function (d) { return { lesson_key: d.lesson_key }; }),
+             'Nothing yet \u2014 your first lesson will show up here.', true) + '</div>';
+    $('shelf').parentNode.appendChild(wrap);
   }
 
   function say(t, k) {
@@ -173,6 +235,12 @@
       $('shelf').innerHTML = '<p style="color:var(--muted);font-size:.92rem">No courses yet. Your teacher will add you to one.</p>';
     } else {
       paint(list, $('shelf'));
+    }
+
+    if (teacher) {
+      $('navStudents').hidden = false;
+    } else {
+      await paintWork(profile);
     }
 
     $('navLive').onclick = function (e) {

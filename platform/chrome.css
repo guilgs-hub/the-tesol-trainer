@@ -1,0 +1,19 @@
+/* the shared band that sits above a course page */
+.tt-band{
+  display:flex; align-items:center; gap:14px;
+  height:56px; padding:0 20px;
+  background:#35645e; color:#fff;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  position:relative; z-index:60;
+}
+.tt-band .tt-home{display:flex; align-items:center}
+.tt-band img{height:34px; width:auto; display:block}
+.tt-band .tt-sp{flex:1}
+.tt-band .tt-back{
+  color:#fff; text-decoration:none; font-size:.82rem; font-weight:600;
+  border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:7px 15px;
+}
+.tt-band .tt-back:hover{background:rgba(255,255,255,.14)}
+/* a course page with a sticky header of its own must sit below the band */
+html.tt-chromed .mast{top:56px}
+@media print{.tt-band{display:none!important}}

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Students — The TESOL Trainer</title>
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="platform/platform.css">
+<style>
+  .people{display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .person{display:flex; align-items:center; gap:11px; padding:12px 14px; border-radius:12px;
+    border:1px solid var(--line); background:#fff; cursor:pointer; text-align:left; font:inherit}
+  .person:hover{border-color:var(--terracotta)}
+  .person.on{border-color:var(--terracotta); box-shadow:0 0 0 2px var(--peach)}
+  .person img,.person .ph{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none}
+  .person b{display:block; font-size:.92rem}
+  .person span{display:block; font-size:.76rem; color:var(--muted)}
+  .lesson-row{display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line)}
+  .lesson-row:last-child{border-bottom:0}
+  .lesson-row .t{flex:1; font-size:.9rem}
+  .lesson-row .t small{display:block; color:var(--muted); font-size:.76rem; margin-top:2px}
+  .tag{font-size:.7rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    padding:4px 9px; border-radius:999px; white-space:nowrap}
+  .tag.done{background:#eaf4f0; color:#1f5147}
+  .tag.given{background:var(--cream); color:var(--rust)}
+  .tag.none{background:var(--mist); color:var(--sage)}
+  .mini{font:inherit; font-size:.8rem; font-weight:600; padding:6px 12px; border-radius:999px;
+    border:1px solid var(--line); background:#fff; color:var(--rust); cursor:pointer}
+  .mini:hover{border-color:var(--terracotta)}
+  .mini.off{color:var(--sage)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>
+  <span class="sp"></span>
+  <a class="pill" href="index.html">Back</a>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="me" id="me"></div>
+    <hr>
+    <nav class="nav">
+      <a href="index.html"><span class="ico"></span>Home</a>
+      <a href="index.html#courses"><span class="ico"></span>My courses</a>
+      <a class="on" href="students.html"><span class="ico"></span>Students</a>
+      <a href="profile.html"><span class="ico"></span>My profile</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <h1 class="greet" style="font-size:1.8rem">Your <span class="serif-i">students</span></h1>
+    <p class="greet-sub">Who they are, what you've given them, and what they've already done.</p>
+    <div class="msg" id="msg"></div>
+
+    <div class="btnrow" style="margin-bottom:18px">
+      <button class="btn" id="addBtn" style="width:auto">Add learner</button>
+    </div>
+
+    <section class="card" id="addPanel" hidden style="max-width:520px;margin-bottom:24px">
+      <h2 style="font-size:1.1rem;margin-bottom:4px">Invite a learner</h2>
+      <p class="lead" style="margin-bottom:18px">They open the link, choose a password, and they're in.
+        Nobody without an invitation can create an account.</p>
+      <form id="addForm">
+        <label for="nName">Their name</label>
+        <input id="nName" type="text" maxlength="60" required>
+        <label for="nEmail">Their email</label>
+        <input id="nEmail" type="email" required>
+        <label for="nRole">They are a</label>
+        <select id="nRole" style="width:100%;padding:12px 14px;font:inherit;border:1px solid var(--line);
+          border-radius:11px;background:#fffdfa;margin-bottom:16px">
+          <option value="english_learner">English learner</option>
+          <option value="student_teacher">Student teacher</option>
+        </select>
+        <button class="btn" type="submit" id="addSave">Create the invitation</button>
+      </form>
+      <div id="invited" hidden style="margin-top:18px">
+        <p class="lead" style="margin-bottom:8px">Send them this link:</p>
+        <input type="text" id="inviteLink" readonly style="font-size:.84rem">
+        <div class="btnrow">
+          <button class="btn ghost" id="copyLink" style="width:auto">Copy link</button>
+          <button class="btn ghost" id="addAnother" style="width:auto">Invite someone else</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="people" id="people"></div>
+
+    <div id="detail" hidden style="margin-top:28px">
+      <div class="blocks">
+        <div class="bk w8 paper" style="min-height:0">
+          <span class="lab">Lessons</span>
+          <h3 id="who" style="margin-bottom:10px"></h3>
+          <div id="lessons"></div>
+        </div>
+        <div class="bk w4 cream" style="min-height:0">
+          <span class="lab">Record</span>
+          <div class="num" id="doneCount">0</div>
+          <p style="font-size:.84rem" id="doneHint">lessons worked on</p>
+          <p style="font-size:.8rem;margin-top:8px" id="lastSeen"></p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="platform/vendor/supabase.js"></script>
+<script src="platform/config.js"></script>
+<script src="platform/auth.js"></script>
+<script src="platform/courses.js"></script>
+<script src="platform/catalog.js"></script>
+<script src="platform/students.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g,
+    function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+  function say(t, k) { var m = $('msg'); m.textContent = t || ''; m.className = 'msg' + (t ? ' ' + (k || 'err') : ''); }
+  function initials(n) {
+    var p = String(n || '').trim().split(/\s+/).filter(Boolean);
+    return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+  }
+  function when(iso) {
+    if (!iso) return '';
+    var d = new Date(iso), days = Math.round((Date.now() - d) / 86400000);
+    if (days === 0) return 'today';
+    if (days === 1) return 'yesterday';
+    if (days < 30) return days + ' days ago';
+    return d.toLocaleDateString();
+  }
+
+  var people = [], given = {}, done = {}, current = null;
+
+  function paintPeople() {
+    var box = $('people');
+    box.textContent = '';
+    if (!people.length) {
+      box.innerHTML = '<p style="color:var(--muted);font-size:.9rem">' +
+        'No learners yet. Add them in Supabase under Authentication &rarr; Users.</p>';
+      return;
+    }
+    people.forEach(function (p) {
+      var b = document.createElement('button');
+      b.className = 'person' + (current && current.id === p.id ? ' on' : '');
+      b.innerHTML = (p.avatar_url
+          ? '<img src="' + esc(p.avatar_url) + '" alt="">'
+          : '<span class="ph">' + esc(initials(p.full_name)) + '</span>') +
+        '<span class="who-txt"><b></b><span class="who-sub"></span></span>';
+      b.querySelector('b').textContent = p.full_name || '(no name)';
+      var nd = (done[p.id] || []).length, ng = (given[p.id] || []).length;
+      b.querySelector('.who-sub').textContent =
+        (p.role === 'student_teacher' ? 'Student teacher' : 'English learner') +
+        ' \u00b7 ' + nd + ' done \u00b7 ' + ng + ' given';
+      b.onclick = function () { current = p; paintPeople(); paintDetail(); };
+      box.appendChild(b);
+    });
+  }
+
+  function paintDetail() {
+    if (!current) { $('detail').hidden = true; return; }
+    $('detail').hidden = false;
+    $('who').textContent = current.full_name || '(no name)';
+
+    var mine = given[current.id] || [], rec = done[current.id] || [];
+    var givenKeys = {}; mine.forEach(function (a) { givenKeys[a.lesson_key] = a; });
+    var doneKeys = {}; rec.forEach(function (r) { doneKeys[r.lesson_key] = r; });
+
+    $('doneCount').textContent = rec.length;
+    $('doneHint').textContent = rec.length === 1 ? 'lesson worked on' : 'lessons worked on';
+    $('lastSeen').textContent = rec.length ? 'Last: ' + when(rec[0].updated_at) : 'Nothing started yet.';
+
+    var box = $('lessons');
+    box.textContent = '';
+    var byCourse = {};
+    TT.CATALOG.forEach(function (l) { (byCourse[l.course] = byCourse[l.course] || []).push(l); });
+
+    Object.keys(byCourse).forEach(function (slug) {
+      var h = document.createElement('p');
+      h.className = 'lab';
+      h.style.cssText = 'margin:14px 0 2px;color:var(--terracotta)';
+      h.textContent = TT.courseTitle(slug);
+      box.appendChild(h);
+
+      byCourse[slug].forEach(function (l) {
+        var row = document.createElement('div');
+        row.className = 'lesson-row';
+        var d = doneKeys[l.key], g = givenKeys[l.key];
+        row.innerHTML =
+          '<span class="t"><b></b><small></small></span>' +
+          '<span class="tag"></span>' +
+          '<button class="mini"></button>';
+        row.querySelector('b').textContent = l.title;
+        row.querySelector('small').textContent = l.level +
+          (d ? ' · worked on ' + when(d.updated_at) : '');
+        var tag = row.querySelector('.tag');
+        tag.textContent = d ? 'Done' : g ? 'Given' : 'Not given';
+        tag.className = 'tag ' + (d ? 'done' : g ? 'given' : 'none');
+        var btn = row.querySelector('.mini');
+        btn.textContent = g ? 'Take back' : 'Assign';
+        btn.className = 'mini' + (g ? ' off' : '');
+        btn.onclick = async function () {
+          btn.disabled = true;
+          try {
+            if (g) { await TT.students.unassign(current.id, l.key); }
+            else { await TT.students.assign(current.id, l.key); }
+            given[current.id] = await TT.students.assignments(current.id);
+            paintPeople(); paintDetail();
+            say('', '');
+          } catch (err) { say(err && err.message ? err.message : 'Could not save that.', 'err'); }
+          btn.disabled = false;
+        };
+        box.appendChild(row);
+      });
+    });
+  }
+
+  function code() {
+    var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
+    for (var i = 0; i < 8; i++) out += a[Math.floor(Math.random() * a.length)];
+    return out;
+  }
+
+  $('addBtn').onclick = function () {
+    var p = $('addPanel');
+    p.hidden = !p.hidden;
+    if (!p.hidden) $('nName').focus();
+  };
+  $('addAnother').onclick = function () {
+    $('invited').hidden = true;
+    $('addForm').hidden = false;
+    $('addForm').reset();
+    $('nName').focus();
+  };
+  $('copyLink').onclick = function () {
+    var i = $('inviteLink');
+    i.select();
+    try { document.execCommand('copy'); say('Link copied.', 'ok'); }
+    catch (e) { say('Select the link and copy it.', 'err'); }
+  };
+
+  $('addForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('addSave').disabled = true; say('', '');
+    var email = $('nEmail').value.trim().toLowerCase();
+    try {
+      var c = TT.sb();
+      var s2 = await TT.auth.session();
+      var r = await c.from('invites').upsert({
+        email: email,
+        full_name: $('nName').value.trim(),
+        role: $('nRole').value,
+        code: code(),
+        created_by: s2 ? s2.user.id : null,
+        used_at: null
+      }, { onConflict: 'email' });
+      if (r.error) throw r.error;
+      $('inviteLink').value = location.origin + '/join.html?email=' + encodeURIComponent(email);
+      $('addForm').hidden = true;
+      $('invited').hidden = false;
+    } catch (err) {
+      say(err && err.message ? err.message : 'Could not create the invitation.', 'err');
+    }
+    $('addSave').disabled = false;
+  });
+
+  (async function start() {
+    if (!TT.auth.configured) { say('This site is not connected to its database yet.', 'err'); return; }
+    var s = await TT.auth.guard(); if (!s) return;
+    var me = await TT.auth.profile();
+    if (!me || me.role !== 'teacher') { say('Only the teacher can see this page.', 'err'); return; }
+    $('me').innerHTML = (me.avatar_url
+        ? '<img src="' + esc(me.avatar_url) + '" alt="">'
+        : '<span class="ph">' + esc(initials(me.full_name)) + '</span>') +
+      '<div><b>' + esc(me.full_name) + '</b><span>Teacher</span></div>';
+
+    try {
+      people = await TT.students.list();
+      var a = await TT.students.assignments(null);
+      var p = await TT.students.progress(null);
+      a.forEach(function (x) { (given[x.user_id] = given[x.user_id] || []).push(x); });
+      p.forEach(function (x) { (done[x.user_id] = done[x.user_id] || []).push(x); });
+      paintPeople();
+    } catch (err) {
+      say(err && err.message ? err.message : 'Could not load your students.', 'err');
+    }
+  })();
+})();
+</script>
+</body>
+</html>

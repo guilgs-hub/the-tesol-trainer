@@ -1284,6 +1284,11 @@
     $('#backBtn').addEventListener('click', renderLibrary);
     $('#homeLink').addEventListener('click', function (e) { e.preventDefault(); renderLibrary(); });
     if (LESSONS[0]) state.level = levelsOf(LESSONS[0])[0];
+    /* a link that names a lesson opens straight into it */
+    var want = (location.hash || '').replace(/^#/, '');
+    if (want && LESSONS.filter(function (l) { return l.id === want; })[0]) {
+      setTimeout(function () { openLesson(want); }, 0);
+    }
     dragScroll($('#tabs'));
     renderLibrary();
   });

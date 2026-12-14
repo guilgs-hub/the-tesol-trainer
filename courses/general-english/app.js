@@ -899,6 +899,10 @@
   function renderLibrary() {
     state.lesson = null;
     if (!live.on) liveHide();
+    try {
+      if (location.hash) history.replaceState(null, '', location.pathname);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } catch (e) {}
     $('#backBtn').hidden = true;
     $('#teacherBtn').hidden = true;
     $('#libCount').textContent = LESSONS.length + (LESSONS.length === 1 ? ' lesson' : ' lessons');
@@ -927,6 +931,10 @@
     state.lesson = L; state.task = 0;
     ans = store.get('a:' + L.id, {}) || {};
     renderLesson(); window.scrollTo(0, 0);
+    try {
+      if (location.hash.replace(/^#/, '') !== L.id) history.replaceState(null, '', '#' + L.id);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } catch (e) {}
     liveSetup(); loadProgress();
   }
   function goTask(i) {

@@ -28,37 +28,53 @@
     return best;
   }
 
-  function panel() {
+  /* The block sits just above the lesson's content, never inside it: the
+     lesson engines rewrite their own view on every task change, which would
+     wipe anything living in there. */
+  function anchor() {
+    var v = document.getElementById('view');
+    if (v && v.parentNode) return { parent: v.parentNode, before: v };
+    var m = document.querySelector('main') || document.querySelector('.wrap') || document.body;
+    return { parent: m, before: m.firstChild };
+  }
+
+  function block() {
     var p = document.getElementById('ttAssign');
     if (p) return p;
-    p = document.createElement('div');
+    p = document.createElement('details');
     p.id = 'ttAssign';
     p.className = 'tt-assign';
-    p.hidden = true;
-    p.innerHTML = '<div class="hd"><b></b><button class="x" type="button">&times;</button></div>' +
+    p.innerHTML = '<summary><span class="ttl"></span><span class="n"></span></summary>' +
                   '<div class="who"></div><p class="note"></p>';
-    document.body.appendChild(p);
-    p.querySelector('.x').onclick = function () { p.hidden = true; };
+    var a = anchor();
+    a.parent.insertBefore(p, a.before);
+    p.addEventListener('toggle', function () { if (p.open) fill(); });
     return p;
   }
 
-  async function open() {
-    var p = panel();
-    p.hidden = false;
-    p.querySelector('b').textContent = key ? 'Assign “' + key.title + '” to' : 'Assign to';
+  function place() {
+    var p = document.getElementById('ttAssign');
+    var a = anchor();
+    if (!p) { if (key) show(); return; }
+    if (p.parentNode !== a.parent || p.nextSibling !== a.before) {
+      a.parent.insertBefore(p, a.before);
+    }
+  }
+
+  async function fill() {
+    var p = block();
     var box = p.querySelector('.who');
-    box.textContent = 'Loading…';
+    box.textContent = 'Loading\u2026';
     try {
       people = await TT.students.list();
       var rows = await TT.students.assignments(null);
       given = {};
-      rows.forEach(function (r) {
-        if (r.lesson_key === key.key) given[r.user_id] = true;
-      });
+      rows.forEach(function (r) { if (r.lesson_key === key.key) given[r.user_id] = true; });
     } catch (err) {
       box.textContent = err && err.message ? err.message : 'Could not load your learners.';
       return;
     }
+    count();
     box.textContent = '';
     if (!people.length) {
       box.innerHTML = '<p class="note">No learners yet. Add one from the Students page.</p>';
@@ -74,10 +90,11 @@
       cb.onchange = async function () {
         cb.disabled = true;
         try {
-          if (cb.checked) await TT.students.assign(who.id, key.key);
-          else await TT.students.unassign(who.id, key.key);
+          if (cb.checked) { await TT.students.assign(who.id, key.key); given[who.id] = true; }
+          else { await TT.students.unassign(who.id, key.key); delete given[who.id]; }
           p.querySelector('.note').textContent =
-            (who.full_name || 'They') + (cb.checked ? ' has it now.' : ' no longer has it.');
+            (who.full_name || 'They') + (cb.checked ? ' has this lesson now.' : ' no longer has it.');
+          count();
         } catch (err) {
           cb.checked = !cb.checked;
           p.querySelector('.note').textContent = err && err.message ? err.message : 'Could not save that.';
@@ -88,34 +105,40 @@
     });
   }
 
-  function button() {
-    if (document.getElementById('ttAssignBtn')) return;
-    var b = document.createElement('button');
-    b.id = 'ttAssignBtn';
-    b.type = 'button';
-    b.className = 'tt-assign-btn';
-    b.textContent = 'Assign to';
-    b.onclick = function () {
-      var p = panel();
-      if (p.hidden) open(); else p.hidden = true;
-    };
-    var band = document.querySelector('.tt-band');
-    if (band) band.insertBefore(b, band.querySelector('.tt-back'));
-    else document.body.insertBefore(b, document.body.firstChild);
+  function count() {
+    var p = document.getElementById('ttAssign');
+    if (!p) return;
+    var n = Object.keys(given).length;
+    p.querySelector('.n').textContent = n ? n + ' assigned' : 'nobody yet';
+  }
+
+  function show() {
+    var p = block();
+    p.hidden = false;
+    p.querySelector('.ttl').textContent = 'Assign \u201c' + key.title + '\u201d to';
+    place();
+    if (p.open) fill(); else count();
+  }
+  function hide() {
+    var p = document.getElementById('ttAssign');
+    if (p) { p.hidden = true; p.open = false; }
   }
 
   async function boot() {
     if (!window.TT || !TT.auth || !TT.auth.configured || !TT.students) return;
     try { me = await TT.auth.profile(); } catch (e) {}
     if (!me || me.role !== 'teacher') return;
-    key = lessonKey();
-    if (!key) return;
-    button();
-    window.addEventListener('hashchange', function () {
+    function sync() {
       key = lessonKey();
-      var p = document.getElementById('ttAssign');
-      if (p && !p.hidden && key) open();
-    });
+      if (key) show(); else hide();
+    }
+    sync();
+    window.addEventListener('hashchange', sync);
+    /* the lesson engine redraws around it, so keep the block where it belongs */
+    if (window.MutationObserver) {
+      new MutationObserver(function () { if (key) place(); })
+        .observe(document.body, { childList: true, subtree: true });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

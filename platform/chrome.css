@@ -40,23 +40,23 @@ html.tt-chromed .mast{top:56px}
 @keyframes ttpulse{0%,100%{opacity:1}50%{opacity:.35}}
 @media print{.tt-live{display:none!important}}
 
-/* Assign to, from inside the lesson */
-.tt-assign-btn{
-  font:inherit; font-family:Inter,system-ui,sans-serif; font-size:.82rem; font-weight:600;
-  padding:7px 15px; border-radius:999px; cursor:pointer;
-  border:1px solid rgba(255,255,255,.45); background:transparent; color:#fff; margin-right:10px;
-}
-.tt-assign-btn:hover{background:rgba(255,255,255,.14)}
+
+/* Assign to, inside the lesson */
 .tt-assign{
-  position:fixed; right:18px; top:74px; z-index:70; width:270px;
-  background:#fff; border:1px solid #e2d6c8; border-radius:16px; padding:16px 18px;
-  box-shadow:0 14px 34px rgba(43,35,32,.18);
   font-family:Inter,system-ui,sans-serif; font-size:.88rem; color:#2b2320;
+  background:#fff; border:1px solid #e2d6c8; border-radius:14px;
+  padding:4px 18px; margin:0 0 18px;
 }
-.tt-assign .hd{display:flex; align-items:flex-start; gap:10px; margin-bottom:12px}
-.tt-assign .hd b{flex:1; font-family:"Zilla Slab",Georgia,serif; font-size:.98rem; line-height:1.25}
-.tt-assign .x{border:0; background:transparent; font-size:1.2rem; line-height:1; cursor:pointer; color:#878f84}
+.tt-assign > summary{
+  display:flex; align-items:center; gap:10px; cursor:pointer; list-style:none;
+  padding:12px 0; font-weight:600;
+}
+.tt-assign > summary::-webkit-details-marker{display:none}
+.tt-assign > summary::before{content:'\25b8'; font-size:.7rem; color:#878f84; transition:transform .14s}
+.tt-assign[open] > summary::before{transform:rotate(90deg)}
+.tt-assign .ttl{flex:1; font-family:"Zilla Slab",Georgia,serif; font-size:1rem; color:#a55321}
+.tt-assign .n{font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#878f84}
 .tt-assign .row{display:flex; align-items:center; gap:10px; padding:7px 0; cursor:pointer}
 .tt-assign .row input{accent-color:#d16644; width:16px; height:16px}
-.tt-assign .note{margin:10px 0 0; font-size:.78rem; color:#6b625d; min-height:1em}
-@media print{.tt-assign,.tt-assign-btn{display:none!important}}
+.tt-assign .note{margin:8px 0 12px; font-size:.78rem; color:#6b625d; min-height:1em}
+@media print{.tt-assign{display:none!important}}

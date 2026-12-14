@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>My profile — The TESOL Trainer</title>
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="platform/platform.css">
+</head>
+<body>
+
+<header class="topbar">
+  <span class="wordmark">the tesol <em>trainer</em></span>
+  <span class="sp"></span>
+  <a class="pill" href="index.html">Back</a>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="me" id="me"></div>
+    <hr>
+    <nav class="nav">
+      <a href="index.html"><span class="ico"></span>Home</a>
+      <a href="index.html#courses"><span class="ico"></span>My courses</a>
+      <a class="on" href="profile.html"><span class="ico"></span>My profile</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <h1 class="greet" style="font-size:1.8rem">My <span class="serif-i">profile</span></h1>
+    <p class="greet-sub">Your name and picture, as your class sees them.</p>
+    <div class="msg" id="msg"></div>
+
+    <div class="blocks">
+      <div class="bk w8 paper" style="min-height:0">
+        <span class="lab">Your picture</span>
+        <div class="crop-wrap" style="margin-top:8px">
+
+          <div class="stage" id="stage" hidden>
+            <canvas id="cv" width="600" height="600"></canvas>
+            <div class="ring"></div>
+          </div>
+
+          <div id="current" style="flex:none;text-align:center">
+            <div id="facebox"></div>
+          </div>
+
+          <div class="crop-side">
+            <div class="row" id="zoomRow" hidden>
+              <label for="zoom">Zoom</label>
+              <input type="range" id="zoom" min="100" max="320" value="100">
+            </div>
+            <p class="hint" id="hint">
+              Choose a photo, then drag it inside the frame to position it and use the
+              zoom slider to size it. What you see inside the circle is what your class sees.
+            </p>
+            <div class="btnrow">
+              <span class="btn ghost filebtn">Choose a photo<input type="file" id="file" accept="image/*"></span>
+              <button class="btn" id="save" style="width:auto" hidden>Save picture</button>
+              <button class="btn ghost" id="cancel" hidden>Cancel</button>
+              <button class="btn ghost" id="remove" hidden>Remove picture</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bk w4 soft" style="min-height:0">
+        <span class="lab">Your name</span>
+        <form id="nameForm" style="margin-top:6px">
+          <label for="fullName">Shown to your class</label>
+          <input type="text" id="fullName" maxlength="60">
+          <button class="btn" type="submit" style="width:auto">Save name</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="platform/vendor/supabase.js"></script>
+<script src="platform/config.js"></script>
+<script src="platform/auth.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g,
+    function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+  function say(t, k) {
+    var m = $('msg');
+    m.textContent = t || '';
+    m.className = 'msg' + (t ? ' ' + (k || 'err') : '');
+  }
+  function initials(n) {
+    var p = String(n || '').trim().split(/\s+/).filter(Boolean);
+    return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+  }
+
+  var me = null;
+  var S = 600;                       /* canvas is 2x the 300px stage, for sharpness */
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var img = null, scale = 1, base = 1, ox = 0, oy = 0;
+
+  /* ---------------------------------------------------------- drawing */
+  function clamp() {
+    var w = img.width * scale, h = img.height * scale;
+    ox = Math.min(0, Math.max(ox, S - w));
+    oy = Math.min(0, Math.max(oy, S - h));
+    if (w < S) ox = (S - w) / 2;
+    if (h < S) oy = (S - h) / 2;
+  }
+  function draw() {
+    ctx.clearRect(0, 0, S, S);
+    ctx.fillStyle = '#f1f4f5'; ctx.fillRect(0, 0, S, S);
+    clamp();
+    ctx.drawImage(img, ox, oy, img.width * scale, img.height * scale);
+  }
+  function load(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var i = new Image();
+      i.onload = function () {
+        img = i;
+        base = Math.max(S / i.width, S / i.height);   /* cover the square */
+        scale = base;
+        ox = (S - i.width * scale) / 2;
+        oy = (S - i.height * scale) / 2;
+        $('zoom').value = 100;
+        $('stage').hidden = false; $('zoomRow').hidden = false;
+        $('save').hidden = false; $('cancel').hidden = false;
+        $('current').hidden = true;
+        $('hint').textContent = 'Drag the photo to move it. The circle is the part that will be saved.';
+        draw();
+      };
+      i.onerror = function () { say('That file could not be read as an image.', 'err'); };
+      i.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+
+  /* ------------------------------------------------------- dragging */
+  var drag = null;
+  $('stage').addEventListener('pointerdown', function (e) {
+    if (!img) return;
+    drag = { x: e.clientX, y: e.clientY, ox: ox, oy: oy };
+    $('stage').classList.add('dragging');
+    $('stage').setPointerCapture(e.pointerId);
+  });
+  $('stage').addEventListener('pointermove', function (e) {
+    if (!drag || !img) return;
+    var k = S / $('stage').clientWidth;               /* stage px -> canvas px */
+    ox = drag.ox + (e.clientX - drag.x) * k;
+    oy = drag.oy + (e.clientY - drag.y) * k;
+    draw();
+  });
+  function endDrag() { drag = null; $('stage').classList.remove('dragging'); }
+  $('stage').addEventListener('pointerup', endDrag);
+  $('stage').addEventListener('pointercancel', endDrag);
+
+  $('zoom').addEventListener('input', function () {
+    if (!img) return;
+    var want = base * (+this.value / 100);
+    /* zoom about the middle of the frame */
+    var cx = (S / 2 - ox) / scale, cy = (S / 2 - oy) / scale;
+    scale = want;
+    ox = S / 2 - cx * scale; oy = S / 2 - cy * scale;
+    draw();
+  });
+
+  /* --------------------------------------------------------- saving */
+  function squareBlob() {
+    var out = document.createElement('canvas');
+    out.width = out.height = 512;
+    var o = out.getContext('2d');
+    o.fillStyle = '#ffffff'; o.fillRect(0, 0, 512, 512);
+    o.drawImage(cv, 0, 0, S, S, 0, 0, 512, 512);
+    return new Promise(function (res) { out.toBlob(res, 'image/jpeg', 0.86); });
+  }
+
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    if (f.size > 8 * 1024 * 1024) { say('That photo is over 8 MB — pick a smaller one.', 'err'); return; }
+    say('', ''); load(f);
+  });
+
+  $('cancel').addEventListener('click', function () {
+    img = null; $('stage').hidden = true; $('zoomRow').hidden = true;
+    $('save').hidden = true; $('cancel').hidden = true; $('current').hidden = false;
+    $('file').value = '';
+  });
+
+  $('save').addEventListener('click', async function () {
+    if (!img) return;
+    $('save').disabled = true; say('Saving…', 'ok');
+    try {
+      var blob = await squareBlob();
+      var c = TT.sb();
+      var path = me.id + '.jpg';
+      var up = await c.storage.from('avatars').upload(path, blob, {
+        upsert: true, contentType: 'image/jpeg', cacheControl: '3600'
+      });
+      if (up.error) throw up.error;
+      var url = c.storage.from('avatars').getPublicUrl(path).data.publicUrl + '?t=' + Date.now();
+      var r = await c.from('profiles').update({ avatar_url: url }).eq('id', me.id);
+      if (r.error) throw r.error;
+      me.avatar_url = url;
+      say('Picture saved.', 'ok');
+      $('cancel').click();
+      paintFace();
+    } catch (err) {
+      say(err && err.message ? err.message : 'Could not save the picture.', 'err');
+    }
+    $('save').disabled = false;
+  });
+
+  $('remove').addEventListener('click', async function () {
+    try {
+      var c = TT.sb();
+      await c.storage.from('avatars').remove([me.id + '.jpg']);
+      var r = await c.from('profiles').update({ avatar_url: null }).eq('id', me.id);
+      if (r.error) throw r.error;
+      me.avatar_url = null; paintFace(); say('Picture removed.', 'ok');
+    } catch (err) { say(err && err.message ? err.message : 'Could not remove it.', 'err'); }
+  });
+
+  $('nameForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var v = $('fullName').value.trim();
+    if (!v) { say('Your name cannot be empty.', 'err'); return; }
+    try {
+      var c = TT.sb();
+      var r = await c.from('profiles').update({ full_name: v }).eq('id', me.id);
+      if (r.error) throw r.error;
+      me.full_name = v; paintRail(); say('Name saved.', 'ok');
+    } catch (err) { say(err && err.message ? err.message : 'Could not save the name.', 'err'); }
+  });
+
+  /* --------------------------------------------------------- painting */
+  function paintFace() {
+    $('facebox').innerHTML = me.avatar_url
+      ? '<img class="avatar-big" src="' + esc(me.avatar_url) + '" alt="">'
+      : '<span class="ph avatar-big" style="font-size:2rem">' + esc(initials(me.full_name)) + '</span>';
+    $('remove').hidden = !me.avatar_url;
+    paintRail();
+  }
+  function paintRail() {
+    $('me').innerHTML = (me.avatar_url
+        ? '<img src="' + esc(me.avatar_url) + '" alt="">'
+        : '<span class="ph">' + esc(initials(me.full_name)) + '</span>') +
+      '<div><b>' + esc(me.full_name) + '</b><span>' +
+      (me.role === 'teacher' ? 'Teacher' : me.role === 'student_teacher' ? 'Student teacher' : 'English learner') +
+      '</span></div>';
+  }
+
+  (async function start() {
+    if (!TT.auth.configured) { say('This site is not connected to its database yet.', 'err'); return; }
+    var s = await TT.auth.guard(); if (!s) return;
+    me = await TT.auth.profile();
+    if (!me) { say('Could not load your profile.', 'err'); return; }
+    $('fullName').value = me.full_name || '';
+    paintFace();
+  })();
+})();
+</script>
+</body>
+</html>

@@ -8,160 +8,182 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="platform/platform.css">
 </head>
 <body>
 
-<header class="masthead">
-  <div class="wrap">
-    <img src="logo.png" alt="The TESOL Trainer">
+<!-- ------------------------------------------------- signed out / preview -->
+<div class="gate" id="gate" hidden>
+  <div class="band"><span class="wordmark">the tesol <em>trainer</em></span></div>
+  <div class="mid">
     <div>
-      <div class="name">The TESOL Trainer</div>
-      <div class="tag">Courses, practice and live classes</div>
+      <div class="notice" id="previewNote" hidden>
+        <strong>Preview.</strong> Sign-in is not connected yet, so every course is open and
+        nothing is saved. Fill in <code>platform/config.js</code> and redeploy.
+      </div>
+      <section class="card signin" id="signin" hidden>
+        <div class="mark"><img src="logo.png" alt="The TESOL Trainer"></div>
+        <h2>Sign in</h2>
+        <p class="lead">Your teacher creates your account and sends you an invitation by email.</p>
+        <div class="msg" id="msg"></div>
+        <form id="form">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="username" required>
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+          <button class="btn" type="submit" id="submit">Sign in</button>
+        </form>
+        <div class="linkrow"><a id="forgot">I forgot my password</a></div>
+      </section>
+      <div class="blocks" id="previewBlocks" style="max-width:900px"></div>
     </div>
-    <div class="spacer"></div>
-    <div class="who" id="who" hidden></div>
   </div>
-</header>
+</div>
 
-<main>
-  <div class="wrap">
+<!-- ------------------------------------------------------------ signed in -->
+<div id="app" hidden>
+  <header class="topbar">
+    <span class="wordmark">the tesol <em>trainer</em></span>
+    <span class="sp"></span>
+    <a class="chip-user" href="profile.html" id="chip"></a>
+    <button class="pill" id="signout">Sign out</button>
+  </header>
 
-    <div class="notice" id="previewNote" hidden>
-      <strong>Preview.</strong> Sign-in is not connected yet, so every course is open and
-      nothing is saved to your account. Fill in <code>platform/config.js</code> with the
-      Supabase project URL and anon key, then redeploy.
-    </div>
+  <div class="shell">
+    <aside class="rail">
+      <div class="me" id="me"></div>
+      <hr>
+      <nav class="nav">
+        <a class="on" href="index.html"><span class="ico"></span>Home</a>
+        <a href="#courses"><span class="ico"></span>My courses</a>
+        <a href="profile.html"><span class="ico"></span>My profile</a>
+        <a href="#" id="navLive"><span class="ico"></span>Live class</a>
+      </nav>
+    </aside>
 
-    <section class="card signin" id="signin" hidden>
-      <h2>Sign in</h2>
-      <p class="lead">Your teacher creates your account and sends you an invitation by email.</p>
-      <div class="msg" id="msg"></div>
-      <form id="form">
-        <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="username" required>
-        <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password" required>
-        <button class="btn" type="submit" id="submit">Sign in</button>
-      </form>
-      <div class="linkrow"><a id="forgot">I forgot my password</a></div>
-    </section>
-
-    <section class="shelf" id="shelf" hidden>
-      <h2 id="shelfTitle">Your courses</h2>
-      <div class="courses" id="courses"></div>
-    </section>
-
+    <main class="main">
+      <h1 class="greet" id="greet"></h1>
+      <p class="greet-sub" id="greetSub">Everything that's going on, on one screen.</p>
+      <div class="blocks" id="top"></div>
+      <h2 style="font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:34px 0 16px" id="courses">Your courses</h2>
+      <div class="blocks" id="shelf"></div>
+    </main>
   </div>
-</main>
-
-<footer>
-  <div class="wrap">
-    <span>&copy; The TESOL Trainer</span>
-    <span class="spacer"></span>
-    <a id="signout" hidden>Sign out</a>
-  </div>
-</footer>
+</div>
 
 <script src="platform/vendor/supabase.js"></script>
 <script src="platform/config.js"></script>
 <script src="platform/auth.js"></script>
+<script src="platform/courses.js"></script>
 <script>
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g,
+    function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
 
-  /* the courses that exist in this build; what a learner may open comes from
-     Supabase once it is connected */
-  var LOCAL = [
-    { slug:'general-english', kind:'general-english', title:'General English',
-      summary:'Ready-to-use interactive lessons, by CEFR level. Worksheets, video tasks, vocabulary and revision.',
-      href:'courses/general-english/index.html' },
-    { slug:'cae', kind:'cae', title:'C1 Advanced (CAE)',
-      summary:'Exam lessons and a full mock: Reading and Use of English, Listening, Writing and Speaking.',
-      href:'courses/cae/index.html' },
-    { slug:'tkt', kind:'tkt', title:'TKT', summary:'Teaching Knowledge Test preparation. Coming next.',
-      href:'', soon:true }
-  ];
+  function initials(name) {
+    var p = String(name || '').trim().split(/\s+/).filter(Boolean);
+    return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+  }
+  function face(profile, cls) {
+    if (profile && profile.avatar_url) {
+      return '<img class="' + cls + '" src="' + esc(profile.avatar_url) + '" alt="">';
+    }
+    return '<span class="ph ' + cls + '">' + esc(initials(profile && profile.full_name)) + '</span>';
+  }
+  function hello() {
+    var h = new Date().getHours();
+    return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  }
+  function first(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
 
-  function card(c) {
+  function courseBlock(c) {
     var el = document.createElement(c.href ? 'a' : 'div');
-    el.className = 'course ' + (c.kind === 'general-english' ? 'ge' : c.kind === 'tkt' ? 'tkt' : 'cae') +
-                   (c.soon || !c.href ? ' soon' : '');
+    el.className = 'bk w4 ' + (c.tone || 'paper') + (c.href ? '' : ' off');
     if (c.href) el.href = c.href;
-    var kind = c.kind === 'cae' ? 'Exam course' : c.kind === 'tkt' ? 'Teacher training' : 'Course';
     el.innerHTML =
-      '<span class="kind"></span><h3></h3><p></p>' +
-      '<span class="go">' + (c.soon || !c.href ? 'Coming soon' : 'Open &rarr;') + '</span>';
-    el.querySelector('.kind').textContent = kind;
+      '<span class="lab"></span><h3></h3><p></p>' +
+      '<span class="go">' + (c.href ? 'Open <span class="arrow">&rarr;</span>' : 'Coming soon') + '</span>';
+    el.querySelector('.lab').textContent = c.kindLabel;
     el.querySelector('h3').textContent = c.title;
     el.querySelector('p').textContent = c.summary || '';
     return el;
   }
-
-  function shelf(list, title) {
-    var box = $('courses');
-    box.textContent = '';
-    list.forEach(function (c) { box.appendChild(card(c)); });
-    if (title) $('shelfTitle').textContent = title;
-    $('shelf').hidden = false;
+  function paint(list, into) {
+    into.textContent = '';
+    list.forEach(function (c) { into.appendChild(courseBlock(c)); });
   }
 
-  function say(text, kind) {
+  function say(t, k) {
     var m = $('msg');
-    m.textContent = text;
-    m.className = 'msg ' + (kind || 'err');
+    m.textContent = t || '';
+    m.className = 'msg' + (t ? ' ' + (k || 'err') : '');
   }
 
   async function start() {
-    /* not connected: show everything, save nothing */
     if (!TT.auth.configured) {
-      $('previewNote').hidden = false;
-      shelf(LOCAL, 'Courses');
+      $('gate').hidden = false; $('previewNote').hidden = false;
+      paint(TT.COURSES, $('previewBlocks'));
       return;
     }
-
     var session = await TT.auth.session();
-    if (!session) { $('signin').hidden = false; return; }
+    if (!session) { $('gate').hidden = false; $('signin').hidden = false; return; }
 
     var profile = await TT.auth.profile();
-    if (profile) {
-      $('who').hidden = false;
-      $('who').innerHTML = '<strong></strong><span></span>';
-      $('who').querySelector('strong').textContent = profile.full_name || '';
-      $('who').querySelector('span').textContent =
-        profile.role === 'teacher' ? 'Teacher' :
-        profile.role === 'student_teacher' ? 'Student teacher' : 'English learner';
+    var teacher = profile && profile.role === 'teacher';
+    $('app').hidden = false;
+
+    $('chip').innerHTML = face(profile, '') + '<span>' + esc(first(profile && profile.full_name)) + '</span>';
+    $('me').innerHTML = face(profile, '') +
+      '<div><b>' + esc(profile && profile.full_name) + '</b><span>' +
+      (teacher ? 'Teacher' : profile && profile.role === 'student_teacher' ? 'Student teacher' : 'English learner') +
+      '</span></div>';
+    $('greet').innerHTML = hello() + ', <span class="serif-i">' + esc(first(profile && profile.full_name)) + '</span>.';
+
+    /* which courses this person may open */
+    var list = TT.COURSES;
+    if (!teacher) {
+      var mine = [];
+      try { mine = (await TT.auth.courses()) || []; } catch (e) {}
+      var slugs = {};
+      mine.forEach(function (c) { if (c) slugs[c.slug] = true; });
+      list = TT.COURSES.filter(function (c) { return slugs[c.slug]; });
     }
-    $('signout').hidden = false;
 
-    /* a teacher sees every course; a learner sees what they were given */
-    if (profile && profile.role === 'teacher') { shelf(LOCAL, 'All courses'); return; }
-
-    var mine = [];
-    try { mine = (await TT.auth.courses()) || []; } catch (e) { mine = []; }
-    var bySlug = {};
-    LOCAL.forEach(function (c) { bySlug[c.slug] = c; });
-    var list = mine.map(function (c) {
-      var local = bySlug[c.slug] || {};
-      return { slug:c.slug, kind:c.kind || local.kind, title:c.title || local.title,
-               summary:c.summary || local.summary, href:c.href || local.href };
-    }).filter(function (c) { return c.href; });
+    var open = list.filter(function (c) { return c.href; });
+    var top = $('top');
+    top.innerHTML =
+      '<div class="bk w6 teal"><span class="lab">' + (teacher ? 'Teaching' : 'Your course') + '</span>' +
+        '<h3>' + (open.length ? esc(open[0].title) : 'Nothing open yet') + '</h3>' +
+        '<div class="meter"><i style="width:0%"></i></div>' +
+        '<p style="font-size:.82rem">' + (open.length ? 'Pick up where you left off' : 'Your teacher will add you to a course') + '</p>' +
+        (open.length ? '<span class="go">Open <span class="arrow">&rarr;</span></span>' : '') +
+      '</div>' +
+      '<div class="bk w3 cream"><span class="lab">Courses open</span>' +
+        '<div class="num">' + open.length + '</div><p style="font-size:.82rem">of ' + TT.COURSES.length + ' on the platform</p></div>' +
+      '<div class="bk w3 gold"><span class="lab">Live class</span>' +
+        '<h3 style="font-size:1.05rem">' + (teacher ? 'Run a class' : 'Join a class') + '</h3>' +
+        '<p style="font-size:.82rem">' + (teacher ? 'Open a lesson and press Start live class.' : 'Open your lesson and enter the code.') + '</p></div>';
+    if (open.length) top.querySelector('.bk.teal').style.cursor = 'pointer';
+    if (open.length) top.querySelector('.bk.teal').onclick = function () { location.href = open[0].href; };
 
     if (!list.length) {
-      shelf([], 'Your courses');
-      $('courses').innerHTML =
-        '<p style="color:var(--muted);font-size:.92rem">No courses yet. Your teacher will add you to one.</p>';
-      return;
+      $('shelf').innerHTML = '<p style="color:var(--muted);font-size:.92rem">No courses yet. Your teacher will add you to one.</p>';
+    } else {
+      paint(list, $('shelf'));
     }
-    shelf(list, 'Your courses');
+
+    $('navLive').onclick = function (e) {
+      e.preventDefault();
+      if (open.length) location.href = open[0].href;
+    };
   }
 
   $('form').addEventListener('submit', async function (e) {
     e.preventDefault();
-    $('submit').disabled = true;
-    say('', '');
+    $('submit').disabled = true; say('', '');
     try {
       await TT.auth.signIn($('email').value.trim(), $('password').value);
       var next = new URLSearchParams(location.search).get('next');
@@ -171,21 +193,14 @@
       $('submit').disabled = false;
     }
   });
-
   $('forgot').addEventListener('click', async function () {
     var email = $('email').value.trim();
     if (!email) { say('Type your email above first, then click again.', 'err'); return; }
-    try {
-      await TT.auth.resetPassword(email);
-      say('Check your email for a link to set a new password.', 'ok');
-    } catch (err) {
-      say(err && err.message ? err.message : 'Could not send the email.', 'err');
-    }
+    try { await TT.auth.resetPassword(email); say('Check your email for a link to set a new password.', 'ok'); }
+    catch (err) { say(err && err.message ? err.message : 'Could not send the email.', 'err'); }
   });
-
   $('signout').addEventListener('click', async function () {
-    await TT.auth.signOut();
-    location.href = 'index.html';
+    await TT.auth.signOut(); location.href = 'index.html';
   });
 
   start();

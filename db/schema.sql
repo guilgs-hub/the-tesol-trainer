@@ -7,6 +7,7 @@
 create table if not exists public.profiles (
   id          uuid primary key references auth.users (id) on delete cascade,
   full_name   text not null default '',
+  avatar_url  text,
   role        text not null default 'english_learner'
               check (role in ('teacher', 'student_teacher', 'english_learner')),
   created_at  timestamptz not null default now()
@@ -42,7 +43,8 @@ create table if not exists public.courses (
   id            uuid primary key default gen_random_uuid(),
   slug          text unique not null,
   title         text not null,
-  kind          text not null check (kind in ('cae', 'general-english', 'tkt')),
+  kind          text not null
+                check (kind in ('general-english', 'cae', 'cpe', 'tkt', 'delta', 'celta')),
   summary       text not null default '',
   href          text not null default '',   -- where the course lives in the site
   is_published  boolean not null default true,

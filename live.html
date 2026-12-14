@@ -26,23 +26,20 @@
   .fresh{animation:flash 1.2s ease-out}
   @keyframes flash{from{background:var(--cream)}to{background:transparent}}
   @media print{
-    .masthead{border-bottom:2px solid #000} .rowbtns,.roster,footer,.sidecard{display:none!important}
+    .topbar{display:none} .rowbtns,.roster,footer,.sidecard{display:none!important}
     .grid{grid-template-columns:1fr}
   }
 </style>
 </head>
 <body>
 
-<header class="masthead">
-  <div class="wrap">
-    <img src="logo.png" alt="The TESOL Trainer">
-    <div><div class="name">Live class</div><div class="tag" id="lessonName">—</div></div>
-    <div class="spacer"></div>
-    <div class="who"><a href="index.html" style="font-size:.86rem">&larr; Courses</a></div>
-  </div>
+<header class="topbar">
+  <span class="wordmark">the tesol <em>trainer</em></span>
+  <span class="sp"></span>
+  <a class="pill" href="index.html">Back</a>
 </header>
 
-<main>
+<main style="padding-top:calc(var(--bar) + 30px)">
   <div class="wrap">
     <div class="msg" id="msg"></div>
     <div class="grid">

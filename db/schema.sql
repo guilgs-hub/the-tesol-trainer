@@ -142,6 +142,27 @@ begin
   end if;
 end $$;
 
+-- ------------------------------------------------------------- privileges
+-- Row-level security decides WHICH ROWS a person may touch. These grants decide
+-- which TABLES the API roles may reach at all. Without them every request comes
+-- back "permission denied", however correct the policies are.
+grant usage on schema public to anon, authenticated;
+
+-- a signed-out visitor can read the catalogue, nothing else
+grant select on public.courses, public.lessons to anon;
+
+-- a signed-in person reaches these tables; the policies below decide the rows
+grant select, insert, update, delete on
+  public.profiles, public.courses, public.lessons, public.enrolments,
+  public.lesson_access, public.progress, public.live_sessions,
+  public.live_participants, public.live_answers
+to authenticated;
+
+-- and anything added later behaves the same way
+alter default privileges in schema public grant select on tables to anon;
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to authenticated;
+
 -- ------------------------------------------------------- row-level security
 alter table public.profiles          enable row level security;
 alter table public.courses           enable row level security;

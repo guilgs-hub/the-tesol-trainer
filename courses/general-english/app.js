@@ -82,6 +82,7 @@
     try {
       var s = await P.live.host(lessonKey(), liveEvent);
       live.on = true; live.role = 'teacher';
+      try { sessionStorage.setItem('tt:live', JSON.stringify({ id: s.id, role: 'teacher', code: s.join_code })); } catch (e) {}
       liveBar('Class open – learners join with <b>' + esc(s.join_code) + '</b>', 'End class', 'on');
       try { window.open('../../live.html?session=' + encodeURIComponent(s.id), '_blank', 'noopener'); } catch (err) {}
     } catch (err) {
@@ -96,6 +97,7 @@
     try {
       await P.live.join(code.trim(), liveEvent);
       live.on = true; live.role = 'learner'; live.sent = {};
+      try { sessionStorage.setItem('tt:live', JSON.stringify({ id: (P.live.session || {}).id, role: 'learner', code: code.trim() })); } catch (e) {}
       liveBar('You are in the class. Your teacher moves between the tasks.', 'Leave', 'on');
       renderTask();
       liveSend();
@@ -113,6 +115,7 @@
       await P.live.close(true);
     }
     live.on = false;
+    try { sessionStorage.removeItem('tt:live'); } catch (e) {}
     liveSetup();
     renderTask();
   }

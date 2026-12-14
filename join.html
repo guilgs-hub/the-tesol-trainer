@@ -56,7 +56,10 @@
       setTimeout(function () { location.href = 'index.html'; }, 900);
     } catch (err) {
       var m = err && err.message ? err.message : 'Could not create the account.';
-      if (/not been invited/i.test(m)) {
+      if (/rate limit/i.test(m)) {
+        m = 'The email service is rate-limited. Ask your teacher to turn off ' +
+            '"Confirm email" in Supabase, then try again \u2013 no email is needed to join.';
+      } else if (/not been invited/i.test(m)) {
         m = 'That email has not been invited, or the invitation has already been used. ' +
             'Check the address, or ask your teacher for a new invitation.';
       }

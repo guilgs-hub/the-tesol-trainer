@@ -46,6 +46,10 @@
     await need('platform/auth.js',    function () { return !!(window.TT && window.TT.auth); });
     await need('platform/live.js',    function () { return !!(window.TT && window.TT.live); });
     await need('platform/live-any.js', function () { return !!window.__ttLiveAny; });
+    await need('platform/courses.js',   function () { return !!(window.TT && window.TT.COURSES); });
+    await need('platform/catalog.js',   function () { return !!(window.TT && window.TT.CATALOG); });
+    await need('platform/students.js',  function () { return !!(window.TT && window.TT.students); });
+    await need('platform/assign-any.js', function () { return !!window.__ttAssign; });
   }
 
   if (document.readyState === 'loading') {

@@ -4,8 +4,11 @@
    handling (the General English lesson engine) opt out. */
 (function () {
   'use strict';
-  if (window.__ttLiveAny || window.TTL_LESSONS) return;
+  if (window.__ttLiveAny) return;
   window.__ttLiveAny = true;
+  /* the General English engine mirrors its own fields and drives its own bar;
+     here we only add what it does not send: clicks and opened panels */
+  var watchOnly = !!window.TTL_LESSONS;
 
   var KEY = 'tt:live';
   /* the path only: a query string can carry the teacher's own view of a page
@@ -64,31 +67,91 @@
 
   /* --------------------------------------------------- learners' answers */
   var sent = {}, timer = null, pending = {};
-  function field(el) {
-    return el.id || el.name || el.getAttribute('data-note') || el.getAttribute('aria-label') || '';
+
+  function label(el) {
+    var t = (el.getAttribute('aria-label') || el.getAttribute('data-note') ||
+             el.getAttribute('title') || '').trim();
+    if (t) return t;
+    if (el.id) {
+      var lab = document.querySelector('label[for="' + el.id + '"]');
+      if (lab) return lab.textContent.trim().slice(0, 60);
+    }
+    var wrap = el.closest ? el.closest('label') : null;
+    if (wrap) return wrap.textContent.trim().slice(0, 60);
+    return el.id || el.name || '';
   }
-  function capture(el) {
-    if (!mine || mine.role !== 'learner') return;
-    if (!el || !el.tagName) return;
-    var t = el.tagName.toLowerCase();
-    if (t !== 'input' && t !== 'textarea' && t !== 'select') return;
-    if (el.type === 'password' || el.type === 'hidden') return;
-    var k = field(el);
-    if (!k) return;
-    var v = (el.type === 'checkbox' || el.type === 'radio') ? (el.checked ? el.value || 'yes' : '') : el.value;
-    if (sent[k] === v) return;
-    sent[k] = v; pending[k] = v;
+  function words(el) {
+    return (el.textContent || el.value || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+  }
+  function near(el) {
+    /* the question this control belongs to, for the teacher's column */
+    var box = el.closest ? el.closest('[data-q], .q, .item, li, tr, .task, section') : null;
+    var head = box && box.querySelector ? box.querySelector('b, strong, h3, h4, .stem, legend') : null;
+    if (head) return head.textContent.replace(/\s+/g, ' ').trim().slice(0, 60);
+    return pageName();
+  }
+
+  function push(taskKey, itemKey, value) {
+    var k = taskKey + '|' + itemKey;
+    if (sent[k] === value) return;
+    sent[k] = value;
+    pending[k] = { t: taskKey, i: itemKey, v: value };
     if (timer) return;
     timer = setTimeout(function () {
       timer = null;
       var batch = pending; pending = {};
       Object.keys(batch).forEach(function (key) {
-        TT.live.answer(pageName(), key, batch[key]);
+        TT.live.answer(batch[key].t, batch[key].i, batch[key].v);
       });
-    }, 700);
+    }, 250);                                   /* fast enough to read as it is typed */
   }
-  document.addEventListener('input', function (e) { capture(e.target); }, true);
+
+  function capture(el) {
+    if (!mine || mine.role !== 'learner' || watchOnly) return;
+    if (!el || !el.tagName) return;
+    var t = el.tagName.toLowerCase();
+    if (t !== 'input' && t !== 'textarea' && t !== 'select') return;
+    if (el.type === 'password' || el.type === 'hidden') return;
+    var k = label(el);
+    if (!k) return;
+    var v;
+    if (el.type === 'checkbox' || el.type === 'radio') {
+      v = el.checked ? (el.value && el.value !== 'on' ? el.value : words(el) || 'chosen') : '';
+      if (!v) return;
+      push(near(el), k, v);
+      return;
+    }
+    if (t === 'select') { v = el.options[el.selectedIndex] ? el.options[el.selectedIndex].text : el.value; }
+    else { v = el.value; }
+    push(near(el), k, v);
+  }
+
+  /* what they click: an option, a True/False, a Check button, a tab */
+  function clicked(el) {
+    if (!mine || mine.role !== 'learner') return;
+    if (!el || !el.closest) return;
+    var hit = el.closest('button, [role=button], .opt, .choice, .tf, .tab, [data-task], [data-pick], [data-choose], [data-opt]');
+    if (!hit) return;
+    if (hit.id === 'ttLive' || hit.closest('#ttLive') || hit.closest('.tt-band')) return;
+    var text = words(hit);
+    if (!text) return;
+    push(near(hit), 'clicked', text);
+  }
+
+  /* when they open a tip, a hint or an answer panel */
+  function opened(el) {
+    if (!mine || mine.role !== 'learner') return;
+    var sum = el.querySelector ? el.querySelector('summary') : null;
+    var name = sum ? words(sum) : 'panel';
+    push(near(el), el.open ? 'opened' : 'closed', name);
+  }
+
+  document.addEventListener('input',  function (e) { capture(e.target); }, true);
   document.addEventListener('change', function (e) { capture(e.target); }, true);
+  document.addEventListener('click',  function (e) { clicked(e.target); }, true);
+  document.addEventListener('toggle', function (e) {
+    if (e.target && e.target.tagName && e.target.tagName.toLowerCase() === 'details') opened(e.target);
+  }, true);
 
   /* --------------------------------------------------------- the actions */
   async function start() {
@@ -144,6 +207,12 @@
   /* ------------------------------------------------------------- startup */
   async function boot() {
     if (!window.TT || !TT.auth || !TT.auth.configured || !TT.live) return;
+    if (watchOnly) {
+      /* follow the session the engine started, so clicks still travel */
+      var w = saved();
+      if (w) { mine = w; }
+      return;
+    }
     try { me = await TT.auth.profile(); } catch (e) {}
     if (!me) return;
 

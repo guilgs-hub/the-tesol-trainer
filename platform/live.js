@@ -140,7 +140,8 @@ window.TT = window.TT || {};
         if (status !== 'SUBSCRIBED') return;
         var s = await TT.auth.session();
         var p = await TT.auth.profile();
-        ch.track({ user_id: s ? s.user.id : null, name: p ? p.full_name : 'Learner', role: self.role });
+        ch.track({ user_id: s ? s.user.id : null, name: p ? p.full_name : 'Learner',
+                  avatar: p ? p.avatar_url : null, role: self.role });
       });
       this.channel = ch;
     }

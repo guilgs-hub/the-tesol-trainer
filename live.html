@@ -87,7 +87,11 @@
     var list = [];
     Object.keys(state || {}).forEach(function (k) {
       (state[k] || []).forEach(function (p) {
-        if (p.role === 'learner' && p.user_id) { names[p.user_id] = p.name; list.push(p); }
+        if (p.role === 'learner' && p.user_id) {
+          names[p.user_id] = p.name;
+          if (p.avatar) faces[p.user_id] = p.avatar;
+          list.push(p);
+        }
       });
     });
     var ul = $('roster');
@@ -95,12 +99,20 @@
     if (!list.length) { ul.innerHTML = '<li style="color:var(--muted);border:0">Nobody yet</li>'; return; }
     list.forEach(function (p) {
       var li = document.createElement('li');
-      li.innerHTML = '<span class="dot"></span><span></span>';
-      li.querySelector('span:last-child').textContent = p.name || 'Learner';
+      var ini = String(p.name || '?').trim().split(/\s+/).filter(Boolean);
+      ini = ((ini[0] || '?')[0] + (ini.length > 1 ? ini[ini.length - 1][0] : '')).toUpperCase();
+      var pic = p.avatar
+        ? '<img src="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none">'
+        : '<span class="ph" style="width:26px;height:26px;border-radius:50%;font-size:.65rem"></span>';
+      li.innerHTML = '<span class="dot"></span>' + pic + '<span class="nm"></span>';
+      if (p.avatar) li.querySelector('img').src = p.avatar;
+      else li.querySelector('.ph').textContent = ini;
+      li.querySelector('.nm').textContent = p.name || 'Learner';
       ul.appendChild(li);
     });
   }
 
+  var faces = {};
   function paintAnswer(r) {
     if (!r) return;
     var key = r.user_id + '|' + r.task_key + '|' + r.item_key;
@@ -113,7 +125,15 @@
       tb.appendChild(tr);
       rows[key] = tr;
     }
-    tr.querySelector('.nm').textContent = names[r.user_id] || 'Learner';
+    var nm = tr.querySelector('.nm');
+    nm.textContent = '';
+    if (faces[r.user_id]) {
+      var im = document.createElement('img');
+      im.src = faces[r.user_id];
+      im.style.cssText = 'width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-6px;margin-right:7px';
+      nm.appendChild(im);
+    }
+    nm.appendChild(document.createTextNode(names[r.user_id] || 'Learner'));
     tr.querySelector('.tk').textContent = r.task_key;
     tr.querySelector('.it').textContent = r.item_key;
     tr.querySelector('.val').textContent = r.value;

@@ -3,7 +3,7 @@
    Never put the service_role key here. */
 window.TT_CONFIG = {
   supabaseUrl: 'https://nuywneyqmcyquvzetlnj.supabase.co',
-  supabaseAnonKey: '',
+  supabaseAnonKey: 'sb_publishable_yAZqL6YN0BaHRTp-vhozYQ__WluQkUo',
   /* while the two values above are empty the site runs in preview mode:
      no sign-in, every course visible, nothing saved to the server */
 };

@@ -54,3 +54,6 @@ create trigger on_auth_user_require_invite
 
 -- the teacher's own account already exists, so it is never checked;
 -- to let someone in without the join page, add an invite row for them first.
+
+-- a live class can now follow the teacher from page to page
+alter table public.live_sessions add column if not exists current_page text;

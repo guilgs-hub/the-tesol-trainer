@@ -17,3 +17,25 @@
 /* a course page with a sticky header of its own must sit below the band */
 html.tt-chromed .mast{top:56px}
 @media print{.tt-band{display:none!important}}
+
+/* the live bar on a course page */
+.tt-live{
+  display:flex; align-items:center; gap:10px; padding:9px 20px;
+  font-family:Inter,system-ui,sans-serif; font-size:.85rem;
+  background:#f1f4f5; color:#6b625d; border-bottom:1px solid #e2d6c8;
+}
+.tt-live .sp{flex:1}
+.tt-live b{color:#a55321; font-size:1.1rem; letter-spacing:.14em;
+  font-family:"Zilla Slab",Georgia,serif}
+.tt-live .dot{width:9px;height:9px;border-radius:50%;background:#878f84;flex:none}
+.tt-live.on{background:#eaf4f0; color:#1f5147; border-bottom-color:#c9e3da}
+.tt-live.on .dot{background:#2f8a6b; animation:ttpulse 1.8s ease-in-out infinite}
+.tt-live.warn{background:#fdeceb; color:#8f2f22; border-bottom-color:#f4cdc8}
+.tt-live.warn .dot{background:#c0392b}
+.tt-live button{
+  font:inherit; font-size:.8rem; font-weight:600; padding:6px 14px; border-radius:999px;
+  border:1px solid #e2d6c8; background:#fff; color:#a55321; cursor:pointer;
+}
+.tt-live button:hover{border-color:#d16644}
+@keyframes ttpulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media print{.tt-live{display:none!important}}

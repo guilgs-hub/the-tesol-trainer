@@ -21,6 +21,7 @@
   th,td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top}
   th{font-size:.74rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
   td.val{font-weight:500}
+  .lessonname{font-size:.85rem; color:rgba(255,255,255,.8); margin-left:6px}
   .rowbtns{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
   .rowbtns .btn{width:auto; padding:10px 16px}
   .fresh{animation:flash 1.2s ease-out}
@@ -35,6 +36,7 @@
 
 <header class="topbar">
   <a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>
+  <span class="lessonname" id="lessonName"></span>
   <span class="sp"></span>
   <a class="pill" href="index.html">Back</a>
 </header>
@@ -164,7 +166,7 @@
     try {
       var s = await TT.live.watch(sessionId, onEvent);
       $('code').textContent = s.join_code;
-      $('lessonName').textContent = s.lesson_key;
+      if ($('lessonName')) $('lessonName').textContent = s.lesson_key;
     } catch (err) {
       say(err && err.message ? err.message : 'Could not open the class.', 'err');
     }

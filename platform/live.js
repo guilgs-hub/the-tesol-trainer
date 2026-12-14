@@ -67,6 +67,25 @@ window.TT = window.TT || {};
       await c.from('live_answers').delete().eq('session_id', this.session.id);
     },
 
+    /* the teacher moves to another page: everyone follows */
+    async setPage(url) {
+      if (!this.session || this.role !== 'teacher') return;
+      var c = TT.sb();
+      this.session.current_page = url;
+      await c.from('live_sessions').update({ current_page: url }).eq('id', this.session.id);
+      if (this.channel) this.channel.send({ type: 'broadcast', event: 'page', payload: { url: url } });
+    },
+
+    /* pick a running class back up after the page changed */
+    async resume(sessionId, role, onEvent) {
+      var c = TT.sb(); if (!c) throw new Error('Not connected.');
+      var r = await c.from('live_sessions').select('*').eq('id', sessionId).maybeSingle();
+      if (r.error || !r.data || !r.data.is_open) throw new Error('That class is no longer open.');
+      this.session = r.data; this.role = role;
+      this._listen(c, r.data.id, onEvent);
+      return r.data;
+    },
+
     /* the teacher's second screen: watch a class the lesson page is running */
     async watch(sessionId, onEvent) {
       var c = TT.sb(); if (!c) throw new Error('Not connected.');
@@ -117,6 +136,9 @@ window.TT = window.TT || {};
       ch.on('broadcast', { event: 'task' }, function (m) {
         if (self.role === 'learner' && onEvent) onEvent({ type: 'task', index: m.payload.index });
       });
+      ch.on('broadcast', { event: 'page' }, function (m) {
+        if (self.role === 'learner' && onEvent) onEvent({ type: 'page', url: m.payload.url });
+      });
       ch.on('postgres_changes',
         { event: '*', schema: 'public', table: 'live_sessions', filter: 'id=eq.' + sessionId },
         function (p) {
@@ -124,7 +146,10 @@ window.TT = window.TT || {};
           self.session = p.new;
           if (self.role === 'learner' && onEvent) {
             if (!p.new.is_open) onEvent({ type: 'closed' });
-            else onEvent({ type: 'task', index: p.new.current_task });
+            else {
+              onEvent({ type: 'task', index: p.new.current_task });
+              if (p.new.current_page) onEvent({ type: 'page', url: p.new.current_page });
+            }
           }
         });
       ch.on('postgres_changes',

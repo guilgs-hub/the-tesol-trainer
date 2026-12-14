@@ -30,6 +30,25 @@
     border:1px solid var(--line); background:#fff; color:var(--rust); cursor:pointer}
   .mini:hover{border-color:var(--terracotta)}
   .mini.off{color:var(--sage)}
+  .grp{border-top:1px solid var(--line)}
+  .grp:first-of-type{border-top:0}
+  .grp summary{
+    display:flex; align-items:center; gap:10px; cursor:pointer; list-style:none;
+    padding:11px 0; font-weight:600;
+  }
+  .grp summary::-webkit-details-marker{display:none}
+  .grp summary::before{
+    content:'\25b8'; font-size:.7rem; color:var(--sage); transition:transform .14s;
+  }
+  .grp[open] > summary::before{transform:rotate(90deg)}
+  .grp summary .nm{flex:1}
+  .grp summary .count{font-size:.74rem; font-weight:600; color:var(--sage);
+    letter-spacing:.04em; text-transform:uppercase}
+  .grp.course > summary{font-family:"Zilla Slab",Georgia,serif; font-size:1.02rem; color:var(--rust)}
+  .grp.sub{margin-left:16px; border-top:1px dashed var(--line)}
+  .grp.sub > summary{font-size:.88rem; color:var(--ink)}
+  .grp.sub .lesson-row{margin-left:16px}
+  .empty-sub{margin:0 0 10px 16px; font-size:.82rem; color:var(--sage)}
 </style>
 </head>
 <body>
@@ -176,97 +195,72 @@
 
     var box = $('lessons');
     box.textContent = '';
-    var byCourse = {};
-    TT.CATALOG.forEach(function (l) { (byCourse[l.course] = byCourse[l.course] || []).push(l); });
 
-    Object.keys(byCourse).forEach(function (slug) {
-      var h = document.createElement('p');
-      h.className = 'lab';
-      h.style.cssText = 'margin:14px 0 2px;color:var(--terracotta)';
-      h.textContent = TT.courseTitle(slug);
-      box.appendChild(h);
+    function row(l) {
+      var r = document.createElement('div');
+      r.className = 'lesson-row';
+      var d = doneKeys[l.key], g = givenKeys[l.key];
+      r.innerHTML = '<span class="t"><b></b><small></small></span><span class="tag"></span><button class="mini"></button>';
+      r.querySelector('b').textContent = l.title;
+      r.querySelector('small').textContent = l.level + (d ? ' \u00b7 worked on ' + when(d.updated_at) : '');
+      var tag = r.querySelector('.tag');
+      tag.textContent = d ? 'Done' : g ? 'Given' : 'Not given';
+      tag.className = 'tag ' + (d ? 'done' : g ? 'given' : 'none');
+      var btn = r.querySelector('.mini');
+      btn.textContent = g ? 'Take back' : 'Assign';
+      btn.className = 'mini' + (g ? ' off' : '');
+      btn.onclick = async function () {
+        btn.disabled = true;
+        try {
+          if (g) { await TT.students.unassign(current.id, l.key); }
+          else { await TT.students.assign(current.id, l.key); }
+          given[current.id] = await TT.students.assignments(current.id);
+          paintPeople(); paintDetail(); say('', '');
+        } catch (err) { say(err && err.message ? err.message : 'Could not save that.', 'err'); }
+        btn.disabled = false;
+      };
+      return r;
+    }
 
-      byCourse[slug].forEach(function (l) {
-        var row = document.createElement('div');
-        row.className = 'lesson-row';
-        var d = doneKeys[l.key], g = givenKeys[l.key];
-        row.innerHTML =
-          '<span class="t"><b></b><small></small></span>' +
-          '<span class="tag"></span>' +
-          '<button class="mini"></button>';
-        row.querySelector('b').textContent = l.title;
-        row.querySelector('small').textContent = l.level +
-          (d ? ' · worked on ' + when(d.updated_at) : '');
-        var tag = row.querySelector('.tag');
-        tag.textContent = d ? 'Done' : g ? 'Given' : 'Not given';
-        tag.className = 'tag ' + (d ? 'done' : g ? 'given' : 'none');
-        var btn = row.querySelector('.mini');
-        btn.textContent = g ? 'Take back' : 'Assign';
-        btn.className = 'mini' + (g ? ' off' : '');
-        btn.onclick = async function () {
-          btn.disabled = true;
-          try {
-            if (g) { await TT.students.unassign(current.id, l.key); }
-            else { await TT.students.assign(current.id, l.key); }
-            given[current.id] = await TT.students.assignments(current.id);
-            paintPeople(); paintDetail();
-            say('', '');
-          } catch (err) { say(err && err.message ? err.message : 'Could not save that.', 'err'); }
-          btn.disabled = false;
-        };
-        box.appendChild(row);
+    /* course, then the groups inside it, both collapsible */
+    TT.TREE.forEach(function (branch) {
+      var all = TT.CATALOG.filter(function (l) { return l.course === branch.course; });
+      var nGiven = all.filter(function (l) { return givenKeys[l.key]; }).length;
+
+      var course = document.createElement('details');
+      course.className = 'grp course';
+      course.open = nGiven > 0;
+      var sum = document.createElement('summary');
+      sum.innerHTML = '<span class="nm"></span><span class="count"></span>';
+      sum.querySelector('.nm').textContent = TT.courseTitle(branch.course);
+      sum.querySelector('.count').textContent =
+        nGiven ? nGiven + ' given' : all.length + ' lesson' + (all.length === 1 ? '' : 's');
+      course.appendChild(sum);
+
+      branch.groups.forEach(function (g) {
+        var items = TT.lessonsIn(branch.course, branch.by, g);
+        var sub = document.createElement('details');
+        sub.className = 'grp sub';
+        sub.open = items.some(function (l) { return givenKeys[l.key] || doneKeys[l.key]; });
+        var ssum = document.createElement('summary');
+        ssum.innerHTML = '<span class="nm"></span><span class="count"></span>';
+        ssum.querySelector('.nm').textContent = g;
+        ssum.querySelector('.count').textContent = items.length ? items.length : 'none yet';
+        sub.appendChild(ssum);
+        if (!items.length) {
+          var p = document.createElement('p');
+          p.className = 'empty-sub';
+          p.textContent = 'Nothing here yet.';
+          sub.appendChild(p);
+        } else {
+          items.forEach(function (l) { sub.appendChild(row(l)); });
+        }
+        course.appendChild(sub);
       });
+
+      box.appendChild(course);
     });
   }
-
-  function code() {
-    var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
-    for (var i = 0; i < 8; i++) out += a[Math.floor(Math.random() * a.length)];
-    return out;
-  }
-
-  $('addBtn').onclick = function () {
-    var p = $('addPanel');
-    p.hidden = !p.hidden;
-    if (!p.hidden) $('nName').focus();
-  };
-  $('addAnother').onclick = function () {
-    $('invited').hidden = true;
-    $('addForm').hidden = false;
-    $('addForm').reset();
-    $('nName').focus();
-  };
-  $('copyLink').onclick = function () {
-    var i = $('inviteLink');
-    i.select();
-    try { document.execCommand('copy'); say('Link copied.', 'ok'); }
-    catch (e) { say('Select the link and copy it.', 'err'); }
-  };
-
-  $('addForm').addEventListener('submit', async function (e) {
-    e.preventDefault();
-    $('addSave').disabled = true; say('', '');
-    var email = $('nEmail').value.trim().toLowerCase();
-    try {
-      var c = TT.sb();
-      var s2 = await TT.auth.session();
-      var r = await c.from('invites').upsert({
-        email: email,
-        full_name: $('nName').value.trim(),
-        role: $('nRole').value,
-        code: code(),
-        created_by: s2 ? s2.user.id : null,
-        used_at: null
-      }, { onConflict: 'email' });
-      if (r.error) throw r.error;
-      $('inviteLink').value = location.origin + '/join.html?email=' + encodeURIComponent(email);
-      $('addForm').hidden = true;
-      $('invited').hidden = false;
-    } catch (err) {
-      say(err && err.message ? err.message : 'Could not create the invitation.', 'err');
-    }
-    $('addSave').disabled = false;
-  });
 
   (async function start() {
     if (!TT.auth.configured) { say('This site is not connected to its database yet.', 'err'); return; }

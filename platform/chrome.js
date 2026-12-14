@@ -27,9 +27,30 @@
     document.documentElement.classList.add('tt-chromed');
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', build);
-  } else {
+  /* the platform's own scripts, for pages that do not already load them */
+  function need(src, test) {
+    return new Promise(function (done) {
+      if (test()) return done();
+      var el = document.createElement('script');
+      el.src = up + src;
+      el.onload = function () { done(); };
+      el.onerror = function () { done(); };
+      document.head.appendChild(el);
+    });
+  }
+
+  async function wire() {
     build();
+    await need('platform/vendor/supabase.js', function () { return !!window.supabase; });
+    await need('platform/config.js',  function () { return !!window.TT_CONFIG; });
+    await need('platform/auth.js',    function () { return !!(window.TT && window.TT.auth); });
+    await need('platform/live.js',    function () { return !!(window.TT && window.TT.live); });
+    await need('platform/live-any.js', function () { return !!window.__ttLiveAny; });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wire);
+  } else {
+    wire();
   }
 })();

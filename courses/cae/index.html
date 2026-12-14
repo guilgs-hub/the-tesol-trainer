@@ -1,27 +1,257 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>C1 Advanced — The TESOL Trainer</title>
-<link rel="icon" href="../../logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../platform/platform.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<title>CAE Lesson Library — The TESOL Trainer</title>
+<meta name="claude:search" content="A teacher's home page for C1 Advanced materials: a filterable shelf of practice tests and lessons, each opening as its own interactive page. Cards show what each item covers and how long it takes. Like a course hub or a lesson shelf.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --terra:#d16644;--rust:#a55321;--cream:#eedac2;--peach:#e5a88b;--gold:#e6b370;
+  --sage:#878f84;--teal:#82bdc3;--deep:#35645e;--mist:#f1f4f5;
+  --bg:#f1f4f5;--surface:#fff;--surface-2:#f7f9fa;
+  --ink:#111;--ink-2:#3b3b3b;--ink-3:#6c7275;--line:#dfe4e6;--line-2:#c6cdd0;
+  --shadow:0 1px 2px rgba(17,17,17,.04),0 10px 30px -16px rgba(17,17,17,.25);
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,system-ui,sans-serif;
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;margin:0;line-height:1.18}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:3px;border-radius:5px}
+
+.mast{background:var(--surface);border-bottom:1px solid var(--line);padding:20px 26px 0}
+.mast-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.mast img{height:58px}
+.mast .t{border-left:1px solid var(--line);padding-left:18px}
+.mast .t .k{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:800}
+.mast .t h1{font-size:1.5rem;color:var(--rust);margin-top:2px}
+
+/* tab strip: scrolls sideways, visible bar, click-and-drag */
+.tabwrap{max-width:1180px;margin:18px auto 0;position:relative}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;cursor:grab;
+  scrollbar-width:thin;scrollbar-color:var(--peach) var(--surface-2)}
+.tabs.drag{cursor:grabbing;scroll-behavior:auto}
+.tabs::-webkit-scrollbar{height:9px}
+.tabs::-webkit-scrollbar-track{background:var(--surface-2);border-radius:99px}
+.tabs::-webkit-scrollbar-thumb{background:var(--peach);border-radius:99px}
+.tabs::-webkit-scrollbar-thumb:hover{background:var(--terra)}
+.tab{flex:none;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;
+  padding:8px 18px;font-weight:700;font-size:.88rem;color:var(--ink-3);white-space:nowrap;transition:.14s;
+  user-select:none}
+.tab:hover{border-color:var(--peach);color:var(--rust)}
+.tab[aria-selected="true"]{background:var(--terra);border-color:var(--terra);color:#fff}
+.tab .c{opacity:.75;font-weight:600;margin-left:5px}
+
+.wrap{max-width:1180px;margin:0 auto;padding:30px 26px 80px}
+.lede{color:var(--ink-2);max-width:62ch;margin:0 0 26px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;text-decoration:none;transition:.16s;box-shadow:var(--shadow)}
+.card:hover{transform:translateY(-3px);border-color:var(--peach)}
+.card .strip{height:7px;background:linear-gradient(90deg,var(--gold),var(--terra),var(--deep))}
+.card .in{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.kind{align-self:flex-start;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;
+  padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.kind.mock{background:var(--cream);color:var(--rust)}
+.kind.lesson{background:#e4f0f1;color:var(--deep)}
+.card h3{font-size:1.14rem;color:var(--ink)}
+.card .lvl{font-size:.74rem;font-weight:800;letter-spacing:.08em;color:var(--ink-3);margin-top:3px}
+.card p{font-size:.9rem;color:var(--ink-2);margin:10px 0 0;flex:1}
+.facts{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.fact{font-size:.72rem;font-weight:700;color:var(--ink-3);background:var(--surface-2);
+  border:1px solid var(--line);padding:3px 10px;border-radius:999px}
+.go{margin-top:16px;display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:.85rem;color:var(--rust)}
+.card:hover .go{gap:11px}
+
+.soon{border-style:dashed;box-shadow:none;background:transparent;cursor:default}
+.soon:hover{transform:none;border-color:var(--line-2)}
+.soon .strip{background:var(--line-2)}
+.soon h3{color:var(--ink-3)}
+.soon .go{color:var(--ink-3)}
+
+.foot{max-width:1180px;margin:0 auto;padding:24px 26px 50px;border-top:1px solid var(--line);
+  font-size:.8rem;color:var(--ink-3);line-height:1.7}
+.foot b{color:var(--ink-2)}
+.tabs.chips{padding-bottom:12px}
+.chip-t{font-size:.8rem;padding:6px 14px;font-weight:600}
+.chip-t.p[aria-selected="true"]{background:var(--rust);border-color:var(--rust)}
+.chip-t.t[aria-selected="true"]{background:var(--deep);border-color:var(--deep)}
+.chipsep{flex:none;align-self:center;font-size:.64rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:800;padding:0 6px 0 12px;border-left:1px solid var(--line);white-space:nowrap}
+.fact.paper{background:var(--cream);border-color:var(--peach);color:var(--rust)}
+.fact.type{background:#e4f0f1;border-color:var(--teal);color:var(--deep)}
+</style>
 </head>
 <body>
-<header class="masthead"><div class="wrap">
-  <img src="../../logo.png" alt="The TESOL Trainer">
-  <div><div class="name">C1 Advanced (CAE)</div><div class="tag">Exam lessons and mock</div></div>
-  <div class="spacer"></div><div class="who"><a href="../../index.html" style="font-size:.86rem">&larr; Courses</a></div>
-</div></header>
-<main><div class="wrap">
-  <div class="notice">
-    <strong>This course has not moved in yet.</strong>
-    Its files still live in the CAE artifact. The six listening recordings are too large
-    for me to copy out of it, so they need to be added to
-    <code>courses/cae/mock-cae-1/audio/</code> before this course works here.
+<div style="padding:10px 20px;background:#35645e"><a href="../../index.html" style="color:#fff;font:600 .85rem Inter,system-ui,sans-serif;text-decoration:none">&larr; The TESOL Trainer</a></div>
+
+<header class="mast">
+  <div class="mast-in">
+    <img src="logo.png" alt="The TESOL Trainer">
+    <div class="t">
+      <div class="k">C1 Advanced</div>
+      <h1>Lesson Library</h1>
+    </div>
   </div>
-</div></main>
-<footer><div class="wrap"><span>&copy; The TESOL Trainer</span></div></footer>
+  <div class="tabwrap">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Filter the library"></div>
+  </div>
+  <div class="tabwrap"><div class="tabs chips" id="chips" aria-label="Filter by paper or focus"></div></div>
+</header>
+
+<main class="wrap">
+  <p class="lede" id="lede"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer class="foot">
+  <p><b>Exam content:</b> Cambridge English C1 Advanced sample papers — Copyright © Cambridge University Press &amp; Assessment. Reproduced here for classroom practice.</p>
+  <p><b>Built by</b> The TESOL Trainer. This library is unlisted: it carries a no-index instruction, so it will not appear in search results. Anyone with the link can open it.</p>
+</footer>
+
+<script>
+/* Add a new mock or lesson by adding one object here. */
+const ITEMS = [
+  {
+    kind: 'mock', title: 'C1 Advanced \u2014 Mock Test 1', level: 'C1 \u00B7 CAE',
+    href: 'mock-cae-1/index.html',
+    papers: ['Reading & Use of English', 'Writing', 'Listening', 'Speaking'],
+    types: ['Mock test'],
+    blurb: 'The full Cambridge sample paper, made interactive: Reading and Use of English, Listening with the audio built in, Writing with benchmark scripts, and two complete Speaking tests. Every question explains its answer and its distractors.',
+    facts: ['86 questions', '108 marks', 'Audio included', 'Teacher key']
+  },
+  {
+    kind: 'lesson', title: "You've Been Verbed!", level: 'C1 \u00B7 Module 2 \u00B7 Sessions 01\u201302',
+    href: 'lesson-01/index.html',
+    papers: ['Reading & Use of English'],
+    types: ['Speaking', 'Vocabulary', 'Reading'],
+    blurb: 'Language change, and the habit English has of turning nouns into verbs. A photo-led warm-up on non-verbal communication, ten items of topic vocabulary, a full Part 7 gapped text and a closing discussion.',
+    facts: ['90 minutes', 'Part 7 practice', '10 vocab items', 'PDF record']
+  },
+  {
+    kind: 'lesson', title: 'Getting the Message Over', level: 'C1 \u00B7 Module 2 \u00B7 Sessions 03\u201304',
+    href: 'lesson-02/index.html',
+    papers: ['Speaking'],
+    types: ['Speaking', 'Vocabulary'],
+    blurb: 'The language of talking about talking: six phrasal verbs of communication, eight fixed expressions, and the talk / speak / say family. Two extended speaking tasks push the whole set into use.',
+    facts: ['90 minutes', '22 expressions', 'Speaking Parts 3\u20134', 'PDF record']
+  }
+];
+
+const TABS = [
+  { id: 'all', label: 'Everything' },
+  { id: 'mock', label: 'Mock tests' },
+  { id: 'lesson', label: 'Lessons' }
+];
+const LEDE = {
+  all: 'Everything built so far. Pick a mock test to run with a student, or a lesson to teach.',
+  mock: 'Full practice tests. Each one opens as its own page, with a teacher key that opens in a separate tab so it stays off a shared screen.',
+  lesson: 'Ready-to-use lessons, built to be driven live in class.'
+};
+
+let active = 'all';
+let chip = null;
+
+function inKind(i) { return active === 'all' || i.kind === active; }
+function tagsOf(i) { return i.papers.map(x => 'p:' + x).concat(i.types.map(x => 't:' + x)); }
+
+function count(id) { return id === 'all' ? ITEMS.length : ITEMS.filter(i => i.kind === id).length; }
+
+function drawTabs() {
+  const host = document.getElementById('tabs');
+  host.innerHTML = '';
+  TABS.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'tab'; b.type = 'button'; b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(active === t.id));
+    b.innerHTML = t.label + '<span class="c">' + count(t.id) + '</span>';
+    b.addEventListener('click', () => { active = t.id; chip = null; drawTabs(); drawChips(); drawGrid(); });
+    host.append(b);
+  });
+}
+
+function drawChips() {
+  const host = document.getElementById('chips');
+  host.innerHTML = '';
+  const pool = ITEMS.filter(inKind);
+  const papers = [], types = [];
+  pool.forEach(i => {
+    i.papers.forEach(p => { if (papers.indexOf(p) < 0) papers.push(p); });
+    i.types.forEach(t => { if (types.indexOf(t) < 0) types.push(t); });
+  });
+  const add = (label, val, cls) => {
+    const b = document.createElement('button');
+    b.className = 'tab chip-t ' + (cls || '');
+    b.type = 'button';
+    b.setAttribute('aria-selected', String(chip === val));
+    b.textContent = label;
+    b.addEventListener('click', () => { chip = (chip === val ? null : val); drawChips(); drawGrid(); });
+    host.append(b);
+  };
+  add('All', null);
+  if (papers.length) { host.append(sep('By paper')); papers.sort().forEach(p => add(p, 'p:' + p, 'p')); }
+  if (types.length) { host.append(sep('By focus')); types.sort().forEach(t => add(t, 't:' + t, 't')); }
+}
+function sep(txt) {
+  const s = document.createElement('span');
+  s.className = 'chipsep'; s.textContent = txt;
+  return s;
+}
+
+function drawGrid() {
+  document.getElementById('lede').textContent = LEDE[active];
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  const list = ITEMS.filter(i => inKind(i) && (!chip || tagsOf(i).indexOf(chip) >= 0));
+  if (!list.length) {
+    grid.innerHTML = '<p class="lede">Nothing matches that filter yet.</p>';
+    return;
+  }
+  list.forEach(i => {
+    const card = document.createElement(i.href ? 'a' : 'div');
+    card.className = 'card' + (i.href ? '' : ' soon');
+    if (i.href) card.href = i.href;
+    card.innerHTML = '<div class="strip"></div><div class="in">' +
+      '<span class="kind ' + i.kind + '">' + (i.kind === 'mock' ? 'Mock test' : 'Lesson') + '</span>' +
+      '<h3>' + i.title + '</h3><div class="lvl">' + i.level + '</div>' +
+      '<p>' + i.blurb + '</p>' +
+      '<div class="facts">' +
+        i.papers.map(p => '<span class="fact paper">' + p + '</span>').join('') +
+        i.types.filter(t => i.papers.indexOf(t) < 0).map(t => '<span class="fact type">' + t + '</span>').join('') +
+      '</div>' +
+      '<div class="facts">' + i.facts.map(f => '<span class="fact">' + f + '</span>').join('') + '</div>' +
+      '<span class="go">' + (i.href ? 'Open &rarr;' : 'Not built yet') + '</span></div>';
+    grid.append(card);
+  });
+}
+
+/* click-and-drag on the tab strip */
+['tabs', 'chips'].forEach(function (gid) {
+  const el = document.getElementById(gid);
+  let down = false, x0 = 0, s0 = 0, moved = 0;
+  el.addEventListener('pointerdown', e => {
+    down = true; moved = 0; x0 = e.clientX; s0 = el.scrollLeft; el.classList.add('drag');
+  });
+  el.addEventListener('pointermove', e => {
+    if (!down) return;
+    const d = e.clientX - x0; moved = Math.abs(d);
+    if (moved > 3) { el.scrollLeft = s0 - d; e.preventDefault(); }
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev =>
+    el.addEventListener(ev, () => { down = false; el.classList.remove('drag'); }));
+  el.addEventListener('click', e => { if (moved > 4) { e.preventDefault(); e.stopPropagation(); } }, true);
+});
+
+drawTabs(); drawChips(); drawGrid();
+</script>
 </body>
 </html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>C1 Advanced — Interactive Mock Test 1 | The TESOL Trainer</title>
+<meta name="claude:search" content="An interactive C1 Advanced (CAE) practice test covering Reading and Use of English, Listening with audio players, Writing and Speaking. Learners click answers, check them, and read an explanation of why the key is right and why each wrong option tempts them. Scores, a review list of errors and teacher notes are built in. Like an online Cambridge exam trainer or mock-exam workbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="mast">
+  <div class="mast-in">
+    <div class="brand">
+      <a href="../index.html" class="homelink" title="Back to the library"><img src="logo.png" alt="The TESOL Trainer"></a>
+      <div class="brand-txt">C1 Advanced<b>Mock Test 1</b></div>
+    </div>
+    <div class="mast-sp"></div>
+    <div class="mode" role="group" aria-label="Test mode">
+      <button id="m-practice" aria-pressed="true">Practice</button>
+      <button id="m-exam" aria-pressed="false">Exam</button>
+    </div>
+    <span class="chip timerbox" id="timerChip" hidden><b class="tlabel" id="timerLabel">R&amp;UE</b><b id="timer">90:00</b><button type="button" class="tbtn" id="tStart" aria-pressed="false">Start</button><button type="button" class="tbtn ghost" id="tReset" title="Reset this paper’s clock">↺</button></span>
+    <span class="chip" id="totalChip">Answered <b id="answered">0</b> / 108</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Papers">
+    <button class="tab" role="tab" data-panel="rue" aria-selected="true">Reading &amp; Use of English<small>8 parts · 78 marks</small></button>
+    <button class="tab" role="tab" data-panel="listening" aria-selected="false">Listening<small>4 parts · 30 marks</small></button>
+    <button class="tab" role="tab" data-panel="writing" aria-selected="false">Writing<small>2 tasks · 90 min</small></button>
+    <button class="tab" role="tab" data-panel="speaking" aria-selected="false">Speaking<small>4 parts · 15 min</small></button>
+    <button class="tab" role="tab" data-panel="results" aria-selected="false">Results<small>score &amp; review</small></button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <section class="panel on" id="p-rue" role="tabpanel">
+    <div class="hero">
+      <h2>Reading and Use of English</h2>
+      <p>Eight parts, 56 questions, 78 marks, 1 hour 30 minutes. Answer, then press <strong>Check this part</strong> — every question opens up an explanation of the key and of each wrong option. In Exam mode the feedback stays hidden until you submit.</p>
+      <div class="hero-meta">
+        <span class="chip">⏱ 90 minutes</span>
+        <span class="chip">78 marks</span>
+        <span class="chip" id="rueScoreChip">Score <b>—</b></span>
+      </div>
+    </div>
+    <div id="rueParts"></div>
+  </section>
+
+  <section class="panel" id="p-listening" role="tabpanel">
+    <div class="hero">
+      <h2>Listening</h2>
+      <p>Four parts, 30 questions, roughly 40 minutes. Each recording plays twice in the real exam — the counter under each player tracks how many times you have used it.</p>
+      <div class="hero-meta">
+        <span class="chip">⏱ ~40 minutes</span>
+        <span class="chip">30 marks</span>
+        <span class="chip" id="lisScoreChip">Score <b>—</b></span>
+      </div>
+    </div>
+    <div class="pending" id="lisNote"></div>
+    <div id="lisParts"></div>
+  </section>
+
+  <section class="panel" id="p-writing" role="tabpanel">
+    <div class="hero">
+      <h2>Writing</h2>
+      <p>Two tasks, 90 minutes, equal marks. Write in the editor, watch the word count, then open the Cambridge benchmark scripts to see how the same task was marked across the four subscales.</p>
+      <div class="hero-meta">
+        <span class="chip">⏱ 90 minutes</span>
+        <span class="chip">220–260 words each</span>
+        <span class="chip">Saved as you type</span>
+      </div>
+    </div>
+    <div id="writingBody"></div>
+  </section>
+
+  <section class="panel" id="p-speaking" role="tabpanel">
+    <div class="hero">
+      <h2>Speaking</h2>
+      <p>Four parts, about 15 minutes for a pair of candidates. Open a part for the tips, the chunks learners can lean on, and the materials you hand over. The mark sheet at the bottom is fillable.</p>
+      <div class="hero-meta"><span class="chip">⏱ ~15 minutes</span><span class="chip">Paired format</span><span class="chip">Script · pictures · prompt</span></div>
+    </div>
+    <div id="speakingBody"></div>
+  </section>
+
+  <section class="panel" id="p-results" role="tabpanel">
+    <div class="hero">
+      <h2>Results and review</h2>
+      <p>Everything you got wrong, with the explanation attached, in one place.</p>
+    </div>
+    <div id="resultsBody" class="results"></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p><b>Exam content:</b> Cambridge English C1 Advanced, Sample Paper 1 — Copyright © Cambridge University Press &amp; Assessment 2022. Reading texts adapted from material © Guardian News &amp; Media Ltd, The Times, Telegraph Media Group and Hamish Hamilton, as credited in each part. Reproduced here for classroom practice.</p>
+  <p><b>Interactive build, explanations and teacher notes:</b> The TESOL Trainer. Answers are checked against the official Cambridge answer key; where the key allows alternatives, all of them are accepted. The percentage shown in Results is a raw score, not a Cambridge Scale score, and is a rough guide only.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="exam-data.js"></script>
+<script src="scripts-data.js"></script>
+<script src="speaking.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

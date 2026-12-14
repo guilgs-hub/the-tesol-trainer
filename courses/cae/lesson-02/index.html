@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Lesson — The TESOL Trainer</title>
+<meta name="claude:search" content="An interactive C1 Advanced lesson: discussion prompts, a vocabulary matching task, a reading, an exam-style task and a review. Every answer can be checked, and a second press shows the answer with an explanation. Ends with a record the learner can save as a PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+
+<header class="mast">
+  <div class="mast-in">
+    <div class="brand">
+      <a href="../index.html" class="homelink" title="Back to the library"><img src="../logo.png" alt="The TESOL Trainer"></a>
+      <div class="brand-txt">CAE Prep<b id="lessonTitle">Lesson</b></div>
+    </div>
+    <div class="mast-sp"></div>
+    <span class="chip">Answered <b id="hdrAnswered">0</b></span>
+    <span class="chip">Right <b id="hdrScore">–</b></span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-panel="lesson" aria-selected="true">The lesson<small>activities</small></button>
+    <button class="tab" role="tab" data-panel="review" aria-selected="false">Review<small>score, language, notes</small></button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="panel on" id="p-lesson" role="tabpanel">
+    <div class="lesson-hero">
+      <div class="sub" id="heroSub"></div>
+      <h2 id="heroTitle"></h2>
+      <p id="heroBlurb"></p>
+      <div class="taglist" id="heroTags"></div>
+    </div>
+    <div id="acts"></div>
+  </section>
+
+  <section class="panel" id="p-review" role="tabpanel">
+    <div class="lesson-hero">
+      <div class="sub">End of lesson</div>
+      <h2>Review</h2>
+      <p>What went wrong and why, the language this lesson taught, and a space for your own notes. All of it saves to a PDF you can keep.</p>
+    </div>
+    <div id="reviewBody"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><b>Lesson material:</b> CAE Prep, The TESOL Trainer. Phrasal verbs, fixed expressions and the talk / speak / say family.</p>
+  <p>Your answers and notes are kept in this browser only. Nothing is sent anywhere.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="../assets/lesson.js"></script>
+</body>
+</html>

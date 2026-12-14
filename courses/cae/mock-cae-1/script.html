@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Interlocutor script — C1 Advanced Speaking</title>
+<meta name="claude:search" content="The examiner's script for a C1 Advanced speaking test, laid out to read aloud from: what the interlocutor says, the stage directions, the timing of each candidate turn, the picture tasks and the collaborative prompt, for two complete tests. Printable.">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{--terra:#d16644;--rust:#a55321;--cream:#eedac2;--peach:#e5a88b;--gold:#e6b370;
+  --deep:#35645e;--teal:#82bdc3;--bg:#f1f4f5;--surface:#fff;--ink:#111;--ink2:#3b3b3b;
+  --ink3:#6c7275;--line:#dfe4e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.55}
+h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;margin:0}
+header{background:var(--deep);color:#fff;padding:14px 26px;position:sticky;top:0;z-index:6;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+header img{height:34px}
+header h1{font-size:1.15rem;color:#fff}
+header .tag{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+  padding:4px 12px;border-radius:999px;font-size:.75rem;font-weight:700}
+header .sp{flex:1}
+header button,header a.hb{background:#fff;color:var(--deep);border:0;padding:7px 16px;border-radius:999px;
+  font-weight:800;font-size:.82rem;cursor:pointer;font-family:inherit;text-decoration:none}
+header button:hover,header a.hb:hover{background:var(--cream)}
+.timer{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.22);
+  border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 7px;flex-wrap:wrap}
+.tbtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);
+  padding:4px 10px;border-radius:999px;font-weight:700;font-size:.74rem;cursor:pointer;font-family:inherit}
+.tbtn:hover{background:rgba(255,255,255,.3)}
+.tbtn.preset{font-variant-numeric:tabular-nums;opacity:.8}
+.tbtn.preset.on{background:var(--gold);color:#3a2708;border-color:var(--gold);opacity:1}
+.tbtn.go{background:#fff;color:var(--deep);border-color:#fff;min-width:60px}
+.tbtn.go.running{background:var(--gold);color:#3a2708;border-color:var(--gold)}
+.tdisp{font-family:"Zilla Slab",Georgia,serif;font-weight:700;font-size:1.3rem;color:#fff;
+  min-width:68px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.timer.over .tdisp{color:#ffd9cc}
+.timer.over{background:rgba(209,102,68,.55);border-color:var(--peach)}
+@keyframes tflash{0%,100%{opacity:1}50%{opacity:.35}}
+.timer.ring .tdisp{animation:tflash .55s ease-in-out 6}
+nav{background:var(--surface);border-bottom:1px solid var(--line);padding:10px 26px;
+  display:flex;gap:7px;flex-wrap:wrap;position:sticky;top:62px;z-index:5}
+nav a{text-decoration:none;color:var(--ink2);font-weight:700;font-size:.82rem;
+  padding:5px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+nav a:hover{border-color:var(--terra);color:var(--rust)}
+main{padding:26px;max-width:960px;margin:0 auto}
+.intro{background:var(--cream);border:1px solid var(--peach);border-radius:10px;
+  padding:14px 18px;font-size:.89rem;color:var(--ink2);margin-bottom:26px}
+.test>h2{font-size:1.8rem;color:var(--rust);margin:34px 0 4px;padding-bottom:10px;border-bottom:3px solid var(--terra)}
+.part{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:20px 24px;margin:18px 0}
+.phead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px;
+  padding-bottom:11px;border-bottom:1px solid var(--line)}
+.pnum{background:var(--deep);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;padding:4px 11px;border-radius:999px}
+.phead h3{font-size:1.14rem;color:var(--ink)}
+.time{margin-left:auto;font-size:.76rem;font-weight:800;color:var(--ink3);
+  background:var(--bg);border:1px solid var(--line);padding:3px 11px;border-radius:999px;white-space:nowrap}
+.turn{border-left:3px solid var(--peach);padding:2px 0 2px 15px;margin:12px 0}
+.turn.end{border-left-color:var(--deep)}
+.who{display:block;font-size:.64rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--rust);font-weight:800;margin-bottom:4px}
+.say{font-family:"Source Serif 4",Georgia,serif;font-size:1.08rem;line-height:1.65;
+  color:var(--ink);margin:0 0 7px}
+.say:last-child{margin-bottom:0}
+.stage{font-size:.86rem;color:var(--ink3);font-style:italic;background:var(--bg);
+  border-radius:7px;padding:8px 13px;margin:12px 0}
+.cue{display:flex;align-items:center;gap:11px;margin:12px 0;font-size:.85rem;
+  font-weight:700;color:var(--deep)}
+.clock{background:var(--teal);color:#0c2b28;font-size:.72rem;font-weight:800;
+  padding:4px 12px;border-radius:999px;letter-spacing:.04em}
+.qs{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.qs li{font-family:"Source Serif 4",Georgia,serif;font-size:1rem;color:var(--ink2);
+  padding-left:19px;position:relative;line-height:1.5}
+.qs li::before{content:"\2022";position:absolute;left:4px;color:var(--terra);font-weight:800}
+.taskblock{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0;background:#fcfcfb}
+.tasktop{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-bottom:10px}
+.tl{width:26px;height:26px;border-radius:7px;background:var(--terra);color:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:.8rem}
+.tasktop strong{font-family:"Zilla Slab";font-size:1.02rem}
+.who2{margin-left:auto;font-size:.76rem;color:var(--ink3);font-weight:700;white-space:nowrap}
+.qbox{border:2px solid var(--ink);border-radius:7px;padding:12px 16px;margin:14px 0;background:#fff}
+.qlab{display:block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink3);font-weight:800;margin-bottom:6px}
+.qbox ul{margin:0;padding-left:20px}
+.qbox li{font-family:"Zilla Slab";font-weight:600;font-size:1rem;margin-bottom:4px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.thumbs img{width:100%;height:auto;border-radius:7px;border:1px solid var(--line);display:block}
+.openlink{margin:12px 0 0}
+.openlink a{font-size:.82rem;font-weight:800;color:var(--rust);text-decoration:none;
+  border-bottom:1.5px solid var(--peach)}
+.spider{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:14px;align-items:center;margin:16px 0 0}
+.spiderrow{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:14px;margin-top:14px}
+.spider .col{display:grid;gap:14px}
+.spider .idea,.spiderrow .idea{background:#fff;border:2px solid var(--ink);border-radius:12px;
+  padding:12px 14px;font-size:.93rem;font-weight:600;text-align:center;box-shadow:3px 3px 0 var(--line)}
+.spider .centre{background:var(--cream);border:3px solid var(--ink);border-radius:14px;
+  padding:22px 18px;font-family:"Zilla Slab";font-size:1.05rem;font-weight:700;text-align:center;
+  box-shadow:4px 4px 0 var(--peach);line-height:1.35}
+@media (max-width:720px){.spider,.spiderrow{grid-template-columns:1fr}.thumbs{grid-template-columns:1fr}}
+footer{max-width:960px;margin:0 auto;padding:22px 26px 50px;color:var(--ink3);font-size:.78rem;
+  border-top:1px solid var(--line);line-height:1.6}
+@media print{
+  @page{margin:13mm}
+  header{position:static;background:#fff;color:#000;box-shadow:none;padding:0 0 10px;
+    border-bottom:3px solid var(--terra)}
+  header h1{color:var(--rust)} header .tag,header button,header a.hb,.timer{display:none}
+  nav{display:none}
+  body{background:#fff;font-size:10.5pt}
+  main{padding:0;max-width:none}
+  .test>h2{break-before:page}
+  .test:first-of-type>h2{break-before:auto}
+  .part{break-inside:avoid;border-color:#ccc;padding:12px 14px;margin:10px 0}
+  .taskblock{break-inside:avoid}
+  .thumbs img{max-height:90px;object-fit:cover}
+  .openlink{display:none}
+  footer{padding:10px 0}
+}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="">
+  <h1>Interlocutor script &mdash; C1 Advanced Speaking</h1>
+  <span class="tag">Teacher only</span>
+  <span class="sp"></span>
+  <a class="hb" href="key.html" target="_blank" rel="noopener">Answer key</a>
+  <button type="button" onclick="window.print()">Print / Save as PDF</button>
+  <div class="timer" id="timer">
+    <button type="button" class="tbtn preset" data-set="60" title="1 minute — the long turn">1:00</button>
+    <button type="button" class="tbtn preset" data-set="30" title="30 seconds — the partner's response">0:30</button>
+    <button type="button" class="tbtn preset" data-set="120" title="2 minutes — Part 3 discussion">2:00</button>
+    <span class="tdisp" id="tdisp">0:00</span>
+    <button type="button" class="tbtn go" id="tgo">Start</button>
+    <button type="button" class="tbtn" id="tstop">Stop</button>
+  </div>
+</header>
+<nav>
+  <a href="#t1">Test 1</a><a href="#t1-p1">T1 &middot; Part 1</a><a href="#t1-p2">T1 &middot; Part 2</a><a href="#t1-p3">T1 &middot; Part 3</a><a href="#t1-p4">T1 &middot; Part 4</a><a href="#t2">Test 2</a><a href="#t2-p1">T2 &middot; Part 1</a><a href="#t2-p2">T2 &middot; Part 2</a><a href="#t2-p3">T2 &middot; Part 3</a><a href="#t2-p4">T2 &middot; Part 4</a>
+</nav>
+<main>
+  <div class="intro">
+    <strong>How to use this.</strong> Everything in serif is read aloud. Grey italic lines are stage directions, never spoken.
+    Teal pills mark a timed candidate turn. Two examiners, two candidates, 15 minutes. The interlocutor runs the test and gives a mark for Global achievement. The assessor takes no part in the interaction and marks the five analytical scales. With an uneven number of candidates the test may be taken by three together: same material, same procedure, 23 minutes. For groups of three: Part 2 is 6 minutes, Part 3 is 6 minutes (3 + 2), Part 4 is 8 minutes.
+  </div>
+  <section class="test" id="t1"><h2>Test 1</h2><div class="part" id="t1-p1"><div class="phead"><span class="pnum">Part 1</span><h3>Interview</h3><span class="time">2 minutes</span></div>
+    <div class="turn"><span class="who">Interlocutor</span>
+      <p class="say">Good morning / afternoon / evening. My name is …… and this is my colleague …… . And your names are? Can I have your mark sheets, please? Thank you.</p><p class="say">First of all, we’d like to know something about you.</p></div>
+    <p class="stage">Select one or two and ask the candidates in turn, then move to the test-specific questions below.</p>
+    <ul class="qs"><li>Where are you from?</li><li>What do you do here / there?</li><li>How long have you been studying English?</li><li>What do you enjoy most about learning English?</li></ul>
+    <p class="stage">Then select one or more of the following, as appropriate:</p>
+    <ul class="qs"><li>What has been your most interesting travel experience? … (Why?)</li><li>Do you prefer to get the news from newspapers, television or the internet? … (Why?)</li><li>What do you think is the best way to keep in touch with friends and family? … (Why?)</li><li>How important do you think it is to speak more than one language? … (Why?)</li><li>What did you like most about the area where you grew up?</li><li>Who has more influence on your life – your friends or your family? … (Why?)</li><li>What do you hope to be doing in five years’ time?</li><li>Do you ever wish you were rich and famous? … (Why? / Why not?)</li></ul>
+  </div><div class="part" id="t1-p2"><div class="phead"><span class="pnum">Part 2</span><h3>Long turn</h3><span class="time">4 minutes</span></div>
+    <div class="turn"><span class="who">Interlocutor</span><p class="say">In this part of the test, I’m going to give each of you three pictures. I’d like you to talk about two of them on your own for about a minute, and also to answer a question briefly about your partner’s pictures.</p></div><div class="taskblock">
+      <div class="tasktop"><span class="tl">A</span>
+        <strong>Doing things together</strong>
+        <span class="who2">Candidate A &middot; Task 1</span></div>
+      <p class="stage">Place the Part 2 booklet, open at Task 1, in front of Candidate A.</p>
+      <div class="turn"><span class="who">Interlocutor</span>
+        <p class="say">(Candidate A), it’s your turn first. here are your pictures. They show people doing things together.</p>
+        <p class="say">I’d like you to compare two of the pictures, and say why the people might be doing these things together, and how the people might be feeling. All right?</p></div>
+      <div class="cue"><span class="clock">1 min</span><span>Candidate A speaks</span></div>
+      <div class="turn"><span class="who">Interlocutor</span><p class="say">Thank you. (Candidate B), in which situation do you think the people benefit most from being together? … (Why?)</p></div>
+      <div class="cue"><span class="clock">30 sec</span><span>Candidate B responds</span></div>
+      <div class="turn"><span class="who">Interlocutor</span><p class="say">Thank you. (Can I have the booklet, please?)</p></div>
+      <div class="qbox"><span class="qlab">Printed above the pictures</span>
+        <ul><li>Why might the people be doing these things together?</li><li>How might the people be feeling?</li></ul></div>
+      <div class="thumbs"><img src="spk/a1.jpg" alt="A line of people on skis crossing a snowfield with backpacks" loading="lazy"><img src="spk/a2.jpg" alt="Three young children making biscuits together at a low table" loading="lazy"><img src="spk/a3.jpg" alt="Teenagers rehearsing in a band with guitar, drums and keyboard" loading="lazy"></div>
+      <p class="openlink"><a href="share.html#t1-p2-A" target="_blank" rel="noopener">Open these pictures for the learner &#8599;</a></p>
+    </div><div class="taskblock">
+      <div class="tasktop"><span class="tl">B</span>
+        <strong>Student life</strong>
+        <span class="who2">Candidate B &middot; Task 2</span></div>
+      <p class="stage">Place the Part 2 booklet, open at Task 2, in front of Candidate B.</p>
+      <div class="turn"><span class="who">Interlocutor</span>
+        <p class="say">Now, (Candidate B), here are your pictures. They show students doing different activities.</p>
+        <p class="say">I’d like you to compare two of the pictures, and say how students can benefit from doing these different activities, and how helpful the activities might be in preparing them for their future lives. All right?</p></div>
+      <div class="cue"><span class="clock">1 min</span><span>Candidate B speaks</span></div>
+      <div class="turn"><span class="who">Interlocutor</span><p class="say">Thank you. (Candidate A), which of these activities do you think is most useful? … (Why?)</p></div>
+      <div class="cue"><span class="clock">30 sec</span><span>Candidate A responds</span></div>
+      <div class="turn"><span class="who">Interlocutor</span><p class="say">Thank you. (Can I have the booklet, please?)</p></div>
+      <div class="qbox"><span class="qlab">Printed above the pictures</span>
+        <ul><li>How can students benefit from doing these different activities?</li><li>How helpful might the activities be in preparing them for their future lives?</li></ul></div>
+      <div class="thumbs"><img src="spk/b1.jpg" alt="A student reading at a table in a library" loading="lazy"><img src="spk/b2.jpg" alt="A young person speaking into a microphone on a stage in a large hall" loading="lazy"><img src="spk/b3.jpg" alt="A group of young people outdoors building a structure from poles" loading="lazy"></div>
+      <p class="openlink"><a href="share.html#t1-p2-B" target="_blank" rel="noopener">Open these pictures for the learner &#8599;</a></p>
+    </div></div><div class="part" id="t1-p3"><div class="phead"><span class="pnum">Part 3</span><h3>Collaborative task — Making decisions</h3><span class="time">4 minutes</span></div>
+    <div class="turn"><span class="who">Interlocutor</span>
+      <p class="say">Now, I’d like you to talk about something together for about two minutes.</p>
+      <p class="say">Here are some things that people often have to make decisions about and a question for you to discuss. First you have some time to look at the task.</p></div>
+    <p class="stage">Place the prompt in front of the candidates. Allow 15 seconds.</p>
+    <div class="spider">
+      <div class="col"><div class="idea">choosing a university</div><div class="idea">finding a job</div></div>
+      <div class="centre">What might people have to consider when making these decisions?</div>
+      <div class="col"><div class="idea">starting a family</div><div class="idea">getting married</div></div>
+    </div>
+    <div class="spiderrow"><div></div><div class="idea">moving to another country</div><div></div></div>
+    <div class="turn"><span class="who">Interlocutor</span><p class="say">Now, talk to each other about what people might have to consider when making these decisions. (2 minutes)</p></div>
+    <div class="cue"><span class="clock">2 min</span><span>Candidates discuss</span></div>
+    <div class="turn"><span class="who">Interlocutor</span><p class="say">Thank you. Now you have about a minute to decide in which situation it is most important to make the right decision. (1 minute)</p></div>
+    <div class="cue"><span class="clock">1 min</span><span>Candidates decide</span></div>
+    <div class="turn"><span class="who">Interlocutor</span><p class="say">Thank you. (Can I have the booklet, please?)</p></div>
+    <p class="openlink"><a href="share.html#t1-p3" target="_blank" rel="noopener">Open this prompt for the learners &#8599;</a></p>
+  </div><div class="part" id="t1-p4"><div class="phead"><span class="pnum">Part 4</span><h3>Discussion — Making decisions</h3><span class="time">5 minutes</span></div>
+    <div class="turn"><span class="who">Interlocutor</span>
+      <p class="say">Now, to finish the test, we’re going to talk about something more general.</p></div>
+    <p class="stage">Use the following questions, in order, as appropriate.</p>
+    <ul class="qs"><li>Is it best for people to make decisions on their own or to ask others for advice? … (Why? / Why not?)</li><li>Some people think it is best to plan their lives carefully; others prefer to make spontaneous decisions. What is your opinion? … (Why? / Why not?)</li><li>Why do you think some people find it harder to make decisions than others?</li><li>Do you think countries should work together to solve environmental problems? … (Why? / Why not?)</li><li>How do you think young people can be helped to take on responsibilities?</li><li>Do you think that people whose jobs involve making important decisions should be highly paid? … (Why? / Why not?)</li></ul>
+    <p class="stage">Select any of the following prompts, as appropriate: What do you think?  ·  Do you agree?  ·  How about you?</p>
+    <div class="turn end"><span class="who">Interlocutor</span><p class="say">Thank you. That is the end of the test.</p></div>
+  </div></section><section class="test" id="t2"><h2>Test 2</h2><div class="part" id="t2-p1"><div class="phead"><span class="pnum">Part 1</span><h3>Interview</h3><span class="time">2 minutes</span></div>
+    <div class="turn"><span class="who">Interlocutor</span>
+      <p class="say">Good morning / afternoon / evening. My name is …… and this is my colleague …… . And your names are? Can I have your mark sheets, please? Thank you.</p><p class="say">First of all, we’d like to know something about you.</p></div>
+    <p class="stage">Select one or two and ask the candidates in turn, then move to the test-specific questions below.</p>
+    <ul class="qs"><li>Where are you from?</li><li>What do you do here / there?</li><li>How long have you been studying English?</li><li>What do you enjoy most about learning English?</li></ul>
+    <p class="stage">Then select one or more of the following, as appropriate:</p>
+    <ul class="qs"><li>What free time activity do you most enjoy? … (Why?)</li><li>What sort of work would you like to do in the future? … (Why?)</li><li>Do you think you spend too much time working or studying? … (Why? / Why not?)</li><li>Do you like using the internet to keep in touch with people?</li><li>Have you celebrated anything recently? … (How?)</li><li>If you could travel to one country in the world, where would you go? … (Why?)</li><li>How important is it to you to spend time with your family? … (Why? / Why not?)</li><li>Who do you think has had the greatest influence on your life? … (Why?)</li></ul>
+  </div><div class="part" id="t2-p2"><div class="phead"><span class="pnum">Part 2</span><h3>Long turn</h3><span class="time">4 minutes</span></div>
+    <div class="turn"><span class="who">Interlocutor</span><p class="say">In this part of the test, I’m going to give each of you three pictures. I’d like you to talk about two of them on your own for about a minute, and also to answer a question briefly about your partner’s pictures.</p></div><div class="taskblock">
+      <div class="tasktop"><span class="tl">C</span>
+        <strong>Attending special events</strong>
+        <span class="who2">Candidate A &middot; Task 1</span></div>
+      <p class="stage">Place the Part 2 booklet, open at Task 1, in front of Candidate A.</p>
+      <div class="turn"><span class="who">Interlocutor</span>
+        <p class="say">(Candidate A), it’s your turn first. here are your pictures. They show people attending special events.</p>
+        <p class="say">I’d like you to compare two of the pictures, and say what the people might find interesting about these events, and how difficult the events might be to organise. All right?</p></div>
+      <div class="cue"><span class="clock">1 min</span><span>Candidate A speaks</span></div>
+      <div class="turn"><span class="who">Interlocutor</span><p class="say">Thank you. (Candidate B), which of these events do you think would attract the largest audience? … (Why?)</p></div>
+      <div class="cue"><span class="clock">30 sec</span><span>Candidate B responds</span></div>
+      <div class="turn"><span class="who">Interlocutor</span><p class="say">Thank you. (Can I have the booklet, please?)</p></div>
+      <div class="qbox"><span class="qlab">Printed above the pictures</span>
+        <ul><li>What might the people find interesting about these events?</li><li>How difficult might the events be to organise?</li></ul></div>
+      <div class="thumbs"><img src="spk/c1.jpg" alt="A crowd with raised arms in front of an outdoor concert stage" loading="lazy"><img src="spk/c2.jpg" alt="A packed open-air tennis stadium surrounded by mountains" loading="lazy"><img src="spk/c3.jpg" alt="Models on a circular catwalk at a fashion show with a seated audience" loading="lazy"></div>
+      <p class="openlink"><a href="share.html#t2-p2-C" target="_blank" rel="noopener">Open these pictures for the learner &#8599;</a></p>
+    </div><div class="taskblock">
+      <div class="tasktop"><span class="tl">D</span>
+        <strong>Different ways of learning</strong>
+        <span class="who2">Candidate B &middot; Task 2</span></div>
+      <p class="stage">Place the Part 2 booklet, open at Task 2, in front of Candidate B.</p>
+      <div class="turn"><span class="who">Interlocutor</span>
+        <p class="say">Now, (Candidate B), here are your pictures. They show people learning in different ways.</p>
+        <p class="say">I’d like you to compare two of the pictures, and say how the students might react to these different ways of learning, and how effective these ways of learning might be. All right?</p></div>
+      <div class="cue"><span class="clock">1 min</span><span>Candidate B speaks</span></div>
+      <div class="turn"><span class="who">Interlocutor</span><p class="say">Thank you. (Candidate A), which way of learning do you think will be the most memorable? … (Why?)</p></div>
+      <div class="cue"><span class="clock">30 sec</span><span>Candidate A responds</span></div>
+      <div class="turn"><span class="who">Interlocutor</span><p class="say">Thank you. (Can I have the booklet, please?)</p></div>
+      <div class="qbox"><span class="qlab">Printed above the pictures</span>
+        <ul><li>How might the students react to these different ways of learning?</li><li>How effective might these ways of learning be?</li></ul></div>
+      <div class="thumbs"><img src="spk/d1.jpg" alt="A full tiered lecture theatre seen from the back row" loading="lazy"><img src="spk/d2.jpg" alt="Children working at a long row of laptops in a classroom" loading="lazy"><img src="spk/d3.jpg" alt="Children sitting outdoors around a kangaroo with a handler" loading="lazy"></div>
+      <p class="openlink"><a href="share.html#t2-p2-D" target="_blank" rel="noopener">Open these pictures for the learner &#8599;</a></p>
+    </div></div><div class="part" id="t2-p3"><div class="phead"><span class="pnum">Part 3</span><h3>Collaborative task — Ways of communicating</h3><span class="time">4 minutes</span></div>
+    <div class="turn"><span class="who">Interlocutor</span>
+      <p class="say">Now, I’d like you to talk about something together for about two minutes.</p>
+      <p class="say">Here are some different ways in which people communicate and a question for you to discuss. First you have some time to look at the task.</p></div>
+    <p class="stage">Place the prompt in front of the candidates. Allow 15 seconds.</p>
+    <div class="spider">
+      <div class="col"><div class="idea">having a face-to-face meeting</div><div class="idea">giving a lecture</div></div>
+      <div class="centre">What are the advantages and disadvantages of communicating in these different ways?</div>
+      <div class="col"><div class="idea">writing a letter</div><div class="idea">having a video conference</div></div>
+    </div>
+    <div class="spiderrow"><div></div><div class="idea">chatting online</div><div></div></div>
+    <div class="turn"><span class="who">Interlocutor</span><p class="say">Now, talk to each other about the advantages and disadvantages of communicating in these different ways. (2 minutes)</p></div>
+    <div class="cue"><span class="clock">2 min</span><span>Candidates discuss</span></div>
+    <div class="turn"><span class="who">Interlocutor</span><p class="say">Thank you. Now you have about a minute to decide which two ways of communicating are the least effective. (1 minute)</p></div>
+    <div class="cue"><span class="clock">1 min</span><span>Candidates decide</span></div>
+    <div class="turn"><span class="who">Interlocutor</span><p class="say">Thank you. (Can I have the booklet, please?)</p></div>
+    <p class="openlink"><a href="share.html#t2-p3" target="_blank" rel="noopener">Open this prompt for the learners &#8599;</a></p>
+  </div><div class="part" id="t2-p4"><div class="phead"><span class="pnum">Part 4</span><h3>Discussion — Ways of communicating</h3><span class="time">5 minutes</span></div>
+    <div class="turn"><span class="who">Interlocutor</span>
+      <p class="say">Now, to finish the test, we’re going to talk about something more general.</p></div>
+    <p class="stage">Use the following questions, in order, as appropriate.</p>
+    <ul class="qs"><li>Do you think it’s important to have good communication skills to do a job well? … (Why? / Why not?)</li><li>Some people say that because of modern technology we are losing our communication skills. What’s your opinion? … (Why? / Why not?)</li><li>Do you think people can be taught good communication skills or is it something we are born with? … (Why? / Why not?)</li><li>How important do you think it is for families to find time to communicate with each other? … (Why? / Why not?)</li><li>Do you think that all children should be taught at least one foreign language at school? … (Why? / Why not?)</li><li>Do you think that it’s likely that one day there will be an international ‘world language’ that everyone speaks? … (Why? / Why not?)</li></ul>
+    <p class="stage">Select any of the following prompts, as appropriate: What do you think?  ·  Do you agree?  ·  How about you?</p>
+    <div class="turn end"><span class="who">Interlocutor</span><p class="say">Thank you. That is the end of the test.</p></div>
+  </div></section>
+</main>
+<footer>
+  <p>Cambridge English C1 Advanced &mdash; sample Speaking tests. Copyright &copy; Cambridge University Press &amp; Assessment 2022.</p>
+  <p>Laid out for classroom use by The TESOL Trainer.</p>
+</footer>
+<script>
+(function () {
+  var total = 60, left = 60, t = null, running = false;
+  var disp = document.getElementById('tdisp'),
+      go = document.getElementById('tgo'),
+      stop = document.getElementById('tstop'),
+      box = document.getElementById('timer');
+  function fmt(s) {
+    var neg = s < 0; s = Math.abs(s);
+    return (neg ? '-' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function paint() {
+    disp.textContent = fmt(left);
+    box.classList.toggle('over', left < 0);
+    go.textContent = running ? 'Pause' : (left === total ? 'Start' : 'Resume');
+    go.classList.toggle('running', running);
+  }
+  function tick() {
+    left--;
+    if (left === 0) { box.classList.add('ring'); setTimeout(function(){ box.classList.remove('ring'); }, 3500); }
+    paint();
+  }
+  go.addEventListener('click', function () {
+    if (running) { clearInterval(t); running = false; }
+    else { t = setInterval(tick, 1000); running = true; }
+    paint();
+  });
+  stop.addEventListener('click', function () {
+    clearInterval(t); running = false; left = total; box.classList.remove('ring'); paint();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tbtn.preset'), function (b) {
+    b.addEventListener('click', function () {
+      clearInterval(t); running = false;
+      total = left = parseInt(b.dataset.set, 10);
+      Array.prototype.forEach.call(document.querySelectorAll('.tbtn.preset'), function (x) {
+        x.classList.toggle('on', x === b);
+      });
+      box.classList.remove('ring'); paint();
+    });
+  });
+  document.querySelector('.tbtn.preset').classList.add('on');
+  document.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.code === 'Space') { e.preventDefault(); go.click(); }
+    if (e.key === 'r' || e.key === 'R') stop.click();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

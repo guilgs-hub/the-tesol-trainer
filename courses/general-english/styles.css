@@ -471,3 +471,26 @@ input[type=text].vb-add{width:150px;border-style:dashed;font-size:.88rem;padding
 .resp-n{text-align:right;font-size:.78rem;color:var(--ink-3);margin-top:5px;font-weight:600}
 .resp-n.ok{color:var(--ok)}
 .wb.struck{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok);text-decoration:line-through}
+
+
+/* ------------------------------------------------ the live class bar */
+.livebar{
+  display:flex; align-items:center; gap:10px;
+  padding:10px 20px; font-size:.88rem;
+  background:var(--mist,#f1f4f5); border-bottom:1px solid var(--line,#e2d6c8); color:var(--muted,#6b625d);
+}
+.livebar .live-sp{flex:1}
+.livebar b{color:var(--rust,#a55321); font-size:1.15rem; letter-spacing:.14em; font-family:"Zilla Slab",Georgia,serif}
+.livedot{width:9px; height:9px; border-radius:50%; background:var(--sage,#878f84); flex:none}
+.livebar.on{background:#eaf4f0; color:#1f5147; border-bottom-color:#c9e3da}
+.livebar.on .livedot{background:#2f8a6b; animation:livepulse 1.8s ease-in-out infinite}
+.livebar.warn{background:#fdeceb; color:#8f2f22; border-bottom-color:#f4cdc8}
+.livebar.warn .livedot{background:#c0392b}
+.livebar.done .livedot{background:var(--sage,#878f84)}
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* while the teacher is driving, the task tabs are theirs to move */
+body.following .tabs .tab{opacity:.55; cursor:default}
+body.following .tabs .tab[aria-selected="true"]{opacity:1}
+body.following .navbtns{display:none}
+@media print{.livebar{display:none!important}}

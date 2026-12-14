@@ -26,7 +26,119 @@
   function tsx(h) {
     return String(h).replace(/<ts t="(\d+)">(.*?)<\/ts>/g, function (_, t, label) { return playCtl(+t, 0, label, 'ts'); });
   }
-  function save() { if (state.lesson) store.set('a:' + state.lesson.id, ans); }
+  function save() {
+    if (!state.lesson) return;
+    store.set('a:' + state.lesson.id, ans);
+    if (window.TT && TT.progress) TT.progress.save(lessonKey(), ans);
+    liveSend();
+  }
+
+  /* ------------------------------------------------ the live classroom */
+  var live = { role: null, on: false, sent: {}, following: false };
+
+  function lessonKey() { return state.lesson ? 'ge/' + state.lesson.id : ''; }
+  function platform() {
+    return (window.TT && TT.auth && TT.auth.configured && TT.live) ? window.TT : null;
+  }
+
+  function liveBar(text, button, tone) {
+    var bar = $('#liveBar'); if (!bar) return;
+    bar.hidden = false;
+    bar.className = 'livebar' + (tone ? ' ' + tone : '');
+    $('#liveText').innerHTML = text;
+    var b = $('#liveBtn');
+    if (button) { b.hidden = false; b.textContent = button; } else { b.hidden = true; }
+  }
+  function liveHide() { var bar = $('#liveBar'); if (bar) bar.hidden = true; }
+
+  /* a learner's answers travel to the teacher as they are typed */
+  function liveSend() {
+    if (!live.on || live.role !== 'learner') return;
+    var t = state.lesson ? state.lesson.tasks[state.task] : null;
+    var taskKey = t ? (t.label || String(state.task)) : String(state.task);
+    Object.keys(ans).forEach(function (k) {
+      var v = JSON.stringify(ans[k]);
+      if (live.sent[k] === v) return;
+      live.sent[k] = v;
+      TT.live.answer(taskKey, k, typeof ans[k] === 'object' ? v : ans[k]);
+    });
+  }
+
+  function liveEvent(e) {
+    if (e.type === 'task' && live.role === 'learner') {
+      live.following = true;
+      goTask(e.index);
+      live.following = false;
+    }
+    if (e.type === 'closed') {
+      live.on = false;
+      liveBar('The class has ended. Your answers stay on this screen.', null, 'done');
+      renderTask();
+    }
+  }
+
+  async function liveStart() {
+    var P = platform(); if (!P || !state.lesson) return;
+    try {
+      var s = await P.live.host(lessonKey(), liveEvent);
+      live.on = true; live.role = 'teacher';
+      liveBar('Class open — learners join with <b>' + esc(s.join_code) + '</b>', 'End class', 'on');
+      try { window.open('../../live.html?session=' + encodeURIComponent(s.id), '_blank', 'noopener'); } catch (err) {}
+    } catch (err) {
+      liveBar('Could not start the class: ' + esc(err && err.message ? err.message : 'unknown'), 'Try again', 'warn');
+    }
+  }
+
+  async function liveJoin() {
+    var P = platform(); if (!P) return;
+    var code = window.prompt('Class code from your teacher:');
+    if (!code) return;
+    try {
+      await P.live.join(code.trim(), liveEvent);
+      live.on = true; live.role = 'learner'; live.sent = {};
+      liveBar('You are in the class. Your teacher moves between the tasks.', 'Leave', 'on');
+      renderTask();
+      liveSend();
+    } catch (err) {
+      liveBar(esc(err && err.message ? err.message : 'Could not join.'), 'Try again', 'warn');
+    }
+  }
+
+  async function liveStop() {
+    var P = platform(); if (!P) return;
+    if (live.role === 'teacher') {
+      if (!window.confirm('End the class? Save the PDF on the other screen first.')) return;
+      await P.live.close();
+    } else {
+      await P.live.close(true);
+    }
+    live.on = false;
+    liveSetup();
+    renderTask();
+  }
+
+  async function liveSetup() {
+    var P = platform();
+    if (!P || !state.lesson) { liveHide(); return; }
+    var profile = null;
+    try { profile = await P.auth.profile(); } catch (e) {}
+    if (!profile) { liveHide(); return; }
+    live.role = profile.role === 'teacher' ? 'teacher' : 'learner';
+    if (live.on) return;
+    liveBar(live.role === 'teacher'
+      ? 'Run this lesson as a live class and your learners follow on their screens.'
+      : 'Your teacher can give you a code to join this lesson live.',
+      live.role === 'teacher' ? 'Start live class' : 'Join a class');
+  }
+
+  /* answers saved to the account, when there is one */
+  async function loadProgress() {
+    var P = platform(); if (!P || !P.progress || !state.lesson) return;
+    try {
+      var saved = await P.progress.load(lessonKey());
+      if (saved && Object.keys(saved).length) { ans = saved; renderTask(); }
+    } catch (e) {}
+  }
   function abs(p) { try { return new URL(p, location.href).href; } catch (e) { return p; } }
   /* a standalone build inlines its assets and sets these */
   function logoURL() { return window.TTL_LOGO || abs('logo.png'); }
@@ -746,6 +858,7 @@
   }
   function renderTask() {
     var L = state.lesson, t = L.tasks[state.task];
+    document.body.classList.toggle('following', !!(live.on && live.role === 'learner'));
     $('#tabs').innerHTML = L.tasks.map(function (x, i) {
       return '<button class="tab" role="tab" data-task="' + i + '" aria-selected="' + (i === state.task) + '">' +
         '<span class="tab-row"><span class="n">' + x.num + '</span>' + esc(x.label) + '</span>' +
@@ -782,6 +895,7 @@
   }
   function renderLibrary() {
     state.lesson = null;
+    if (!live.on) liveHide();
     $('#backBtn').hidden = true;
     $('#teacherBtn').hidden = true;
     $('#libCount').textContent = LESSONS.length + (LESSONS.length === 1 ? ' lesson' : ' lessons');
@@ -810,14 +924,23 @@
     state.lesson = L; state.task = 0;
     ans = store.get('a:' + L.id, {}) || {};
     renderLesson(); window.scrollTo(0, 0);
+    liveSetup(); loadProgress();
   }
   function goTask(i) {
     state.task = i; renderTask();
+    if (live.on && live.role === 'teacher') TT.live.setTask(i);
+    if (live.on && live.role === 'learner') { live.sent = {}; liveSend(); }
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
 
   /* ----------------------------------------------------------- events */
   document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'liveBtn') {
+      if (live.on) liveStop();
+      else if (live.role === 'teacher') liveStart();
+      else liveJoin();
+      return;
+    }
     var el = e.target.closest && e.target.closest('[data-lv],[data-open],[data-task],[data-play],[data-pick],[data-ff],' +
       '[data-check],[data-checkwords],[data-showall],[data-rowcheck],[data-clear],[data-rev],[data-sec],[data-opt],' +
       '[data-show],[data-def],[data-shuffle],[data-nav],[data-reset],[data-go],[data-dock],[data-copy],' +
@@ -829,8 +952,14 @@
 
     if (d.lv) { state.level = d.lv; renderLibrary(); return; }
     if (d.open) { openLesson(d.open); return; }
-    if (d.task != null) { goTask(+d.task); return; }
-    if (d.nav != null) { var n = state.task + (+d.nav); if (n >= 0 && n < L.tasks.length) goTask(n); return; }
+    if (d.task != null) {
+      if (live.on && live.role === 'learner' && !live.following) return;
+      goTask(+d.task); return;
+    }
+    if (d.nav != null) {
+      if (live.on && live.role === 'learner') return;
+      var n = state.task + (+d.nav); if (n >= 0 && n < L.tasks.length) goTask(n); return;
+    }
     if (d.go != null) { goTask(1); return; }
     if (d.dock != null) { var b = $('#dockBody'); if (b) { b.hidden = !b.hidden; el.textContent = b.hidden ? 'Show' : 'Hide'; } return; }
     if (d.play) { var pr = d.play.split('-'); play(+pr[0], +pr[1]); return; }

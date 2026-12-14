@@ -27,12 +27,24 @@
   <nav class="tabs" id="tabs" role="tablist" aria-label="Levels and tasks"></nav>
 </header>
 
+<div class="livebar" id="liveBar" hidden>
+  <span class="livedot"></span>
+  <span id="liveText"></span>
+  <span class="live-sp"></span>
+  <button class="btn ghost sm" id="liveBtn" type="button"></button>
+</div>
+
 <main id="view"></main>
 
 <footer class="foot">
   The TESOL Trainer · Lesson Library · answers and notes are stored in this browser only
 </footer>
 
+<script src="../../platform/vendor/supabase.js"></script>
+<script src="../../platform/config.js"></script>
+<script src="../../platform/auth.js"></script>
+<script src="../../platform/progress.js"></script>
+<script src="../../platform/live.js"></script>
 <script src="lessons/why-are-we-late.js"></script>
 <script src="lessons/symptoms-and-treatment.js"></script>
 <script src="lessons/beyond-resolutions.js"></script>

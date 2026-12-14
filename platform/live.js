@@ -42,9 +42,10 @@ window.TT = window.TT || {};
       if (this.channel) this.channel.send({ type: 'broadcast', event: 'task', payload: { index: index } });
     },
 
-    async close() {
+    async close(keepOpen) {
       if (!this.session) return;
       var c = TT.sb();
+      if (keepOpen) { if (this.channel) { await c.removeChannel(this.channel); this.channel = null; } return; }
       await c.from('live_sessions').update({ is_open: false }).eq('id', this.session.id);
       if (this.channel) { await c.removeChannel(this.channel); this.channel = null; }
     },
@@ -64,6 +65,21 @@ window.TT = window.TT || {};
       if (!this.session) return;
       var c = TT.sb();
       await c.from('live_answers').delete().eq('session_id', this.session.id);
+    },
+
+    /* the teacher's second screen: watch a class the lesson page is running */
+    async watch(sessionId, onEvent) {
+      var c = TT.sb(); if (!c) throw new Error('Not connected.');
+      var s = await TT.auth.session(); if (!s) throw new Error('Sign in first.');
+      var r = await c.from('live_sessions').select('*').eq('id', sessionId).maybeSingle();
+      if (r.error || !r.data) throw new Error('That class is not running.');
+      if (r.data.teacher_id !== s.user.id) throw new Error('That is not your class.');
+      this.session = r.data; this.role = 'teacher';
+      this._listen(c, r.data.id, onEvent);
+      /* answers typed before this screen opened */
+      var past = await c.from('live_answers').select('*').eq('session_id', r.data.id).order('updated_at');
+      if (!past.error && onEvent) (past.data || []).forEach(function (row) { onEvent({ type: 'answer', row: row }); });
+      return r.data;
     },
 
     /* ---------------- learner ---------------- */

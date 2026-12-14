@@ -138,15 +138,18 @@
     var profile = await TT.auth.profile();
     if (!profile || profile.role !== 'teacher') { say('Only a teacher can host a class.', 'err'); return; }
 
-    var lessonKey = new URLSearchParams(location.search).get('lesson') || '';
-    if (!lessonKey) { say('Open a lesson and press "Start live class" there.', 'err'); return; }
-    $('lessonName').textContent = lessonKey;
+    var sessionId = new URLSearchParams(location.search).get('session') || '';
+    if (!sessionId) {
+      say('Open a lesson and press "Start live class" there — this screen opens by itself.', 'err');
+      return;
+    }
 
     try {
-      var s = await TT.live.host(lessonKey, onEvent);
+      var s = await TT.live.watch(sessionId, onEvent);
       $('code').textContent = s.join_code;
+      $('lessonName').textContent = s.lesson_key;
     } catch (err) {
-      say(err && err.message ? err.message : 'Could not start the class.', 'err');
+      say(err && err.message ? err.message : 'Could not open the class.', 'err');
     }
   }
 
@@ -159,7 +162,7 @@
     say('Class ended and answers cleared.', 'ok');
   });
 
-  window.addEventListener('beforeunload', function () { TT.live.close(); });
+  window.addEventListener('beforeunload', function () { TT.live.close(true); });
 
   start();
 })();

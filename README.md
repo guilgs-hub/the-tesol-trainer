@@ -1,4 +1,4 @@
-# The TESOL Trainer — platform
+# The TESOL Trainer – platform
 
 A static site: plain HTML, CSS and JavaScript, no build step. Netlify (or any
 static host) serves the folder as it is. Supabase handles sign-in, progress and
@@ -7,15 +7,15 @@ the live classroom.
 ```
 index.html                  sign-in, then the learner's courses
 live.html                   the teacher's live-class console
-platform/config.js          the two Supabase values — fill these in
+platform/config.js          the two Supabase values – fill these in
 platform/auth.js            sign-in, profile, who may open which course
 platform/progress.js        saves answers (falls back to this browser)
 platform/live.js            the live classroom
 platform/platform.css       shell styling
 db/schema.sql               the whole database: run once in Supabase
 courses/general-english/    the lesson library (three lessons, by CEFR level)
-courses/cae/                C1 Advanced — not moved in yet
-courses/tkt/                TKT — prepared in the database, no content yet
+courses/cae/                C1 Advanced – not moved in yet
+courses/tkt/                TKT – prepared in the database, no content yet
 logo.png
 ```
 
@@ -27,7 +27,7 @@ and the **anon** key into `platform/config.js`. The anon key is meant to sit in
 front-end code. The `service_role` key never goes in this repo.
 
 **2. Invite only.** Authentication → Providers → Email: turn **off**
-"Enable sign ups". Learners cannot then create their own accounts — you add them
+"Enable sign ups". Learners cannot then create their own accounts – you add them
 under Authentication → Users → Invite, and they set a password from the email.
 
 **3. Make yourself the teacher.** After your own account exists, run in the SQL
@@ -59,7 +59,7 @@ select u.id, c.id from auth.users u, public.courses c
 where u.email = 'learner@example.com' and c.slug = 'general-english';
 ```
 
-Or give them single lessons only — add rows to `lesson_access` instead.
+Or give them single lessons only – add rows to `lesson_access` instead.
 
 **6. Netlify.** New site → import from this Git repository → publish directory `.`,
 no build command. `netlify.toml` and `_headers` keep the site out of search

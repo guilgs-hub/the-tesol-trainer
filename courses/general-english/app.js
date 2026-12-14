@@ -1,4 +1,4 @@
-/* The TESOL Trainer — Lesson Library */
+/* The TESOL Trainer – Lesson Library */
 (function () {
   'use strict';
 
@@ -82,7 +82,7 @@
     try {
       var s = await P.live.host(lessonKey(), liveEvent);
       live.on = true; live.role = 'teacher';
-      liveBar('Class open — learners join with <b>' + esc(s.join_code) + '</b>', 'End class', 'on');
+      liveBar('Class open – learners join with <b>' + esc(s.join_code) + '</b>', 'End class', 'on');
       try { window.open('../../live.html?session=' + encodeURIComponent(s.id), '_blank', 'noopener'); } catch (err) {}
     } catch (err) {
       liveBar('Could not start the class: ' + esc(err && err.message ? err.message : 'unknown'), 'Try again', 'warn');
@@ -706,7 +706,7 @@
   BODY.vocab = function (t) {
     return '<div class="vgrid">' + t.entries.map(function (e) {
       return '<div class="vcard"><div><span class="w">' + esc(e.w) + '</span>' +
-        (e.ipa && e.ipa !== '—' ? '<span class="ipa">' + esc(e.ipa) + '</span>' : '') + '</div>' +
+        (e.ipa && e.ipa !== '–' ? '<span class="ipa">' + esc(e.ipa) + '</span>' : '') + '</div>' +
         '<div class="pos">' + esc(e.pos) + '</div><p class="def">' + esc(e.d) + '</p>' +
         '<p class="ex">' + esc(e.ex) + '</p><div class="fam"><b>Word family:</b> ' + esc(e.f) + '</div></div>';
     }).join('') + '</div>';
@@ -827,7 +827,7 @@
       if (!v) return '';
       return '<table class="rtable"><thead><tr><th>Word</th><th>Meaning</th><th>Example</th></tr></thead><tbody>' +
         v.entries.map(function (e) {
-          return '<tr><td>' + esc(e.w) + (e.ipa && e.ipa !== '—' ? '<span class="ipa">' + esc(e.ipa) + '</span>' : '') +
+          return '<tr><td>' + esc(e.w) + (e.ipa && e.ipa !== '–' ? '<span class="ipa">' + esc(e.ipa) + '</span>' : '') +
             '</td><td>' + esc(e.d) + '</td><td class="ex">' + esc(e.ex) + '</td></tr>';
         }).join('') + '</tbody></table>';
     }

@@ -1,4 +1,4 @@
-/* The TESOL Trainer — C1 Advanced interactive mock. Build logic. */
+/* The TESOL Trainer – C1 Advanced interactive mock. Build logic. */
 (function () {
 'use strict';
 
@@ -75,7 +75,7 @@ function grade(q) {
   }
   if (q.type === 'transform') {
     const n = wordCount(given);
-    if (n < 3 || n > 6) return { marks:0, max, state:'no', note:`You used ${n} word${n===1?'':'s'}. The limit is three to six, including the key word — an answer outside that range scores zero however good the English is.` };
+    if (n < 3 || n > 6) return { marks:0, max, state:'no', note:`You used ${n} word${n===1?'':'s'}. The limit is three to six, including the key word – an answer outside that range scores zero however good the English is.` };
     if (accepted(q).has(norm(given))) return { marks:max, max, state:'ok' };
     const g = norm(given);
     const h1 = q.halves[0].some(v => g.includes(norm(v)));
@@ -487,8 +487,8 @@ function renderRUE() {
       const split = el('div', 'split');
       const left = el('div', 'textcol');
       let t = `<div class="passage">`;
-      if (part.n === 6) t += `<h4>The Architecture of Happiness — four reviews</h4>`;
-      else t += `<h4>Starting out on your career — five consultants</h4>`;
+      if (part.n === 6) t += `<h4>The Architecture of Happiness – four reviews</h4>`;
+      else t += `<h4>Starting out on your career – five consultants</h4>`;
       part.texts.forEach(x => {
         t += `<p><span class="para-k">${x.k}</span>${x.html}</p>`;
       });
@@ -550,7 +550,7 @@ function refreshSlot(n) {
   const fill = $('.gt-filled', slot);
   if (k) {
     const p = part.paras.find(x => x.k === k);
-    fill.innerHTML = `<strong>${k}</strong> — ${p.html}`;
+    fill.innerHTML = `<strong>${k}</strong> – ${p.html}`;
     fill.style.display = '';
     slot.classList.add('full');
   } else {
@@ -591,7 +591,7 @@ function audioBlock(src, label) {
       a.__counted = true;
       S.plays[src] = (S.plays[src] || 0) + 1; save();
       plays.textContent = `Plays used: ${S.plays[src]} of 2`;
-      if (S.plays[src] > 2) plays.textContent += ' — over the exam limit';
+      if (S.plays[src] > 2) plays.textContent += ' – over the exam limit';
     }
   });
   a.addEventListener('ended', () => { a.__counted = false; });
@@ -680,7 +680,7 @@ function controlBar(part, pid, paper) {
     if (part.__revealed) part.__revealed = false;
     save(); rerender(paper); toast('Part cleared');
   });
-  const pill = el('span', 'score-pill', '—');
+  const pill = el('span', 'score-pill', '–');
   pill.dataset.pill = pid;
   bar.append(check, clear, pill);
   if (S.checked[pid]) setTimeout(() => checkPart(part, pid, paper, true), 0);
@@ -724,7 +724,7 @@ function checkPart(part, pid, paper, silent) {
       slot.classList.remove('full');
       slot.classList.add(g.state === 'ok' ? 'right' : 'wrong');
       const p = (EXAM.rue.parts[6].paras.find(x => x.k === q.answer));
-      $('.gt-filled', slot).innerHTML = `<strong>${q.answer}</strong> — ${p.html}`;
+      $('.gt-filled', slot).innerHTML = `<strong>${q.answer}</strong> – ${p.html}`;
       $('.gt-filled', slot).style.display = '';
     }
     renderFeedback(q);
@@ -736,7 +736,7 @@ function checkPart(part, pid, paper, silent) {
       d.classList.remove('used');
       if (d.dataset.para === part.extra) {
         d.classList.add('isextra');
-        if (!$('.extra-tag', d)) d.insertAdjacentHTML('afterbegin', '<div class="alts extra-tag" style="margin:0 0 6px"><strong style="color:var(--rust)">Not used</strong> — this is the extra paragraph.</div>');
+        if (!$('.extra-tag', d)) d.insertAdjacentHTML('afterbegin', '<div class="alts extra-tag" style="margin:0 0 6px"><strong style="color:var(--rust)">Not used</strong> – this is the extra paragraph.</div>');
       }
     });
   }
@@ -756,7 +756,7 @@ function checkPart(part, pid, paper, silent) {
   updateCounters();
   if (!silent) {
     const pct = Math.round(s.got / s.max * 100);
-    toast(`${part.name.split('—')[0].trim()}: ${s.got}/${s.max} (${pct}%)`);
+    toast(`${part.name.split('–')[0].trim()}: ${s.got}/${s.max} (${pct}%)`);
   }
 }
 
@@ -853,18 +853,18 @@ function renderWriting() {
     c.addEventListener('click', () => {
       S.drafts.w2choice = o.n; save();
       $$('.taskcard').forEach(x => x.classList.toggle('on', +x.dataset.task === o.n));
-      const lab = $('#w2label'); if (lab) lab.textContent = `Your ${o.genre.toLowerCase()} — Question ${o.n}`;
+      const lab = $('#w2label'); if (lab) lab.textContent = `Your ${o.genre.toLowerCase()} – Question ${o.n}`;
     });
     l2.append(c);
   });
   const r2 = el('div');
   const chosen = W.part2.options.find(o => o.n === S.drafts.w2choice);
-  r2.append(editorFor('w2', chosen ? `Your ${chosen.genre.toLowerCase()} — Question ${chosen.n}` : 'Your answer — choose a question', 'w2label'));
+  r2.append(editorFor('w2', chosen ? `Your ${chosen.genre.toLowerCase()} – Question ${chosen.n}` : 'Your answer – choose a question', 'w2label'));
   g2.append(l2, r2); p2.body.append(g2); host.append(p2.sec);
 
   const p3 = simpleShell('Benchmark scripts', 'Real candidate answers with examiner marks', 'writing');
   p3.body.append(el('div', 'strategy', `<h4>The four subscales</h4>` +
-    W.subscales.map(x => `<p style="margin:0 0 5px"><strong>${x.name}</strong> — ${x.q}</p>`).join('')));
+    W.subscales.map(x => `<p style="margin:0 0 5px"><strong>${x.name}</strong> – ${x.q}</p>`).join('')));
   W.samples.forEach(x => {
     const d = el('details', 'samp');
     const avg = Object.values(x.marks).reduce((m, n) => m + n, 0);
@@ -941,7 +941,7 @@ function partInner(p, t) {
 
   const ch = el('details', 'collap');
   ch.style.marginTop = '12px';
-  ch.innerHTML = `<summary><span class="tagl">“”</span>Speaking Chunks — language for this part</summary>
+  ch.innerHTML = `<summary><span class="tagl">“”</span>Speaking Chunks – language for this part</summary>
     <div class="inner"><div class="chunkgrid">${p.chunks.map(c =>
       `<div class="chunkcard"><h5>${c.h}</h5><ul>${c.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`).join('')}</div></div>`;
   box.append(ch);
@@ -953,7 +953,7 @@ function partInner(p, t) {
       <p class="say">${F.open}</p><p class="say">${F.openThen}</p>
       <p class="stage">${F.warmupNote}</p>
       <ul class="qlist">${F.warmup.map(q => `<li>${q}</li>`).join('')}</ul>`));
-    box.append(el('div', 'framebox', `<b>Further questions — ${t.name}</b>
+    box.append(el('div', 'framebox', `<b>Further questions – ${t.name}</b>
       <ul class="qlist">${t.p1.map(q => `<li>${q}</li>`).join('')}</ul>`));
   }
 
@@ -964,7 +964,7 @@ function partInner(p, t) {
       d.innerHTML = `<summary><span class="tagl">${task.label}</span>${task.theme}
           <span class="sk nowrap">${task.who} · ${task.task}</span></summary>
         <div class="inner">
-          <div class="framebox"><b>Interlocutor — teacher only</b>
+          <div class="framebox"><b>Interlocutor – teacher only</b>
             <p class="say">Here are your pictures. They show ${task.show}.</p>
             <p class="say">${task.instruction}</p>
             <p class="stage">${task.who}: 1 minute</p>
@@ -976,7 +976,7 @@ function partInner(p, t) {
           <div class="bar sharebar"></div>
         </div>`;
       d.querySelector('.sharebar').append(
-        shareLink(`${t.id}-p2-${task.label}`, '↗  Open for the learner — question and pictures only', 'btn primary'));
+        shareLink(`${t.id}-p2-${task.label}`, '↗  Open for the learner – question and pictures only', 'btn primary'));
       box.append(d);
     });
   }
@@ -987,7 +987,7 @@ function partInner(p, t) {
     const d = el('details', 'collap');
     d.innerHTML = `<summary><span class="tagl">${k.label}</span>${k.title}</summary>
       <div class="inner">
-        <div class="framebox"><b>Interlocutor — teacher only</b>
+        <div class="framebox"><b>Interlocutor – teacher only</b>
           <p class="say">Now, I’d like you to talk about something together for about two minutes. ${k.lead} First you have some time to look at the task.</p>
           <p class="stage">${F.p3pause}</p></div>
         <div class="p3">
@@ -1000,12 +1000,12 @@ function partInner(p, t) {
         <div class="bar sharebar"></div>
       </div>`;
     d.querySelector('.sharebar').append(
-      shareLink(`${t.id}-p3`, '↗  Open for the learner — the prompt only', 'btn primary'));
+      shareLink(`${t.id}-p3`, '↗  Open for the learner – the prompt only', 'btn primary'));
     box.append(d);
   }
 
   if (p.n === 4) {
-    box.append(el('div', 'framebox', `<b>Interlocutor — ${t.p4.title}</b>
+    box.append(el('div', 'framebox', `<b>Interlocutor – ${t.p4.title}</b>
       <p class="stage">Use the following questions, in order, as appropriate.</p>
       <ul class="qlist">${t.p4.qs.map(q => `<li>${q}</li>`).join('')}</ul>
       <p class="stage">Follow-up prompts: ${F.p4prompts.join(' · ')}</p>
@@ -1023,7 +1023,7 @@ function renderSpeaking() {
     const { sec, body } = simpleShell(t.name, 'Full speaking test · 4 parts · ~15 minutes', 'speaking');
     SP.parts.forEach(p => {
       const d = el('details', 'collap part-in-test');
-      d.innerHTML = `<summary><span class="tagl">${p.n}</span>Part ${p.n} — ${p.name}
+      d.innerHTML = `<summary><span class="tagl">${p.n}</span>Part ${p.n} – ${p.name}
         <span class="sk nowrap">${p.time}</span></summary><div class="inner"></div>`;
       $('.inner', d).append(partInner(p, t));
       body.append(d);
@@ -1054,7 +1054,7 @@ function bandText(c, v) {
 
 function markSheet() {
   const SP = EXAM.speaking;
-  const { sec, body } = simpleShell('Assessment criteria — mark sheet', 'Fillable · C1 band descriptors · saves as you go', 'speaking');
+  const { sec, body } = simpleShell('Assessment criteria – mark sheet', 'Fillable · C1 band descriptors · saves as you go', 'speaking');
   S.marks = S.marks || { a:{}, b:{}, nameA:'', nameB:'', notes:'' };
 
   body.append(el('div', 'alts', 'The assessor marks the first five scales. The interlocutor gives the Global Achievement mark. Candidates are assessed on their own performance, never in relation to each other. Click a band to see the C1 descriptor.'));
@@ -1109,7 +1109,7 @@ function markSheet() {
   totals = function () {
     const five = SP.criteria.filter(c => c.k !== 'ga');
     const sum = k => five.reduce((n, c) => n + (typeof S.marks[k][c.k] === 'number' ? S.marks[k][c.k] : 0), 0);
-    const ga = k => (typeof S.marks[k].ga === 'number' ? S.marks[k].ga : '—');
+    const ga = k => (typeof S.marks[k].ga === 'number' ? S.marks[k].ga : '–');
     tot.innerHTML = `<span>A · analytical <b>${sum('a')}</b> / 25 · global <b>${ga('a')}</b> / 5</span>
       <span>B · analytical <b>${sum('b')}</b> / 25 · global <b>${ga('b')}</b> / 5</span>
       <span class="alts">Cambridge’s conversion to the Scale is not published, so these are raw band totals.</span>`;
@@ -1127,9 +1127,9 @@ function markSheet() {
   const cp = el('button', 'btn', 'Copy the mark sheet');
   cp.type = 'button';
   cp.addEventListener('click', () => {
-    let t = 'C1 Advanced — Speaking mark sheet\n\n';
-    t += `Candidate A: ${S.marks.nameA || '—'}\nCandidate B: ${S.marks.nameB || '—'}\n\n`;
-    SP.criteria.forEach(c => { t += `${c.name} (${c.by}): A=${S.marks.a[c.k] ?? '—'}  B=${S.marks.b[c.k] ?? '—'}\n`; });
+    let t = 'C1 Advanced – Speaking mark sheet\n\n';
+    t += `Candidate A: ${S.marks.nameA || '–'}\nCandidate B: ${S.marks.nameB || '–'}\n\n`;
+    SP.criteria.forEach(c => { t += `${c.name} (${c.by}): A=${S.marks.a[c.k] ?? '–'}  B=${S.marks.b[c.k] ?? '–'}\n`; });
     t += `\nNotes:\n${S.marks.notes || ''}\n`;
     navigator.clipboard.writeText(t).then(() => toast('Mark sheet copied')).catch(() => toast('Select and copy manually'));
   });
@@ -1169,7 +1169,7 @@ function renderResults() {
       <div class="bdrow" style="margin-top:6px;font-size:1rem"><strong>Objective total</strong><strong>${got} / ${max} marks</strong></div>
     </div>`;
   host.append(big);
-  host.append(el('p', 'notice', 'Raw marks on the two objectively marked papers. Cambridge converts raw scores to the Cambridge English Scale using statistics that are not public, and Writing and Speaking carry equal weight in the real result — so treat this as a progress indicator, not a predicted grade. As a rough working figure, around 60% of the objective marks is usually in the region of a pass.'));
+  host.append(el('p', 'notice', 'Raw marks on the two objectively marked papers. Cambridge converts raw scores to the Cambridge English Scale using statistics that are not public, and Writing and Speaking carry equal weight in the real result – so treat this as a progress indicator, not a predicted grade. As a rough working figure, around 60% of the objective marks is usually in the region of a pass.'));
 
   /* ---- part by part ---- */
   const grid = el('section', 'part always');
@@ -1191,7 +1191,7 @@ function renderResults() {
         const sec = $(`#${paper}-p${p.n}`); if (sec) { sec.classList.add('open'); sec.scrollIntoView({ block:'start', behavior:'smooth' }); } });
       card.innerHTML = `<div class="pc-top"><span class="pc-n">Part ${p.n}</span>
           <span class="pc-score">${touched ? sc.got : '–'}<small>/${sc.max}</small></span></div>
-        <div class="pc-name">${p.name.split('—')[1] ? p.name.split('—')[1].trim() : p.name}</div>
+        <div class="pc-name">${p.name.split('–')[1] ? p.name.split('–')[1].trim() : p.name}</div>
         <div class="pc-bar"><i style="width:${touched ? ratio * 100 : 0}%"></i></div>
         <div class="pc-foot">${ans}/${p.questions.length} answered${touched ? ' · ' + Math.round(ratio * 100) + '%' : ' · not checked'}</div>`;
       wrap.append(card);
@@ -1226,7 +1226,7 @@ function renderResults() {
       const yours = S.ans[q.n] == null ? '<em>left blank</em>' : `<b>${esc(String(S.ans[q.n]))}</b>`;
       let h = `<div class="rev-h"><span class="qn">${q.n}</span>
         <span style="font-weight:600">${q.stem || q.lead || q.cue || (q.before ? q.before + ' …' : 'Gap ' + q.n)}</span>
-        <span class="where">${EXAM[paper].title} · ${part.name.split('—')[0].trim()} · ${g.marks}/${g.max}</span></div>
+        <span class="where">${EXAM[paper].title} · ${part.name.split('–')[0].trim()} · ${g.marks}/${g.max}</span></div>
         <p class="yours">You put ${yours} · Key <i>${q.answer}</i></p>`;
       if (q.why) h += `<h5>Why that is the answer</h5><p>${q.why}</p>`;
       if (q.whyNot && Object.keys(q.whyNot).length) {
@@ -1267,8 +1267,8 @@ function updateCounters() {
   const n = Object.keys(S.ans).filter(k => S.ans[k] != null && S.ans[k] !== '').length;
   $('#answered').textContent = n;
   const r = paperScoreChecked('rue'), l = paperScoreChecked('listening');
-  $('#rueScoreChip').innerHTML = r.max ? `Score <b>${r.got} / ${r.max}</b> checked` : 'Score <b>—</b>';
-  $('#lisScoreChip').innerHTML = l.max ? `Score <b>${l.got} / ${l.max}</b> checked` : 'Score <b>—</b>';
+  $('#rueScoreChip').innerHTML = r.max ? `Score <b>${r.got} / ${r.max}</b> checked` : 'Score <b>–</b>';
+  $('#lisScoreChip').innerHTML = l.max ? `Score <b>${l.got} / ${l.max}</b> checked` : 'Score <b>–</b>';
   refreshTags();
 }
 

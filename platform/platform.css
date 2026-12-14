@@ -1,5 +1,6 @@
-/* The TESOL Trainer — platform shell */
+/* The TESOL Trainer – platform shell */
 :root{
+  --elo-teal:#0d5b63; --elo-gold:#f2b134;
   --terracotta:#d16644; --rust:#a55321; --cream:#eedac2; --peach:#e5a88b;
   --gold:#e6b370; --sage:#878f84; --teal:#82bdc3; --deep:#35645e; --deepest:#244743;
   --mist:#f1f4f5; --paper:#faf6f0;
@@ -223,27 +224,40 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 .signform .small a{font-weight:600}
 
 /* the colour collage */
-.collage{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+.collage{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; align-content:start}
 .tile{
-  border-radius:18px; padding:18px; min-height:132px; display:flex; flex-direction:column;
-  justify-content:space-between; color:#fff; text-decoration:none;
+  position:relative; overflow:hidden;
+  border-radius:20px; padding:20px; aspect-ratio:1/1; display:flex; flex-direction:column;
+  justify-content:space-between; color:#fff; text-decoration:none; cursor:default;
 }
 .tile b{font-family:"Zilla Slab",Georgia,serif; font-size:1.02rem; line-height:1.15; font-weight:600}
 .tile span{font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; opacity:.8}
-.tile.t1{background:var(--terracotta); grid-column:span 2; min-height:176px}
-.tile.t2{background:var(--deep)}
-.tile.t3{background:var(--gold); color:#4a3414}
-.tile.t4{background:var(--deepest)}
-.tile.t6{background:var(--peach); color:#5c3522}
-.tile.t5{background:var(--cream); color:#5c4526; grid-column:span 3; min-height:96px;
-  flex-direction:row; align-items:center; justify-content:flex-start; gap:16px}
-.tile.t5 span{opacity:.7}
+.tile.teal{background:var(--deep)}
+.tile.peach{background:var(--peach); color:#5c3522}
+.tile.terra{background:var(--terracotta)}
+.tile.gold{background:var(--gold); color:#4a3414}
+.tile.deep{background:var(--deepest)}
+.tile.cream{background:var(--cream); color:#5c4526}
+
+.tile .range{font-family:"Source Serif 4",Georgia,serif; font-style:italic;
+  font-size:1.15rem; opacity:.9; margin-top:auto}
+.tile .desc{
+  position:absolute; inset:0; padding:20px; background:inherit;
+  display:flex; flex-direction:column; justify-content:center; gap:8px;
+  font-size:.82rem; line-height:1.45;
+  opacity:0; transform:translateY(8px); transition:opacity .16s ease, transform .16s ease;
+  pointer-events:none;
+}
+.tile .desc b{font-family:"Zilla Slab",Georgia,serif; font-size:.98rem}
+.tile:hover .desc,.tile:focus-within .desc{opacity:1; transform:none}
+.tile:hover .face,.tile:focus-within .face{opacity:0}
+.tile .face{display:flex; flex-direction:column; justify-content:space-between; height:100%;
+  transition:opacity .16s ease}
 .tile .big{font-family:"Source Serif 4",Georgia,serif; font-style:italic; font-size:2.3rem; line-height:1}
-@media(max-width:980px){.collage{grid-template-columns:repeat(2,1fr)}
-  .tile.t1,.tile.t5{grid-column:span 2}}
+@media(max-width:980px){.collage{grid-template-columns:repeat(2,1fr)}}
 
 /* the row of outside links */
-.strip{background:var(--mist); border-top:1px solid var(--line); padding:30px 40px}
+.strip{padding:4px 40px 22px}
 .strip .in{max-width:1360px; margin:0 auto; display:grid; gap:14px;
   grid-template-columns:repeat(3,1fr)}
 @media(max-width:860px){.strip .in{grid-template-columns:1fr}}
@@ -257,7 +271,10 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 .lnk small{display:block; font-size:.8rem; opacity:.85; margin-top:2px}
 .lnk .arw{margin-left:auto; width:30px;height:30px;border-radius:50%;
   background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; flex:none}
-.lnk.elo{background:var(--deepest)}
+.lnk.elo{background:var(--elo-teal)}
+.lnk.elo b em{font-family:"Source Serif 4",Georgia,serif; font-style:italic; color:var(--elo-gold)}
+.lnk.elo small{color:var(--elo-gold); opacity:1; font-size:.76rem; letter-spacing:.02em}
+.lnk.elo .arw{background:rgba(242,177,52,.25)}
 .lnk.sub{background:var(--terracotta)}
 .lnk.ig{background:var(--gold); color:#4a3414}
 .lnk.ig .arw{background:rgba(0,0,0,.14)}
@@ -271,3 +288,17 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 @media(max-width:1100px){.hero::after{display:none}}
 .hero .sub{margin-bottom:22px}
 .signform{margin-top:2px}
+
+
+/* ------------------------------------------------------------- the bio */
+.bio{background:var(--mist); border-top:1px solid var(--line); padding:44px 40px}
+.bio .in{max-width:1100px; margin:0 auto; display:grid; grid-template-columns:230px 1fr;
+  gap:34px; align-items:center}
+@media(max-width:760px){.bio .in{grid-template-columns:1fr; gap:22px}}
+.bio img{width:100%; max-width:230px; border-radius:20px; display:block; background:var(--terracotta)}
+.bio h2{font-size:1.9rem; line-height:1.05; margin-bottom:12px}
+.bio h2 em{font-family:"Source Serif 4",Georgia,serif; font-style:italic; color:var(--terracotta)}
+.bio p{margin:0 0 12px; font-size:.95rem; line-height:1.65; color:var(--ink)}
+.bio p:last-child{margin-bottom:0}
+.bio .where{display:flex; gap:14px; flex-wrap:wrap; margin-top:16px; font-size:.86rem}
+.bio .where a{font-weight:600}

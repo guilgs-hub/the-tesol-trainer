@@ -1,4 +1,4 @@
--- The TESOL Trainer — platform schema
+-- The TESOL Trainer – platform schema
 -- Run this once in the Supabase SQL editor (Database > SQL editor > New query).
 -- Safe to run again: everything is guarded with "if not exists" / "or replace".
 

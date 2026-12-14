@@ -17,7 +17,7 @@ TT.CATALOG = [
   { key:'cae/lesson-02', course:'cae', level:'C1',
     title:'Getting the Message Over', href:'courses/cae/lesson-02/index.html' },
   { key:'cae/mock-1',    course:'cae', level:'C1',
-    title:'Mock Test 1 — full paper', href:'courses/cae/mock-cae-1/index.html' }
+    title:'Mock Test 1 – full paper', href:'courses/cae/mock-cae-1/index.html' }
 ];
 TT.lessonByKey = function (k) {
   return TT.CATALOG.filter(function (l) { return l.key === k; })[0] || null;

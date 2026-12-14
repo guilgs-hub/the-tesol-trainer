@@ -1,4 +1,4 @@
-/* The TESOL Trainer — sign-in and course access.
+/* The TESOL Trainer – sign-in and course access.
    Invite only: learners cannot create their own accounts. The teacher adds
    them, Supabase emails an invitation, and they set a password. */
 window.TT = window.TT || {};

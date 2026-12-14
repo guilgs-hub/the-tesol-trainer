@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>Speaking task — C1 Advanced</title>
+<title>Speaking task – C1 Advanced</title>
 <meta name="claude:search" content="A single C1 Advanced speaking task shown on its own: either the long-turn question with its three photographs, or the collaborative-task prompt with five ideas around a central question. Nothing else is on the page, so it can be shared with a learner during a lesson.">
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -80,7 +80,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:30
     var t = findTest(m2[1]);
     var task = t && t.p2.filter(function (x) { return x.label === m2[2]; })[0];
     if (task) {
-      document.title = task.theme + ' — C1 Advanced Speaking';
+      document.title = task.theme + ' – C1 Advanced Speaking';
       lab.textContent = 'C1 Advanced · Speaking Part 2';
       main.innerHTML =
         '<div class="qbox"><ul>' + task.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></div>' +
@@ -95,7 +95,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:30
     var t3 = findTest(m3[1]);
     if (t3) {
       var k = t3.p3;
-      document.title = k.title + ' — C1 Advanced Speaking';
+      document.title = k.title + ' – C1 Advanced Speaking';
       lab.textContent = 'C1 Advanced · Speaking Part 3';
       var L = k.ideas.slice(0, 2), R = k.ideas.slice(2, 4), B = k.ideas[4];
       main.innerHTML =

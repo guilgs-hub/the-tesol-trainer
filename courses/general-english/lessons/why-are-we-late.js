@@ -450,9 +450,9 @@ window.TTL_LESSONS.push({
               ex: 'A diligent reader of the small print.', f: 'diligence (n) · diligently (adv)' },
             { w: 'get engrossed in', ipa: '/ɪnˈɡrəʊst/', pos: 'phrase', d: 'become so absorbed in something that you notice nothing else',
               ex: 'I got engrossed in the edit and missed two calls.', f: 'engrossing (adj) · an engrossing task' },
-            { w: 'lose track of time', ipa: '—', pos: 'phrase', d: 'stop noticing how much time has passed',
+            { w: 'lose track of time', ipa: '–', pos: 'phrase', d: 'stop noticing how much time has passed',
               ex: 'I lose track of time whenever I am marking.', f: 'keep track of time (opp)' },
-            { w: 'set in stone', ipa: '—', pos: 'phrase', d: 'fixed, impossible or very hard to change',
+            { w: 'set in stone', ipa: '–', pos: 'phrase', d: 'fixed, impossible or very hard to change',
               ex: 'My Sunday routine is set in stone.', f: 'nothing is set in stone · opposite idea: malleable' },
             { w: 'malleable', ipa: '/ˈmæl.i.ə.bəl/', pos: 'adjective', d: 'easily shaped, changed or influenced',
               ex: 'Habits are more malleable than character.', f: 'malleability (n)' },
@@ -460,9 +460,9 @@ window.TTL_LESSONS.push({
               ex: 'Leaving at the last possible minute is self-sabotage.', f: 'self-sabotaging (adj)' },
             { w: 'procrastinate', ipa: '/prəʊˈkræs.tɪ.neɪt/', pos: 'verb', d: 'keep putting off what you should be doing',
               ex: 'I procrastinate most on the tasks I care about.', f: 'procrastination (n) · procrastinator (n)' },
-            { w: 'ahead of schedule', ipa: '—', pos: 'phrase', d: 'earlier than planned',
+            { w: 'ahead of schedule', ipa: '–', pos: 'phrase', d: 'earlier than planned',
               ex: 'He is uneasy unless he is ahead of schedule.', f: 'behind schedule (opp) · on schedule' },
-            { w: 'a tight deadline', ipa: '—', pos: 'phrase', d: 'very little time in which to finish something',
+            { w: 'a tight deadline', ipa: '–', pos: 'phrase', d: 'very little time in which to finish something',
               ex: 'She works best against a tight deadline.', f: 'meet, miss, push back a deadline' }
           ]
         }

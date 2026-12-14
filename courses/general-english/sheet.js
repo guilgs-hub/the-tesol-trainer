@@ -156,7 +156,7 @@
       var v = find(s.from); if (!v) return '';
       return '<table class="rtable"><thead><tr><th>Word</th><th>Meaning</th><th>Example</th></tr></thead><tbody>' +
         v.entries.map(function (e) {
-          return '<tr><td>' + esc(e.w) + (e.ipa && e.ipa !== '—' ? '<span class="ipa">' + esc(e.ipa) + '</span>' : '') +
+          return '<tr><td>' + esc(e.w) + (e.ipa && e.ipa !== '–' ? '<span class="ipa">' + esc(e.ipa) + '</span>' : '') +
             '</td><td>' + esc(e.d) + '</td><td class="ex">' + esc(e.ex) + '</td></tr>';
         }).join('') + '</tbody></table>';
     }
@@ -174,13 +174,13 @@
 
   if (view === 'resources') {
     var r = find('resources');
-    document.title = L.title + ' — lesson resources';
+    document.title = L.title + ' – lesson resources';
     root.innerHTML = bar + head(L.title + (L.subtitle ? ': ' + L.subtitle : ''), L.level + ' · lesson resources') +
       r.sections.map(function (s) { return '<h2>' + esc(s.h) + '</h2>' + resSection(s); }).join('') +
       '<p class="foot-note">The TESOL Trainer. ' + esc(L.source) + '</p>';
   } else {
     var ov = find('overview');
-    document.title = L.title + ' — teacher’s guide';
+    document.title = L.title + ' – teacher’s guide';
     root.innerHTML = bar +
       head('Teacher’s Guide', L.title + (L.subtitle ? ': ' + L.subtitle : '') + ' · ' + L.level + ' · ' + L.time) +
       '<p class="lead warn"><b>Teacher\u2019s view.</b> The answers are on this page. If you are sharing your screen, ' +

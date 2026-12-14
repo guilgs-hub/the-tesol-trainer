@@ -1,4 +1,4 @@
-/* Speaking paper — built from the uploaded Cambridge C1 Advanced handbook pages:
+/* Speaking paper – built from the uploaded Cambridge C1 Advanced handbook pages:
    both sample tests, interlocutor frames, Part 3 tasks, Part 4 questions and the
    C1 assessment scales. Photographs recovered from the same pack.
    Chunks and the teaching tips are written for this build. */
@@ -153,7 +153,7 @@ EXAM.speaking = {
       assesses: 'General social and interactional language; settling before the harder tasks.',
       tips: [
         'Answer promptly and fully, but do not dominate. Two or three sentences is the shape.',
-        'Extend every answer with a reason or an example — a one-word answer wastes the question.',
+        'Extend every answer with a reason or an example – a one-word answer wastes the question.',
         'Rehearsed speeches are easily spotted and often do not fit the question asked.',
         'Vary tense and structure here. It costs nothing and sets the examiner’s expectations for the rest of the test.',
         'A short pause to gather your thoughts is fine; a long one eats into your own speaking time.'
@@ -171,9 +171,9 @@ EXAM.speaking = {
       assesses: 'Producing an extended piece of discourse: comparing, speculating, organising ideas.',
       tips: [
         'Compare, do not describe. Candidates are never asked merely to describe the visuals.',
-        'Only <strong>two</strong> of the three pictures — taking all three is the most common error in this part.',
+        'Only <strong>two</strong> of the three pictures – taking all three is the most common error in this part.',
         'Answer both parts of the question. Point out similarities and differences, then deal with the question with reference to both pictures.',
-        'Speculate. <em>These people look like they’re on an expedition — it could be a personal challenge, or they might be colleagues</em> scores far above <em>this picture shows two people on an expedition</em>.',
+        'Speculate. <em>These people look like they’re on an expedition – it could be a personal challenge, or they might be colleagues</em> scores far above <em>this picture shows two people on an expedition</em>.',
         'Do not close with <em>That’s all!</em> Keep going until the interlocutor says <em>Thank you</em>.',
         'The 30-second turn answers the question asked about your partner’s pictures. It is not a second long turn.'
       ],
@@ -191,10 +191,10 @@ EXAM.speaking = {
       assesses: 'Engaging in discussion and working towards a negotiated decision.',
       tips: [
         'There is no requirement to talk about all five prompts. Several in depth beats all five superficially.',
-        'Do not divide the prompts and take turns — the mark is for interaction.',
+        'Do not divide the prompts and take turns – the mark is for interaction.',
         'Invite your partner in without leaning on them to do the work: <em>What do you make of that one?</em>',
         'Simply agreeing, disagreeing or echoing your partner shows the examiner very little. Add something of your own each time.',
-        'Use fillers to buy thinking time — <em>well, now, let me see</em> — but sparingly, or they limit your range.',
+        'Use fillers to buy thinking time – <em>well, now, let me see</em> – but sparingly, or they limit your range.',
         'You are not penalised for failing to reach a decision, but you must try. There is no right answer.'
       ],
       chunks: [
@@ -211,7 +211,7 @@ EXAM.speaking = {
       assesses: 'Exchanging information, expressing and justifying opinions, agreeing and disagreeing.',
       tips: [
         'Longer answers than Part 1: make a claim, give a reason, add an example.',
-        'Listen to your partner and join in where it is appropriate — but do not interrupt before they have finished, and do not dominate.',
+        'Listen to your partner and join in where it is appropriate – but do not interrupt before they have finished, and do not dominate.',
         'You are not assessed on your ideas. You are assessed on the language you produce while expressing them.',
         'Hedge rather than overstate. Absolute claims are hard to defend and invite a follow-up.',
         'The impression you leave at the end matters as much as the one you made at the start.'

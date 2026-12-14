@@ -1,4 +1,4 @@
-/* print.html for a lesson — reads the learner's saved work from this browser. */
+/* print.html for a lesson – reads the learner's saved work from this browser. */
 (function () {
   'use strict';
   var S = {};
@@ -13,7 +13,7 @@
   LESSON.activities.forEach(function (a) {
     if (a.type === 'vocab') a.items.forEach(function (it, i) {
       ITEMS.push({ id:'v'+a.n+'-'+i, label: it.word, answer: it.key, type:'choice',
-        shown: it.key + ' — ' + a.defs[LET.indexOf(it.key)], explain: it.example });
+        shown: it.key + ' – ' + a.defs[LET.indexOf(it.key)], explain: it.example });
     });
     if (a.type === 'text') ITEMS.push({ id:'q'+a.n, label:a.question, answer:a.answer,
       accept:a.accept, type:'open', shown:a.answer, explain:a.explain });
@@ -23,7 +23,7 @@
     });
     if (a.type === 'match') a.answers.forEach(function (x, i) {
       ITEMS.push({ id:'m'+a.n+'-'+i, label:a.stems[i], answer:x, type:'choice',
-        shown:x+' — '+a.options.filter(function(o){return o.k===x;})[0].h, explain:a.meanings[i] });
+        shown:x+' – '+a.options.filter(function(o){return o.k===x;})[0].h, explain:a.meanings[i] });
     });
     if (a.type === 'gapfill') a.items.forEach(function (it, i) {
       ITEMS.push({ id:'f'+a.n+'-'+i, label:it.s, answer:it.a, accept:it.accept||[it.a],
@@ -55,7 +55,7 @@
     '<div><div class="lab">That is</div><div class="big">' + pct + '%</div></div></div>';
 
   var wrong = ITEMS.filter(function (it) { return !ok(it); });
-  h += '<h3 class="sec">Put right — ' + wrong.length + ' item' + (wrong.length === 1 ? '' : 's') + '</h3>';
+  h += '<h3 class="sec">Put right – ' + wrong.length + ' item' + (wrong.length === 1 ? '' : 's') + '</h3>';
   if (!wrong.length) h += '<p class="empty">Nothing to correct.</p>';
   wrong.forEach(function (it) {
     h += '<div class="rev"><p class="lbl">' + it.label + '</p>' +
@@ -76,11 +76,11 @@
   if (disc.length) {
     h += '<h3 class="sec">Notes taken during the discussions</h3>';
     disc.forEach(function (a) {
-      h += '<p class="dlab">Activity ' + a.n + ' — ' + esc(a.title) + '</p>' +
+      h += '<p class="dlab">Activity ' + a.n + ' – ' + esc(a.title) + '</p>' +
         '<div class="notesbox small">' + esc(S.ans['d' + a.n]) + '</div>';
     });
   }
 
   document.getElementById('sheet').innerHTML = h;
-  document.title = LESSON.title + ' — lesson record';
+  document.title = LESSON.title + ' – lesson record';
 })();

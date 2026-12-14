@@ -1,4 +1,4 @@
-/* The TESOL Trainer — lesson engine. Renders LESSON (from the lesson's data.js). */
+/* The TESOL Trainer – lesson engine. Renders LESSON (from the lesson's data.js). */
 (function () {
 'use strict';
 
@@ -165,7 +165,7 @@ function actShell(a, idx) {
   sec.id = 'act' + a.n; sec.dataset.acc = 'lesson';
   const head = el('div', 'part-head');
   head.append(el('span', 'caret', '▸'));
-  head.append(el('h3', '', 'Activity ' + a.n + ' — ' + a.title));
+  head.append(el('h3', '', 'Activity ' + a.n + ' – ' + a.title));
   if (a.skill) head.append(el('span', 'sk', a.skill));
   const sp = el('div'); sp.style.flex = '1'; head.append(sp);
   head.append(el('span', 'answered-tag', ''));
@@ -202,7 +202,7 @@ function renderDiscuss(a, body) {
   const id = 'd' + a.n;
   body.append(el('h4', 'minih', 'Notes from the discussion'));
   const ta = el('textarea', 'notein');
-  ta.placeholder = 'Anything worth keeping — good phrases, errors to recycle…';
+  ta.placeholder = 'Anything worth keeping – good phrases, errors to recycle…';
   ta.value = S.ans[id] || '';
   ta.addEventListener('input', () => { S.ans[id] = ta.value; save(); });
   body.append(ta);
@@ -220,7 +220,7 @@ function renderVocab(a, body) {
     const id = 'v' + a.n + '-' + i;
     ids.push(id);
     reg({ id, type:'choice', answer: it.key,
-      answerText: () => '<b>' + it.key + '</b> — ' + a.defs[LETTERS.indexOf(it.key)],
+      answerText: () => '<b>' + it.key + '</b> – ' + a.defs[LETTERS.indexOf(it.key)],
       explainLabel: 'The word in use',
       explain: '<span class="ipa">' + esc(it.ipa) + '</span> &nbsp;<em>' + esc(it.phon) + '</em><br><span class="exline">' + esc(it.example) + '</span>' });
     const row = el('div', 'vrow'); row.dataset.row = id;
@@ -295,7 +295,7 @@ function renderGapped(a, body) {
     const show = st >= 2 ? itemById(id).answer : k;
     if (show) {
       const p = a.paras.filter(x => x.k === show)[0];
-      f.innerHTML = '<strong>' + show + '</strong> — ' + p.h;
+      f.innerHTML = '<strong>' + show + '</strong> – ' + p.h;
       f.style.display = '';
     } else { f.innerHTML = ''; f.style.display = 'none'; }
   });
@@ -315,7 +315,7 @@ function renderMatch(a, body) {
     ids.push(id);
     const ans = a.answers[i];
     reg({ id, type:'choice', answer: ans,
-      answerText: () => '<b>' + ans + '</b> — ' + a.options.filter(o => o.k === ans)[0].h,
+      answerText: () => '<b>' + ans + '</b> – ' + a.options.filter(o => o.k === ans)[0].h,
       explainLabel: 'The expression', explain: a.meanings[i] || '' });
     const row = el('div', 'sentrow'); row.dataset.row = id;
     row.append(el('div', 'st', '<span class="sn">' + (i + 1) + '</span><span class="sx">' + st + '</span>'));
@@ -357,7 +357,7 @@ function renderRephrase(a, body) {
     reg({ id, type:'open', answer: it.model, accept: it.accept || [],
       answerText: () => '<span class="exline">' + esc(it.model) + '</span>',
       explainLabel: it.pv ? 'The phrasal verb' : 'What it means', explain: it.m,
-      extra: 'Marked loosely — any rephrasing that keeps the meaning works. Compare yours with the model.' });
+      extra: 'Marked loosely – any rephrasing that keeps the meaning works. Compare yours with the model.' });
     const row = el('div', 'sentrow'); row.dataset.row = id;
     row.append(el('div', 'st', '<span class="sn">' + (i + 1) + '</span><span class="sx">' + it.s + '</span>'));
     const w = el('div'); w.style.marginTop = '9px';
@@ -393,7 +393,7 @@ function renderReview() {
     return (st >= 1 || anyGroup) && !isRight(it);
   });
   const box = el('div', 'review-box');
-  box.append(el('h4', '', wrong.length ? 'Put right — ' + wrong.length + ' to look at again' : 'Nothing to put right yet'));
+  box.append(el('h4', '', wrong.length ? 'Put right – ' + wrong.length + ' to look at again' : 'Nothing to put right yet'));
   if (!wrong.length) {
     box.append(el('p', 'alts', 'Check an activity and anything that went wrong collects here with its explanation.'));
   } else {
@@ -473,7 +473,7 @@ function updateHeader() {
 
 /* ------------------------------- boot ------------------------------- */
 function init() {
-  document.title = LESSON.title + ' — The TESOL Trainer';
+  document.title = LESSON.title + ' – The TESOL Trainer';
   $('#lessonTitle').textContent = LESSON.title;
   $('#heroTitle').textContent = LESSON.title;
   $('#heroSub').textContent = LESSON.series;
@@ -496,7 +496,7 @@ function init() {
   ex.addEventListener('click', () => $$('[data-acc="lesson"]').forEach(x => x.classList.add('open')));
   const co = el('button', 'btn ghost', 'Collapse all'); co.type = 'button';
   co.addEventListener('click', () => $$('[data-acc="lesson"]').forEach(x => x.classList.remove('open')));
-  const k = el('a', 'tn-btn', '↗  Teacher’s key — open in a new tab');
+  const k = el('a', 'tn-btn', '↗  Teacher’s key – open in a new tab');
   k.href = 'key.html'; k.target = '_blank'; k.rel = 'noopener';
   bar.append(ex, co, k);
   host.prepend(bar);

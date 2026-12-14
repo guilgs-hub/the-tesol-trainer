@@ -66,6 +66,15 @@
         </div>
       </div>
 
+      <div class="bk w4 soft viewpick" id="viewBlock" hidden style="min-height:0">
+        <span class="lab">Learner view</span>
+        <p style="font-size:.84rem;color:var(--muted);margin:6px 0 12px">
+          See the site the way a learner sees it. Pick one of yours to see exactly
+          what they have been set.</p>
+        <select id="viewWho"></select>
+        <button class="btn" id="viewGo" style="width:auto">View as them</button>
+      </div>
+
       <div class="bk w4 soft" style="min-height:0">
         <span class="lab">Your name</span>
         <form id="nameForm" style="margin-top:6px">
@@ -81,6 +90,7 @@
 <script src="platform/vendor/supabase.js"></script>
 <script src="platform/config.js"></script>
 <script src="platform/auth.js"></script>
+<script src="platform/students.js"></script>
 <script>
 (function () {
   'use strict';
@@ -261,6 +271,23 @@
     if (!me) { say('Could not load your profile.', 'err'); return; }
     $('fullName').value = me.full_name || '';
     paintFace();
+
+    if (me.role === 'teacher') {
+      $('viewBlock').hidden = false;
+      var sel = $('viewWho');
+      sel.innerHTML = '<option value="generic">A learner with nothing set yet</option>';
+      try {
+        (await TT.students.list()).forEach(function (p) {
+          var o = document.createElement('option');
+          o.value = p.id; o.textContent = p.full_name || '(no name)';
+          sel.appendChild(o);
+        });
+      } catch (e) {}
+      $('viewGo').onclick = function () {
+        try { sessionStorage.setItem('tt:viewAs', sel.value); } catch (e) {}
+        location.href = 'index.html';
+      };
+    }
   })();
 })();
 </script>

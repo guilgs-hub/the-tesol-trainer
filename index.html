@@ -103,6 +103,11 @@
 
 <!-- ------------------------------------------------------------ signed in -->
 <div id="app" hidden>
+  <div class="asbar" id="asbar" hidden>
+    <span id="asText"></span>
+    <span class="sp"></span>
+    <button id="asLeave">Back to my own view</button>
+  </div>
   <header class="topbar">
     <a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>
     <span class="sp"></span>
@@ -190,8 +195,10 @@
      open, so anything can be done again */
   async function paintWork(profile) {
     var given = [], done = [];
-    try { given = await TT.students.assignments(profile.id); } catch (e) {}
-    try { done  = await TT.students.progress(profile.id); } catch (e) {}
+    if (profile.id !== '00000000-0000-0000-0000-000000000000') {
+      try { given = await TT.students.assignments(profile.id); } catch (e) {}
+      try { done  = await TT.students.progress(profile.id); } catch (e) {}
+    }
     var doneKeys = {};
     done.forEach(function (d) { doneKeys[d.lesson_key] = d; });
 
@@ -266,6 +273,27 @@
     var teacher = profile && profile.role === 'teacher';
     $('app').hidden = false;
 
+    /* the teacher can look at the site as one of their learners */
+    var viewAs = null;
+    try { viewAs = sessionStorage.getItem('tt:viewAs'); } catch (e) {}
+    if (teacher && viewAs) {
+      var subject = null;
+      if (viewAs !== 'generic') {
+        try { subject = await TT.students.one(viewAs); } catch (e) {}
+      }
+      profile = subject || { id: '00000000-0000-0000-0000-000000000000',
+                             full_name: 'A new learner', role: 'english_learner', avatar_url: null };
+      teacher = false;
+      $('asbar').hidden = false;
+      $('asText').textContent = 'Viewing as ' + (profile.full_name || 'a learner') +
+        '. Nothing you do here is saved to their account.';
+      document.body.classList.add('viewing-as');
+      $('asLeave').onclick = function () {
+        try { sessionStorage.removeItem('tt:viewAs'); } catch (e) {}
+        location.href = 'index.html';
+      };
+    }
+
     $('chip').innerHTML = face(profile, '') + '<span>' + esc(first(profile && profile.full_name)) + '</span>';
     $('me').innerHTML = face(profile, '') +
       '<div><b>' + esc(profile && profile.full_name) + '</b><span>' +
@@ -276,10 +304,16 @@
     /* which courses this person may open */
     var list = TT.COURSES;
     if (!teacher) {
-      var mine = [];
-      try { mine = (await TT.auth.courses()) || []; } catch (e) {}
       var slugs = {};
-      mine.forEach(function (c) { if (c) slugs[c.slug] = true; });
+      if (viewAs && viewAs !== 'generic') {
+        try {
+          (await TT.students.enrolments(profile.id)).forEach(function (sl) { slugs[sl] = true; });
+        } catch (e) {}
+      } else if (!viewAs) {
+        var mine = [];
+        try { mine = (await TT.auth.courses()) || []; } catch (e) {}
+        mine.forEach(function (c) { if (c) slugs[c.slug] = true; });
+      }
       list = TT.COURSES.filter(function (c) { return slugs[c.slug]; });
     }
 

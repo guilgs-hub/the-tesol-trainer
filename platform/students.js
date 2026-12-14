@@ -21,6 +21,17 @@ TT.students = {
     var r = await q.order('updated_at', { ascending: false });
     return r.error ? [] : (r.data || []);
   },
+  async enrolments(userId) {
+    var c = TT.sb();
+    var r = await c.from('enrolments').select('course_id, courses ( slug )').eq('user_id', userId);
+    if (r.error) return [];
+    return (r.data || []).map(function (x) { return x.courses && x.courses.slug; }).filter(Boolean);
+  },
+  async one(userId) {
+    var c = TT.sb();
+    var r = await c.from('profiles').select('id, full_name, role, avatar_url').eq('id', userId).maybeSingle();
+    return r.error ? null : r.data;
+  },
   async assign(userId, lessonKey) {
     var c = TT.sb();
     var s = await TT.auth.session();

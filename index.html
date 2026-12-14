@@ -14,49 +14,67 @@
 <body>
 
 <!-- ------------------------------------------------- signed out / preview -->
-<div class="gate" id="gate" hidden>
-  <div class="band"><a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a></div>
-  <div class="mid">
+<div class="front" id="gate" hidden>
+
+  <nav class="frontnav">
+    <a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>
+    <span class="sp"></span>
+    <a class="nv" href="#courses-strip">Courses</a>
+    <span class="sep"></span>
+    <a class="nv" href="https://substack.com/@thetesoltrainer" target="_blank" rel="noopener">Substack</a>
+    <span class="sep"></span>
+    <a class="nv" href="https://instagram.com/thetesoltrainer" target="_blank" rel="noopener">Instagram</a>
+    <a class="cta" href="#signin" id="ctaSignin">Sign in <span class="arw">&rarr;</span></a>
+  </nav>
+
+  <div class="hero">
     <div>
-      <div class="notice" id="previewNote" hidden>
-        <strong>Preview.</strong> Sign-in is not connected yet, so every course is open and
-        nothing is saved. Fill in <code>platform/config.js</code> and redeploy.
+      <h1>Teach it.<br>Learn it.<br><em>Prove it.</em></h1>
+      <p class="sub">Interactive lessons, exam practice and live classes — in one place,
+        built for the way I actually teach.</p>
+
+      <div class="notice" id="previewNote" hidden style="max-width:420px">
+        <strong>Preview.</strong> Sign-in is not connected yet, so nothing is saved.
       </div>
-      <div class="hubwrap">
-      <section class="card signin" id="signin" hidden>
-        <div class="mark"><img src="logo.png" alt="The TESOL Trainer"></div>
-        <h2>Sign in</h2>
-        <p class="lead">Your teacher creates your account and sends you an invitation by email.</p>
+
+      <section class="signform" id="signin" hidden>
         <div class="msg" id="msg"></div>
         <form id="form">
           <label for="email">Email</label>
           <input id="email" type="email" autocomplete="username" required>
           <label for="password">Password</label>
           <input id="password" type="password" autocomplete="current-password" required>
-          <button class="btn" type="submit" id="submit">Sign in</button>
+          <div class="row">
+            <button class="cta terra" type="submit" id="submit">Sign in <span class="arw">&rarr;</span></button>
+            <span class="small"><a id="forgot">Forgot your password?</a></span>
+          </div>
+          <p class="small" style="margin-top:14px">
+            Accounts are created by your teacher. Invited? <a href="join.html">Set up your account</a>.
+          </p>
         </form>
-        <div class="linkrow"><a id="forgot">I forgot my password</a></div>
-        <div class="linkrow" style="margin-top:6px;color:var(--muted)">
-          Invited? <a href="join.html">Set up your account</a>
-        </div>
       </section>
+    </div>
 
-      <div class="elsewhere">
-        <h3>Elsewhere</h3>
-        <a class="lnk elo" href="https://instituto-elo-teste.netlify.app" target="_blank" rel="noopener">
-          <span class="dot">E</span><span><b>Instituto ELO</b><span>Courses and teacher development</span></span>
-        </a>
-        <a class="lnk sub" href="https://substack.com/@thetesoltrainer" target="_blank" rel="noopener">
-          <span class="dot">S</span><span><b>Substack</b><span>Writing on teaching and language</span></span>
-        </a>
-        <a class="lnk ig" href="https://instagram.com/thetesoltrainer" target="_blank" rel="noopener">
-          <span class="dot">IG</span><span><b>Instagram</b><span>@thetesoltrainer</span></span>
-        </a>
-      </div>
-      </div>
-      <div class="blocks" id="previewBlocks" style="max-width:900px"></div>
+    <div class="collage" id="collage"></div>
+  </div>
+
+  <div class="strip" id="courses-strip">
+    <div class="in">
+      <a class="lnk elo" href="https://instituto-elo-teste.netlify.app" target="_blank" rel="noopener">
+        <span><b>Instituto ELO</b><small>Courses and teacher development</small></span>
+        <span class="arw">&#8599;</span>
+      </a>
+      <a class="lnk sub" href="https://substack.com/@thetesoltrainer" target="_blank" rel="noopener">
+        <span><b>Substack</b><small>Writing on teaching and language</small></span>
+        <span class="arw">&#8599;</span>
+      </a>
+      <a class="lnk ig" href="https://instagram.com/thetesoltrainer" target="_blank" rel="noopener">
+        <span><b>Instagram</b><small>@thetesoltrainer</small></span>
+        <span class="arw">&#8599;</span>
+      </a>
     </div>
   </div>
+
 </div>
 
 <!-- ------------------------------------------------------------ signed in -->
@@ -184,14 +202,45 @@
     m.className = 'msg' + (t ? ' ' + (k || 'err') : '');
   }
 
+  function paintCollage() {
+    var tiles = [
+      { cls:'t1', slug:'general-english', kicker:'Course' },
+      { cls:'t2', slug:'cae',             kicker:'Exam' },
+      { cls:'t3', slug:'cpe',             kicker:'Exam' },
+      { cls:'t4', slug:'tkt',             kicker:'Training' },
+      { cls:'t6', slug:'delta-m1',        kicker:'Training' },
+      { cls:'t5', slug:'celta-ready',     kicker:'Training' }
+    ];
+    var box = $('collage');
+    if (!box) return;
+    box.innerHTML = tiles.map(function (t) {
+      var c = TT.COURSES.filter(function (x) { return x.slug === t.slug; })[0] || {};
+      var big = t.cls === 't1' ? '<span class="big">' + TT.COURSES.length + ' courses</span>' : '';
+      return '<div class="tile ' + t.cls + '"><span>' + t.kicker + '</span>' +
+             big + '<b>' + esc(c.title || '') + '</b></div>';
+    }).join('');
+  }
+
+  function openSignin() {
+    $('signin').hidden = false;
+    var e = $('email');
+    if (e) { try { e.focus({ preventScroll: true }); } catch (err) { e.focus(); } }
+  }
+
   async function start() {
     if (!TT.auth.configured) {
       $('gate').hidden = false; $('previewNote').hidden = false;
-      paint(TT.COURSES, $('previewBlocks'));
+      paintCollage(); openSignin();
       return;
     }
     var session = await TT.auth.session();
-    if (!session) { $('gate').hidden = false; $('signin').hidden = false; return; }
+    if (!session) {
+      $('gate').hidden = false;
+      paintCollage();
+      $('ctaSignin').addEventListener('click', function (e) { e.preventDefault(); openSignin(); });
+      if (location.hash === '#signin' || new URLSearchParams(location.search).get('next')) openSignin();
+      return;
+    }
 
     var profile = await TT.auth.profile();
     var teacher = profile && profile.role === 'teacher';

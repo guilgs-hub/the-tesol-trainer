@@ -160,24 +160,6 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 .filebtn input{position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%}
 
 
-/* ------------------------------------------------- the hub, signed out */
-.hubwrap{display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; justify-content:center}
-.elsewhere{width:300px; display:flex; flex-direction:column; gap:12px}
-.elsewhere h3{font-size:.74rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
-  color:var(--muted); margin-bottom:2px}
-.lnk{
-  display:flex; align-items:center; gap:13px; padding:15px 17px; border-radius:14px;
-  text-decoration:none; color:#fff; background:var(--deep); transition:transform .12s, box-shadow .12s;
-}
-.lnk:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(43,35,32,.14)}
-.lnk b{display:block; font-size:.96rem; font-family:"Zilla Slab",Georgia,serif; font-weight:600}
-.lnk span{display:block; font-size:.78rem; opacity:.85; margin-top:1px}
-.lnk .dot{width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;
-  justify-content:center;background:rgba(255,255,255,.17);font-weight:700;font-size:.9rem}
-.lnk.elo{background:var(--deepest)}
-.lnk.sub{background:var(--terracotta)}
-.lnk.ig{background:var(--gold); color:#4a3414}
-.lnk.ig .dot{background:rgba(0,0,0,.12)}
 
 /* assigned-work list on the learner's home */
 .worklist{display:flex; flex-direction:column; gap:2px; margin-top:4px}
@@ -187,3 +169,105 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 .workrow .t small{display:block; font-size:.76rem; opacity:.72; margin-top:2px}
 .workrow a{font-size:.82rem; font-weight:600; white-space:nowrap}
 .bk.paper .workrow a{color:var(--rust)}
+
+
+/* ================================================== the front page ===== */
+.front{min-height:100vh; background:#fffdfa; display:flex; flex-direction:column}
+.frontnav{
+  display:flex; align-items:center; gap:26px; padding:24px 40px 10px;
+}
+.frontnav .brandmark img{height:62px}
+.frontnav .sp{flex:1}
+.frontnav a.nv{
+  font-size:.88rem; font-weight:500; color:var(--ink); text-decoration:none; opacity:.72;
+}
+.frontnav a.nv:hover{opacity:1}
+.frontnav .sep{width:5px;height:5px;border-radius:50%;background:var(--peach)}
+.cta{
+  display:inline-flex; align-items:center; gap:10px; padding:11px 13px 11px 22px;
+  border-radius:999px; background:var(--ink); color:#fff; font-weight:600; font-size:.9rem;
+  text-decoration:none; border:0; cursor:pointer; font-family:inherit;
+}
+.cta:hover{background:var(--rust)}
+.cta .arw{
+  width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.18);
+  display:inline-flex;align-items:center;justify-content:center;font-size:.9rem;
+}
+.cta.terra{background:var(--terracotta)}
+.cta.terra:hover{background:var(--rust)}
+.cta.gold{background:var(--gold); color:#4a3414}
+.cta.gold .arw{background:rgba(0,0,0,.13)}
+
+.hero{
+  position:relative;
+  flex:1; display:grid; grid-template-columns:1.05fr 1fr; gap:54px;
+  padding:26px 40px 60px; align-items:center; max-width:1360px; margin:0 auto; width:100%;
+}
+@media(max-width:980px){.hero{grid-template-columns:1fr; padding:20px 24px 40px}}
+.hero h1{
+  font-family:"Zilla Slab",Georgia,serif; font-weight:600;
+  font-size:clamp(2.7rem,5.4vw,4.5rem); line-height:.98; letter-spacing:-.025em; margin:0 0 20px;
+}
+.hero h1 em{
+  font-family:"Source Serif 4",Georgia,serif; font-style:italic; font-weight:400;
+  color:var(--terracotta); letter-spacing:-.01em;
+}
+.hero p.sub{font-size:1.02rem; line-height:1.6; color:var(--muted); max-width:30em; margin:0 0 28px}
+
+/* sign-in, built into the page rather than floating in a box */
+.signform{max-width:380px}
+.signform label{margin-top:2px}
+.signform input{background:#fff; border-color:#e6ddd1}
+.signform .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:4px}
+.signform .small{font-size:.84rem; color:var(--muted)}
+.signform .small a{font-weight:600}
+
+/* the colour collage */
+.collage{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+.tile{
+  border-radius:18px; padding:18px; min-height:132px; display:flex; flex-direction:column;
+  justify-content:space-between; color:#fff; text-decoration:none;
+}
+.tile b{font-family:"Zilla Slab",Georgia,serif; font-size:1.02rem; line-height:1.15; font-weight:600}
+.tile span{font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; opacity:.8}
+.tile.t1{background:var(--terracotta); grid-column:span 2; min-height:176px}
+.tile.t2{background:var(--deep)}
+.tile.t3{background:var(--gold); color:#4a3414}
+.tile.t4{background:var(--deepest)}
+.tile.t6{background:var(--peach); color:#5c3522}
+.tile.t5{background:var(--cream); color:#5c4526; grid-column:span 3; min-height:96px;
+  flex-direction:row; align-items:center; justify-content:flex-start; gap:16px}
+.tile.t5 span{opacity:.7}
+.tile .big{font-family:"Source Serif 4",Georgia,serif; font-style:italic; font-size:2.3rem; line-height:1}
+@media(max-width:980px){.collage{grid-template-columns:repeat(2,1fr)}
+  .tile.t1,.tile.t5{grid-column:span 2}}
+
+/* the row of outside links */
+.strip{background:var(--mist); border-top:1px solid var(--line); padding:30px 40px}
+.strip .in{max-width:1360px; margin:0 auto; display:grid; gap:14px;
+  grid-template-columns:repeat(3,1fr)}
+@media(max-width:860px){.strip .in{grid-template-columns:1fr}}
+.lnk{
+  display:flex; align-items:center; gap:14px; padding:18px 20px; border-radius:16px;
+  text-decoration:none; color:#fff; background:var(--deep);
+  transition:transform .12s, box-shadow .12s;
+}
+.lnk:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(43,35,32,.14)}
+.lnk b{display:block; font-family:"Zilla Slab",Georgia,serif; font-size:1.04rem; font-weight:600}
+.lnk small{display:block; font-size:.8rem; opacity:.85; margin-top:2px}
+.lnk .arw{margin-left:auto; width:30px;height:30px;border-radius:50%;
+  background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; flex:none}
+.lnk.elo{background:var(--deepest)}
+.lnk.sub{background:var(--terracotta)}
+.lnk.ig{background:var(--gold); color:#4a3414}
+.lnk.ig .arw{background:rgba(0,0,0,.14)}
+
+.hero::after{
+  content:"TEACH \00a0\00b7\00a0 LEARN \00a0\00b7\00a0 PROVE";
+  position:absolute; right:-2px; top:50%; transform:translateY(-50%) rotate(180deg);
+  writing-mode:vertical-rl; font-size:.6rem; letter-spacing:.34em; font-weight:700;
+  color:var(--sage); opacity:.65; pointer-events:none;
+}
+@media(max-width:1100px){.hero::after{display:none}}
+.hero .sub{margin-bottom:22px}
+.signform{margin-top:2px}

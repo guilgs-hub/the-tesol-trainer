@@ -127,8 +127,20 @@ create table if not exists public.live_answers (
 create index if not exists live_answers_session_idx on public.live_answers (session_id, updated_at);
 
 -- the teacher's screen needs these pushed as they change
-alter publication supabase_realtime add table public.live_sessions;
-alter publication supabase_realtime add table public.live_answers;
+-- (guarded, so running this file a second time does not error)
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables
+                 where pubname = 'supabase_realtime'
+                   and schemaname = 'public' and tablename = 'live_sessions') then
+    alter publication supabase_realtime add table public.live_sessions;
+  end if;
+  if not exists (select 1 from pg_publication_tables
+                 where pubname = 'supabase_realtime'
+                   and schemaname = 'public' and tablename = 'live_answers') then
+    alter publication supabase_realtime add table public.live_answers;
+  end if;
+end $$;
 
 -- ------------------------------------------------------- row-level security
 alter table public.profiles          enable row level security;

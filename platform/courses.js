@@ -3,7 +3,7 @@ window.TT = window.TT || {};
 TT.COURSES = [
   { slug:'general-english', kind:'general-english', kindLabel:'Course', tone:'teal',
     title:'General English', range:'A2 to C2',
-    summary:'Ready-to-use interactive lessons across the levels, each one built to be taught live: video tasks, vocabulary work, revision and discussion.',
+    summary:'Ready-to-use interactive lessons across the levels, each one built to be taught live.',
     href:'courses/general-english/index.html' },
 
   { slug:'medical-english', kind:'general-english', kindLabel:'Course', tone:'peach',
@@ -12,8 +12,8 @@ TT.COURSES = [
     href:'' },
 
   { slug:'cambridge-exams', kind:'cae', kindLabel:'Cambridge Exams', tone:'terra',
-    title:'Cambridge Exams', range:'C1, C2',
-    summary:'C1 Advanced and C2 Proficiency. Exam lessons plus full mock papers: Reading and Use of English, Listening, Writing and Speaking, each paper on its own clock.',
+    title:'Cambridge Exams', range:'C1 & C2',
+    summary:'C1 Advanced and C2 Proficiency. Exam lessons plus full mock papers.',
     href:'courses/cae/index.html' },
 
   { slug:'tkt', kind:'tkt', kindLabel:'Teacher Training', tone:'gold',
@@ -28,6 +28,6 @@ TT.COURSES = [
 
   { slug:'celta-ready', kind:'celta', kindLabel:'Teacher Training', tone:'cream',
     title:'Get Ready for the CELTA', range:'CELTA prep',
-    summary:'A survival guide for teachers about to start, or already in, their CELTA: language awareness, teaching practice and lesson planning, the written assignments, and keeping your head through the four weeks.',
+    summary:'A survival guide for teachers about to start, or already in, their CELTA: from language awareness to written assignments.',
     href:'' }
 ];

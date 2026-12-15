@@ -46,9 +46,11 @@
 
   <div class="hero">
     <div>
-      <h1>Teach it.<br>Learn it.<br><em>Prove it.</em></h1>
-      <p class="sub">Interactive lessons, exam practice and live classes – in one place,
-        built for the way I actually teach.</p>
+      <h1>Teach it.<br>Learn it.<br><em>Use it.</em></h1>
+      <p class="sub">Interactive lessons, exam practice, discussion forum and live lessons:
+        all in one place, built in a proprietary app, to make learning a more complete
+        experience – whether you are a language student or a student teacher.</p>
+      <p class="sub cue">Click any course to see what it covers and how to join.</p>
 
       <div class="notice" id="previewNote" hidden style="max-width:420px">
         <strong>Preview.</strong> Sign-in is not connected yet, so nothing is saved.
@@ -237,14 +239,16 @@
     var box = $('collage');
     if (!box) return;
     box.innerHTML = TT.COURSES.map(function (c) {
-      return '<div class="tile ' + (c.tone || 'teal') + '" tabindex="0">' +
+      return '<a class="tile ' + (c.tone || 'teal') + '" href="course.html?c=' +
+        encodeURIComponent(c.slug) + '">' +
         '<div class="face">' +
           '<span>' + esc(c.kindLabel) + '</span>' +
           '<div><b>' + esc(c.title) + '</b>' +
-          '<div class="range">' + esc(c.range || '') + '</div></div>' +
+          (c.range ? '<div class="range">' + esc(c.range) + '</div>' : '') + '</div>' +
         '</div>' +
-        '<div class="desc"><b>' + esc(c.title) + '</b>' + esc(c.summary || '') + '</div>' +
-      '</div>';
+        '<div class="desc"><b>' + esc(c.title) + '</b>' + esc(c.summary || '') +
+          '<span class="more">More about this course &rarr;</span></div>' +
+      '</a>';
     }).join('');
   }
 

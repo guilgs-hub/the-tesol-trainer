@@ -158,6 +158,78 @@ function textBox(id, ph, wide) {
 
 function fb(id) { const d = el('div', 'fb'); d.dataset.fb = id; return d; }
 
+/* ---------------------------------- tabs ----------------------------------
+   One activity at a time, chosen from a bar across the top, the way the
+   General English lessons work. The bar scrolls sideways and can be dragged. */
+
+function buildTabs(host) {
+  const parts = Array.from(host.querySelectorAll('.part'));
+  if (parts.length < 2) return;
+
+  const nav = el('nav', 'ltabs');
+  const strip = el('div', 'ltabs-in');
+  nav.append(el('button', 'ltabs-arrow left', '\u25c2'));
+  nav.append(strip);
+  nav.append(el('button', 'ltabs-arrow right', '\u25b8'));
+  host.parentNode.insertBefore(nav, host);
+
+  const tabs = [];
+  function show(i) {
+    parts.forEach((p, n) => {
+      p.classList.toggle('on', n === i);
+      p.classList.toggle('open', n === i);     /* always open when it is the one on screen */
+    });
+    tabs.forEach((t, n) => {
+      t.classList.toggle('on', n === i);
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+    });
+    const t = tabs[i];
+    if (t) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try { sessionStorage.setItem('tt:tab:' + LESSON.id, String(i)); } catch (e) {}
+  }
+
+  LESSON.activities.forEach((a, i) => {
+    const t = el('button', 'ltab');
+    t.type = 'button';
+    t.setAttribute('role', 'tab');
+    t.innerHTML = '<span class="n">' + a.n + '</span><span class="t">' + esc(a.title) + '</span>' +
+                  (a.skill ? '<span class="s">' + esc(a.skill) + '</span>' : '');
+    t.addEventListener('click', () => show(i));
+    tabs.push(t); strip.append(t);
+  });
+
+  /* the head no longer collapses: it is just the heading of the open activity */
+  parts.forEach(p => {
+    const h = p.querySelector('.part-head');
+    if (h) { h.classList.add('static'); h.replaceWith(h.cloneNode(true)); }
+  });
+
+  nav.querySelector('.left').addEventListener('click', () => strip.scrollBy({ left: -240, behavior: 'smooth' }));
+  nav.querySelector('.right').addEventListener('click', () => strip.scrollBy({ left: 240, behavior: 'smooth' }));
+
+  /* drag the bar sideways */
+  let down = false, sx = 0, sl = 0, moved = 0;
+  strip.addEventListener('pointerdown', e => { down = true; moved = 0; sx = e.clientX; sl = strip.scrollLeft; });
+  strip.addEventListener('pointermove', e => {
+    if (!down) return;
+    moved += Math.abs(e.clientX - sx);
+    strip.scrollLeft = sl - (e.clientX - sx);
+    if (moved > 3) strip.classList.add('dragging');
+  });
+  const up = () => { down = false; setTimeout(() => strip.classList.remove('dragging'), 0); };
+  strip.addEventListener('pointerup', up);
+  strip.addEventListener('pointerleave', up);
+  strip.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { strip.scrollLeft += e.deltaY; e.preventDefault(); }
+  }, { passive: false });
+
+  let start = 0;
+  try { start = parseInt(sessionStorage.getItem('tt:tab:' + LESSON.id), 10) || 0; } catch (e) {}
+  show(Math.min(Math.max(start, 0), parts.length - 1));
+  host.classList.add('tabbed');
+}
+
 /* ------------------------------- activities ------------------------------- */
 
 function actShell(a, idx) {
@@ -490,12 +562,22 @@ function init() {
     host.append(sec);
   });
 
+  buildTabs(host);
+
   // tools bar
   const bar = el('div', 'accordion-tools');
-  const ex = el('button', 'btn', 'Expand all'); ex.type = 'button';
-  ex.addEventListener('click', () => $$('[data-acc="lesson"]').forEach(x => x.classList.add('open')));
-  const co = el('button', 'btn ghost', 'Collapse all'); co.type = 'button';
-  co.addEventListener('click', () => $$('[data-acc="lesson"]').forEach(x => x.classList.remove('open')));
+  const ex = el('button', 'btn ghost', '\u25c2  Previous'); ex.type = 'button';
+  ex.addEventListener('click', () => {
+    const t = Array.from(document.querySelectorAll('.ltab'));
+    const i = t.findIndex(x => x.classList.contains('on'));
+    if (i > 0) t[i - 1].click();
+  });
+  const co = el('button', 'btn', 'Next  \u25b8'); co.type = 'button';
+  co.addEventListener('click', () => {
+    const t = Array.from(document.querySelectorAll('.ltab'));
+    const i = t.findIndex(x => x.classList.contains('on'));
+    if (i > -1 && i < t.length - 1) t[i + 1].click();
+  });
   const k = el('a', 'tn-btn', '↗  Teacher’s key – open in a new tab');
   k.href = 'key.html'; k.target = '_blank'; k.rel = 'noopener';
   bar.append(ex, co, k);

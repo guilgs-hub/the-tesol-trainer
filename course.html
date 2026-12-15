@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Course – The TESOL Trainer</title>
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="platform/platform.css">
+</head>
+<body class="front">
+
+<nav class="frontnav">
+  <a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>
+  <span class="sp"></span>
+  <a class="nv" href="index.html#courses-strip">All courses</a>
+  <span class="sep"></span>
+  <a class="nv" href="https://substack.com/@thetesoltrainer" target="_blank" rel="noopener">Substack</a>
+  <a class="cta" href="index.html#signin">Sign in <span class="arw">&rarr;</span></a>
+</nav>
+
+<main class="coursepage" id="page"></main>
+
+<footer class="cfoot">
+  <div class="in">
+    <span>&copy; The TESOL Trainer</span>
+    <span class="sp"></span>
+    <a href="index.html">Back to all courses</a>
+  </div>
+</footer>
+
+<script src="platform/courses.js"></script>
+<script src="platform/course-info.js"></script>
+<script>
+(function () {
+  'use strict';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g,
+    function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+  var slug = new URLSearchParams(location.search).get('c') || '';
+  var c = TT.INFO[slug];
+  var page = document.getElementById('page');
+
+  if (!c) {
+    page.innerHTML = '<div class="cwrap"><h1 class="chero">Course not found</h1>' +
+      '<p class="clead">Pick one from <a href="index.html">the front page</a>.</p></div>';
+    return;
+  }
+  document.title = c.title + ' – The TESOL Trainer';
+
+  function list(items, cls) {
+    return '<ul class="' + cls + '">' + items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul>';
+  }
+
+  var cta = c.cta.mail
+    ? '<a class="cta terra big" href="mailto:' + TT.CONTACT + '?subject=' +
+      encodeURIComponent(c.title + ' – more information') + '">' +
+      esc(c.cta.label) + ' <span class="arw">&rarr;</span></a>'
+    : '<a class="cta terra big" href="' + esc(c.cta.href) + '" target="_blank" rel="noopener">' +
+      esc(c.cta.label) + ' <span class="arw">&rarr;</span></a>';
+
+  page.innerHTML =
+    '<header class="chead ' + (c.tone || 'teal') + '">' +
+      '<div class="cwrap">' +
+        '<span class="ckick">' + esc(c.kicker) + (c.edition ? ' · ' + esc(c.edition) : '') + '</span>' +
+        '<h1 class="chero">' + esc(c.title) + '</h1>' +
+        '<p class="clead">' + c.lead + '</p>' +
+        '<span class="cstatus">' + esc(c.status) + '</span>' +
+        (c.withWho ? '<p class="cwith">' + c.withWho + '</p>' : '') +
+      '</div>' +
+    '</header>' +
+
+    '<div class="cwrap cbody">' +
+      '<div class="ccol">' +
+        c.body.map(function (p) { return '<p>' + p + '</p>'; }).join('') +
+        '<h2>What the course covers</h2>' +
+        '<div class="cmods">' + c.modules.map(function (m) {
+          return '<div class="cmod"><b>' + esc(m.h) + '</b><p>' + m.p + '</p></div>';
+        }).join('') + '</div>' +
+      '</div>' +
+
+      '<aside class="cside">' +
+        '<div class="cbox">' +
+          '<span class="lab">Who it is for</span>' + list(c.forWho, 'ticks') +
+        '</div>' +
+        '<div class="cbox">' +
+          '<span class="lab">What is included</span>' + list(c.includes, 'ticks') +
+          (c.notIncluded ? '<p class="cnote"><b>Not included:</b> ' + c.notIncluded + '</p>' : '') +
+        '</div>' +
+      '</aside>' +
+    '</div>' +
+
+    '<div class="cwrap cend">' +
+      '<h2>Interested?</h2>' +
+      '<p>' + (c.cta.mail
+        ? 'Tell me what you need and I will come back to you with the detail.'
+        : 'Fill in the form and I will be in touch.') + '</p>' +
+      '<div class="cbtns">' + cta +
+        '<a class="cta ghostline" href="mailto:' + TT.CONTACT + '?subject=' +
+          encodeURIComponent(c.title) + '">Contact me</a>' +
+      '</div>' +
+      '<p class="cmail">' + TT.CONTACT + '</p>' +
+    '</div>';
+})();
+</script>
+</body>
+</html>

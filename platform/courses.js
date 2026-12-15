@@ -12,12 +12,12 @@ TT.COURSES = [
     href:'' },
 
   { slug:'cae', kind:'cae', kindLabel:'Cambridge Exams', tone:'terra',
-    title:'C1 Advanced', range:'C1',
+    title:'C1 Advanced', range:'',
     summary:'Exam lessons plus full mock papers.',
     href:'courses/cae/index.html' },
 
   { slug:'cpe', kind:'cpe', kindLabel:'Cambridge Exams', tone:'deep',
-    title:'C2 Proficiency', range:'C2',
+    title:'C2 Proficiency', range:'',
     summary:'Proficiency-level exam work. In preparation.',
     href:'' },
 
@@ -27,7 +27,7 @@ TT.COURSES = [
     href:'' },
 
   { slug:'delta-m1', kind:'delta', kindLabel:'Teacher Training', tone:'deep',
-    title:'DELTA Module 1', range:'Exam paper',
+    title:'DELTA Module 1', range:'',
     summary:'Exam-focused work on language analysis, methodology and assessment, task by task.',
     href:'' },
 

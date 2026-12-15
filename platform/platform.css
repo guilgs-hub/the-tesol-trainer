@@ -280,7 +280,7 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 .lnk.ig .arw{background:rgba(0,0,0,.14)}
 
 .hero::after{
-  content:"TEACH \00a0\00b7\00a0 LEARN \00a0\00b7\00a0 PROVE";
+  content:"TEACH \00a0\00b7\00a0 LEARN \00a0\00b7\00a0 USE";
   position:absolute; right:-2px; top:50%; transform:translateY(-50%) rotate(180deg);
   writing-mode:vertical-rl; font-size:.6rem; letter-spacing:.34em; font-weight:700;
   color:var(--sage); opacity:.65; pointer-events:none;
@@ -321,3 +321,54 @@ body.viewing-as .shell{padding-top:calc(var(--bar) + 40px)}
   width:100%; padding:12px 14px; font:inherit; border:1px solid var(--line);
   border-radius:11px; background:#fffdfa; margin-bottom:14px;
 }
+
+/* ===================================== a course's own page ============= */
+.coursepage{flex:1}
+.cwrap{max-width:1060px; margin:0 auto; padding:0 40px}
+@media(max-width:700px){.cwrap{padding:0 22px}}
+.chead{padding:46px 0 42px; color:#fff; margin-bottom:38px}
+.chead.teal{background:var(--deep)} .chead.deep{background:var(--deepest)}
+.chead.terra{background:var(--terracotta)} .chead.gold{background:var(--gold); color:#4a3414}
+.chead.cream{background:var(--cream); color:#5c4526} .chead.peach{background:var(--peach); color:#5c3522}
+.ckick{font-size:.7rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; opacity:.85}
+.chero{font-family:"Zilla Slab",Georgia,serif; font-size:clamp(2.1rem,4.4vw,3.2rem);
+  line-height:1.02; letter-spacing:-.02em; margin:8px 0 14px}
+.clead{font-size:1.06rem; line-height:1.6; max-width:40em; margin:0 0 18px; opacity:.95}
+.cstatus{display:inline-block; padding:7px 16px; border-radius:999px; font-size:.8rem; font-weight:700;
+  background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.4)}
+.chead.gold .cstatus,.chead.cream .cstatus,.chead.peach .cstatus{background:rgba(0,0,0,.1); border-color:rgba(0,0,0,.2)}
+.cwith{margin:16px 0 0; font-size:.95rem; opacity:.95}
+
+.cbody{display:grid; grid-template-columns:1.6fr 1fr; gap:40px; align-items:start; padding-bottom:30px}
+@media(max-width:860px){.cbody{grid-template-columns:1fr; gap:26px}}
+.ccol p{font-size:1rem; line-height:1.68; margin:0 0 16px}
+.ccol h2{font-size:1.3rem; margin:28px 0 14px}
+.cmods{display:grid; gap:12px}
+.cmod{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px}
+.cmod b{display:block; font-family:"Zilla Slab",Georgia,serif; font-size:1rem; margin-bottom:4px; color:var(--rust)}
+.cmod p{margin:0; font-size:.92rem; line-height:1.55; color:var(--muted)}
+.cside{display:grid; gap:14px; position:sticky; top:20px}
+@media(max-width:860px){.cside{position:static}}
+.cbox{background:var(--mist); border:1px solid var(--line); border-radius:16px; padding:18px 20px}
+.cbox .lab{display:block; font-size:.68rem; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--sage); margin-bottom:10px}
+ul.ticks{margin:0; padding:0; list-style:none; font-size:.92rem; line-height:1.5}
+ul.ticks li{padding:5px 0 5px 22px; position:relative}
+ul.ticks li::before{content:"\2713"; position:absolute; left:0; color:var(--terracotta); font-weight:700}
+.cnote{margin:12px 0 0; font-size:.82rem; color:var(--muted); line-height:1.5}
+
+.cend{text-align:center; padding-top:16px; padding-bottom:70px}
+.cend h2{font-size:1.5rem; margin-bottom:8px}
+.cend p{color:var(--muted); margin:0 0 20px}
+.cbtns{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+.cta.big{padding:14px 16px 14px 26px; font-size:.98rem}
+.cta.ghostline{background:transparent; color:var(--rust); border:1px solid var(--line)}
+.cta.ghostline:hover{background:var(--mist)}
+.cmail{margin-top:16px; font-size:.86rem; color:var(--sage)}
+.cfoot{border-top:1px solid var(--line); padding:22px 0; font-size:.84rem; color:var(--sage)}
+.cfoot .in{max-width:1060px; margin:0 auto; padding:0 40px; display:flex; gap:14px; align-items:center}
+.cfoot .sp{flex:1}
+
+.hero .sub.cue{font-size:.92rem; color:var(--terracotta); font-weight:600; margin-bottom:24px}
+.tile{text-decoration:none}
+.tile .more{display:block; margin-top:10px; font-weight:700; font-size:.78rem; letter-spacing:.04em}

@@ -619,3 +619,39 @@ h4.minih{font-size:.95rem;color:var(--part);margin:18px 0 7px}
   border:1px solid var(--peach);border-radius:var(--radius-sm);padding:14px 18px;margin-bottom:16px}
 .scoreline b{font-family:var(--slab);font-size:1.5rem;color:var(--rust)}
 .scoreline .lab{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:800}
+
+/* ---------------------------------------------------- the activity tabs */
+.ltabs{display:flex; align-items:stretch; gap:4px; position:sticky; top:56px; z-index:30;
+  background:var(--bg); border-bottom:1px solid var(--line); margin:0 0 20px; padding:6px 0}
+.ltabs-in{display:flex; gap:6px; overflow-x:auto; scroll-behavior:smooth; flex:1;
+  scrollbar-width:thin; cursor:grab; padding:2px 2px 8px}
+.ltabs-in.dragging{cursor:grabbing}
+.ltabs-in.dragging .ltab{pointer-events:none}
+.ltabs-in::-webkit-scrollbar{height:7px}
+.ltabs-in::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.ltab{
+  flex:none; display:flex; flex-direction:column; gap:1px; align-items:flex-start;
+  min-width:132px; max-width:230px; padding:9px 14px 10px; border:0; cursor:pointer;
+  background:transparent; font:inherit; text-align:left;
+  border-bottom:3px solid transparent; color:var(--ink-3);
+}
+.ltab .n{font-size:.68rem; font-weight:800; letter-spacing:.1em; color:var(--ink-3)}
+.ltab .t{font-size:.9rem; font-weight:600; line-height:1.2; color:var(--ink);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.ltab .s{font-size:.7rem; color:var(--ink-3); white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis; max-width:100%}
+.ltab:hover{background:var(--cream)}
+.ltab.on{border-bottom-color:var(--accent)}
+.ltab.on .n,.ltab.on .t{color:var(--accent)}
+.ltabs-arrow{flex:none; width:26px; border:0; background:transparent; cursor:pointer;
+  color:var(--ink-3); font-size:.8rem}
+.ltabs-arrow:hover{color:var(--accent)}
+
+/* one activity on screen at a time */
+#acts.tabbed .part{display:none; margin:0}
+#acts.tabbed .part.on{display:block}
+#acts.tabbed .part .part-body{display:block}
+#acts.tabbed .part-head{cursor:default}
+#acts.tabbed .part-head .caret{display:none}
+@media print{.ltabs{display:none!important}
+  #acts.tabbed .part{display:block!important; margin-bottom:14px}}

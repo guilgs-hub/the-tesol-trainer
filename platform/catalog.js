@@ -13,20 +13,20 @@ TT.CATALOG = [
     title:'Beyond Resolutions',
     href:'courses/general-english/index.html#beyond-resolutions' },
 
-  { key:'cae/lesson-01', course:'cambridge-exams', group:'Lessons', level:'C1',
+  { key:'cae/lesson-01', course:'cae', group:'Lessons', level:'C1',
     title:"You've Been Verbed!", href:'courses/cae/lesson-01/index.html' },
-  { key:'cae/lesson-02', course:'cambridge-exams', group:'Lessons', level:'C1',
+  { key:'cae/lesson-02', course:'cae', group:'Lessons', level:'C1',
     title:'Getting the Message Over', href:'courses/cae/lesson-02/index.html' },
-  { key:'cae/lesson-03', course:'cambridge-exams', group:'Lessons', level:'C1',
+  { key:'cae/lesson-03', course:'cae', group:'Lessons', level:'C1',
     title:'Artificial Intelligence', href:'courses/cae/lesson-03/index.html' },
-  { key:'cae/lesson-04', course:'cambridge-exams', group:'Lessons', level:'C1',
+  { key:'cae/lesson-04', course:'cae', group:'Lessons', level:'C1',
     title:'Careers and Work', href:'courses/cae/lesson-04/index.html' },
-  { key:'cae/lesson-05', course:'cambridge-exams', group:'Lessons', level:'C1',
+  { key:'cae/lesson-05', course:'cae', group:'Lessons', level:'C1',
     title:'Creative Minds', href:'courses/cae/lesson-05/index.html' },
-  { key:'cae/lesson-06', course:'cambridge-exams', group:'Lessons', level:'C1',
+  { key:'cae/lesson-06', course:'cae', group:'Lessons', level:'C1',
     title:'Culture and Traditions', href:'courses/cae/lesson-06/index.html' },
 
-  { key:'cae/mock-1', course:'cambridge-exams', group:'Mocks', level:'C1',
+  { key:'cae/mock-1', course:'cae', group:'Mocks', level:'C1',
     title:'Mock Test 1 – full paper', href:'courses/cae/mock-cae-1/index.html' }
 ];
 
@@ -34,7 +34,8 @@ TT.CATALOG = [
 TT.LEVELS = ['A2', 'B1', 'B2', 'C1', 'C2'];
 TT.TREE = [
   { course:'general-english', by:'level', groups: TT.LEVELS },
-  { course:'cambridge-exams', by:'group', groups: ['Lessons', 'Mocks'] }
+  { course:'cae', by:'group', groups: ['Lessons', 'Mocks'] },
+  { course:'cpe', by:'group', groups: ['Lessons', 'Mocks'] }
 ];
 
 TT.lessonByKey = function (k) {

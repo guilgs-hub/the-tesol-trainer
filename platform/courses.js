@@ -11,10 +11,15 @@ TT.COURSES = [
     summary:'English for health professionals and students: symptoms, treatment, consultations and the language of describing a case.',
     href:'' },
 
-  { slug:'cambridge-exams', kind:'cae', kindLabel:'Cambridge Exams', tone:'terra',
-    title:'Cambridge Exams', range:'C1 & C2',
-    summary:'C1 Advanced and C2 Proficiency. Exam lessons plus full mock papers.',
+  { slug:'cae', kind:'cae', kindLabel:'Cambridge Exams', tone:'terra',
+    title:'C1 Advanced', range:'C1',
+    summary:'Exam lessons plus full mock papers.',
     href:'courses/cae/index.html' },
+
+  { slug:'cpe', kind:'cpe', kindLabel:'Cambridge Exams', tone:'deep',
+    title:'C2 Proficiency', range:'C2',
+    summary:'Proficiency-level exam work. In preparation.',
+    href:'' },
 
   { slug:'tkt', kind:'tkt', kindLabel:'Teacher Training', tone:'gold',
     title:'TKT', range:'All Modules',

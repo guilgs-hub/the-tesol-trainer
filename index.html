@@ -328,9 +328,10 @@
       '</div>' +
       '<div class="bk w3 cream"><span class="lab">Courses open</span>' +
         '<div class="num">' + open.length + '</div><p style="font-size:.82rem">of ' + TT.COURSES.length + ' on the platform</p></div>' +
-      '<div class="bk w3 gold"><span class="lab">Live class</span>' +
+      '<div class="bk w3 gold" id="liveCard"><span class="lab">Live class</span>' +
         '<h3 style="font-size:1.05rem">' + (teacher ? 'Run a class' : 'Join a class') + '</h3>' +
-        '<p style="font-size:.82rem">' + (teacher ? 'Open a lesson and press Start live class.' : 'Open your lesson and enter the code.') + '</p></div>';
+        '<p style="font-size:.82rem">' + (teacher ? 'Open a lesson and press Start live class.' : 'Open your lesson and enter the code.') + '</p>' +
+        (open.length ? '<span class="go">Open <span class="arrow">&rarr;</span></span>' : '') + '</div>';
     if (open.length) top.querySelector('.bk.teal').style.cursor = 'pointer';
     if (open.length) top.querySelector('.bk.teal').onclick = function () { location.href = open[0].href; };
 
@@ -346,10 +347,21 @@
       await paintWork(profile);
     }
 
-    $('navLive').onclick = function (e) {
-      e.preventDefault();
+    function goLive(e) {
+      if (e) e.preventDefault();
       if (open.length) location.href = open[0].href;
-    };
+    }
+    $('navLive').onclick = goLive;
+    var liveCard = $('liveCard');
+    if (liveCard && open.length) {
+      liveCard.style.cursor = 'pointer';
+      liveCard.onclick = goLive;
+      liveCard.setAttribute('role', 'button');
+      liveCard.tabIndex = 0;
+      liveCard.onkeydown = function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goLive(); }
+      };
+    }
   }
 
   $('form').addEventListener('submit', async function (e) {

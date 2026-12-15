@@ -36,7 +36,7 @@
     return new Array(parts.length + 1).join('../') || './';
   }
   function pageName() {
-    return (document.title || here).split('|')[0].split('—')[0].split('–')[0].trim() || here;
+    return (document.title || here).split('|')[0].split('–')[0].split('–')[0].trim() || here;
   }
 
   /* ------------------------------------------------------------- the bar */

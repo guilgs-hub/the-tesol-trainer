@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>Print — C1 Advanced Mock Test 1</title>
+<title>Print – C1 Advanced Mock Test 1</title>
 <meta name="claude:search" content="A print-ready sheet generated from a C1 Advanced practice test: the learner's written answers, their results with explanations, or a speaking mark sheet. Opened in its own tab so it can be printed or saved as a PDF.">
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -84,7 +84,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-
 </div>
 <div class="sheet" id="sheet"></div>
 <div class="foot">
-  <p><b>Exam content:</b> Cambridge English C1 Advanced, Sample Paper 1 — Copyright © Cambridge University Press &amp; Assessment 2022.</p>
+  <p><b>Exam content:</b> Cambridge English C1 Advanced, Sample Paper 1 – Copyright © Cambridge University Press &amp; Assessment 2022.</p>
   <p><b>Interactive build and explanations:</b> The TESOL Trainer.</p>
 </div>
 
@@ -160,7 +160,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-
   function writingView() {
     var W = EXAM.writing, h = header('Writing', 'C1 Advanced · Mock Test 1') + nameMeta();
     var any = false;
-    [['w1', 'Part 1 — Essay (compulsory)'], ['w2', 'Part 2 — ' + (function(){
+    [['w1', 'Part 1 – Essay (compulsory)'], ['w2', 'Part 2 – ' + (function(){
       var c = (W.part2.options||[]).filter(function(o){return o.n===S.drafts.w2choice;})[0];
       return c ? 'Question ' + c.n + ' · ' + c.genre : 'your chosen question';
     })()]].forEach(function (p) {
@@ -217,13 +217,13 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-
         });
       });
     });
-    h += '<h3 class="sec">Review — ' + wrong.length + ' to look at again</h3>';
+    h += '<h3 class="sec">Review – ' + wrong.length + ' to look at again</h3>';
     if (!wrong.length) h += '<p class="empty">Nothing to review in what has been checked.</p>';
     wrong.forEach(function (w) {
       var q = w.q;
       h += '<div class="rev"><div class="h"><span class="n">' + q.n + '</span><span style="font-weight:600">' +
         esc(q.stem || q.lead || q.cue || (q.before ? q.before + ' …' : 'Gap ' + q.n)) + '</span>' +
-        '<span class="w">' + esc(EXAM[w.paper].title) + ' · ' + esc(w.part.name.split('—')[0].trim()) + ' · ' + w.g.marks + '/' + w.g.max + '</span></div>' +
+        '<span class="w">' + esc(EXAM[w.paper].title) + ' · ' + esc(w.part.name.split('–')[0].trim()) + ' · ' + w.g.marks + '/' + w.g.max + '</span></div>' +
         '<p class="you">Answer given: <b>' + (S.ans[q.n] == null ? 'blank' : esc(String(S.ans[q.n]))) + '</b> · Key <i>' + esc(q.answer) + '</i></p>';
       if (q.why) h += '<h5>Why that is the answer</h5><p>' + q.why + '</p>';
       if (q.whyNot) {
@@ -242,7 +242,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-
   /* ---------------- speaking ---------------- */
   function speakingView() {
     var SP = EXAM.speaking;
-    var h = header('Speaking — assessment', 'C1 Advanced · Mock Test 1');
+    var h = header('Speaking – assessment', 'C1 Advanced · Mock Test 1');
     var d = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
     h += '<div class="meta"><div><b>Candidate A</b><div class="nameline">' + esc(S.marks.nameA || '') + '</div></div>' +
       '<div><b>Candidate B</b><div class="nameline">' + esc(S.marks.nameB || '') + '</div></div>' +

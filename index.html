@@ -24,7 +24,7 @@
     <a class="nv" href="https://substack.com/@thetesoltrainer" target="_blank" rel="noopener">Substack</a>
     <span class="sep"></span>
     <a class="nv" href="https://instagram.com/thetesoltrainer" target="_blank" rel="noopener">Instagram</a>
-    <a class="cta" href="#signin" id="ctaSignin">Sign in <span class="arw">&rarr;</span></a>
+    <a class="cta" href="#signin" id="ctaSignin">Log in <span class="arw">&rarr;</span></a>
   </nav>
 
   <div class="strip">
@@ -53,7 +53,7 @@
       <p class="sub cue">Open any course to see what it covers and how to join.</p>
 
       <div class="notice" id="previewNote" hidden style="max-width:420px">
-        <strong>Preview.</strong> Sign-in is not connected yet, so nothing is saved.
+        <strong>Preview.</strong> Log-in is not connected yet, so nothing is saved.
       </div>
 
       <section class="signform" id="signin" hidden>
@@ -64,7 +64,7 @@
           <label for="password">Password</label>
           <input id="password" type="password" autocomplete="current-password" required>
           <div class="row">
-            <button class="cta terra" type="submit" id="submit">Sign in <span class="arw">&rarr;</span></button>
+            <button class="cta terra" type="submit" id="submit">Log in <span class="arw">&rarr;</span></button>
             <span class="small"><a id="forgot">Forgot your password?</a></span>
           </div>
           <p class="small" style="margin-top:14px">
@@ -105,6 +105,37 @@
     </div>
   </section>
 
+  <footer class="sitefoot">
+    <div class="fin">
+      <div class="fcol">
+        <p class="fbrand">The TESOL Trainer</p>
+        <p>A proprietary teaching application, designed, written and maintained by Gustavo Fr&oacute;es.
+           The lessons, exam practice, course content and the software itself are his own work.</p>
+      </div>
+      <div class="fcol">
+        <p class="fh">Your work is private</p>
+        <p>The site is served over HTTPS. Accounts are invite only. Records are held in a managed
+           Postgres database with per-account access rules, so a learner only ever reads their own.
+           Answers and notes stay in your browser unless a lesson is being taught live.
+           Nothing here is sold or passed to anyone else.</p>
+      </div>
+      <div class="fcol">
+        <p class="fh">Elsewhere</p>
+        <p class="flinks">
+          <a href="https://instagram.com/thetesoltrainer" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://substack.com/@thetesoltrainer" target="_blank" rel="noopener">Substack</a>
+          <a href="https://www.instagram.com/ieloedu/" target="_blank" rel="noopener">Instituto ELO</a>
+          <a href="mailto:thetesoltrainer@gmail.com">Email</a>
+        </p>
+      </div>
+    </div>
+    <p class="fbase">
+      &copy; 2006&ndash;2026 Gustavo Fr&oacute;es. All rights reserved.
+      No part of this site may be copied, reproduced, redistributed or used to train any system
+      without written permission.
+    </p>
+  </footer>
+
 </div>
 
 <!-- ------------------------------------------------------------ signed in -->
@@ -118,7 +149,7 @@
     <a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>
     <span class="sp"></span>
     <a class="chip-user" href="profile.html" id="chip"></a>
-    <button class="pill" id="signout">Sign out</button>
+    <button class="pill" id="signout">Log out</button>
   </header>
 
   <div class="shell">
@@ -248,7 +279,8 @@
         '<div class="face">' +
           '<span>' + esc(c.kindLabel) + '</span>' +
           '<div><b>' + esc(c.title) + '</b>' +
-          (c.range ? '<div class="range">' + esc(c.range) + '</div>' : '') + '</div>' +
+          (c.range ? '<div class="range">' + esc(c.range) + '</div>' : '') +
+          '<p class="facesum">' + esc(c.summary || '') + '</p></div>' +
         '</div>' +
         '<div class="desc"><b>' + esc(c.title) + '</b>' + esc(c.summary || '') +
           '<span class="more">More about this course &rarr;</span></div>' +
@@ -384,7 +416,7 @@
       var next = new URLSearchParams(location.search).get('next');
       location.href = next || 'index.html';
     } catch (err) {
-      say(err && err.message ? err.message : 'Could not sign in.', 'err');
+      say(err && err.message ? err.message : 'Could not log in.', 'err');
       $('submit').disabled = false;
     }
   });

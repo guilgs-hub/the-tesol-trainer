@@ -27,7 +27,7 @@ window.TT = window.TT || {};
 
     async signIn(email, password) {
       var c = sb();
-      if (!c) throw new Error('Sign-in is not connected yet.');
+      if (!c) throw new Error('Log-in is not connected yet.');
       var r = await c.auth.signInWithPassword({ email: email, password: password });
       if (r.error) throw r.error;
       return r.data.session;

@@ -32,7 +32,7 @@ TT.COURSES = [
     href:'' },
 
   { slug:'celta-ready', kind:'celta', kindLabel:'Teacher Training', tone:'cream',
-    title:'Get Ready for the CELTA', range:'CELTA prep',
+    title:'Get Ready for the CELTA', range:'',
     summary:'A survival guide for teachers about to start, or already in, their CELTA: from language awareness to written assignments.',
     href:'' }
 ];

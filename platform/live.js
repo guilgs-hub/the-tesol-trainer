@@ -21,7 +21,7 @@ window.TT = window.TT || {};
     /* ---------------- teacher ---------------- */
     async host(lessonKey, onEvent) {
       var c = TT.sb(); if (!c) throw new Error('Not connected.');
-      var s = await TT.auth.session(); if (!s) throw new Error('Sign in first.');
+      var s = await TT.auth.session(); if (!s) throw new Error('Log in first.');
       var join = code4();
       var r = await c.from('live_sessions').insert({
         teacher_id: s.user.id, lesson_key: lessonKey, join_code: join,
@@ -89,7 +89,7 @@ window.TT = window.TT || {};
     /* the teacher's second screen: watch a class the lesson page is running */
     async watch(sessionId, onEvent) {
       var c = TT.sb(); if (!c) throw new Error('Not connected.');
-      var s = await TT.auth.session(); if (!s) throw new Error('Sign in first.');
+      var s = await TT.auth.session(); if (!s) throw new Error('Log in first.');
       var r = await c.from('live_sessions').select('*').eq('id', sessionId).maybeSingle();
       if (r.error || !r.data) throw new Error('That class is not running.');
       if (r.data.teacher_id !== s.user.id) throw new Error('That is not your class.');
@@ -104,7 +104,7 @@ window.TT = window.TT || {};
     /* ---------------- learner ---------------- */
     async join(joinCode, onEvent) {
       var c = TT.sb(); if (!c) throw new Error('Not connected.');
-      var s = await TT.auth.session(); if (!s) throw new Error('Sign in first.');
+      var s = await TT.auth.session(); if (!s) throw new Error('Log in first.');
       var r = await c.from('live_sessions').select('*')
         .eq('join_code', joinCode.toUpperCase()).eq('is_open', true).maybeSingle();
       if (r.error || !r.data) throw new Error('No open class with that code.');

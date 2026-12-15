@@ -159,56 +159,76 @@ function textBox(id, ph, wide) {
 function fb(id) { const d = el('div', 'fb'); d.dataset.fb = id; return d; }
 
 /* ---------------------------------- tabs ----------------------------------
-   One activity at a time, chosen from a bar across the top, the way the
-   General English lessons work. The bar scrolls sideways and can be dragged. */
+   The Lesson Library shell: one strip across the masthead, Overview first,
+   then every activity by number, then Review. One pane on screen at a time. */
 
-function buildTabs(host) {
-  const parts = Array.from(host.querySelectorAll('.part'));
-  if (parts.length < 2) return;
+const TABS = [];          /* {label, sub, num, show()} */
+let curTab = 0;
 
-  const nav = el('nav', 'ltabs');
-  const strip = el('div', 'ltabs-in');
-  nav.append(el('button', 'ltabs-arrow left', '\u25c2'));
-  nav.append(strip);
-  nav.append(el('button', 'ltabs-arrow right', '\u25b8'));
-  host.parentNode.insertBefore(nav, host);
+function paintTabs() {
+  const host = $('#tabs'); if (!host) return;
+  host.innerHTML = TABS.map((t, i) =>
+    '<button class="tab' + (t.done && t.done() ? ' done' : '') + '" role="tab" data-tab="' + i +
+    '" aria-selected="' + (i === curTab) + '">' +
+    '<span class="tab-row"><span class="n">' + esc(t.num) + '</span>' + esc(t.label) + '</span>' +
+    (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</button>').join('');
+  const on = host.querySelector('[aria-selected="true"]');
+  if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
 
-  const tabs = [];
-  function show(i) {
-    parts.forEach((p, n) => {
-      p.classList.toggle('on', n === i);
-      p.classList.toggle('open', n === i);     /* always open when it is the one on screen */
+function showTab(i, keepScroll) {
+  i = Math.min(Math.max(i, 0), TABS.length - 1);
+  curTab = i;
+  $$('.pane').forEach(p => p.classList.remove('on'));
+  $$('#acts .part').forEach(p => p.classList.remove('on'));
+  TABS[i].show();
+  paintTabs();
+  const prev = $('[data-nav="-1"]'), next = $('[data-nav="1"]');
+  if (prev) { prev.disabled = i === 0; prev.textContent = i ? '← ' + TABS[i - 1].label : 'Previous'; }
+  if (next) { next.disabled = i === TABS.length - 1; next.textContent = i < TABS.length - 1 ? TABS[i + 1].label + ' →' : 'Next'; }
+  try { sessionStorage.setItem('tt:tab:' + LESSON.id, String(i)); } catch (e) {}
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+
+function actDone(n) {
+  const ids = ITEMS.filter(i => i.id.slice(1).split('-')[0] === String(n)).map(i => i.id);
+  return ids.length > 0 && ids.every(id => S.ans[id] != null && S.ans[id] !== '');
+}
+
+function buildTabs() {
+  TABS.length = 0;
+  TABS.push({
+    num: '·', label: 'Overview', sub: 'plan',
+    show: () => { $('#pane-overview').classList.add('on'); }
+  });
+  LESSON.activities.forEach(a => {
+    TABS.push({
+      num: a.n, label: a.title, sub: a.skill || '',
+      done: () => actDone(a.n),
+      show: () => { const sec = $('#act' + a.n); if (sec) sec.classList.add('on'); $('#pane-acts').classList.add('on'); }
     });
-    tabs.forEach((t, n) => {
-      t.classList.toggle('on', n === i);
-      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
-    });
-    const t = tabs[i];
-    if (t) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    try { sessionStorage.setItem('tt:tab:' + LESSON.id, String(i)); } catch (e) {}
-  }
-
-  LESSON.activities.forEach((a, i) => {
-    const t = el('button', 'ltab');
-    t.type = 'button';
-    t.setAttribute('role', 'tab');
-    t.innerHTML = '<span class="n">' + a.n + '</span><span class="t">' + esc(a.title) + '</span>' +
-                  (a.skill ? '<span class="s">' + esc(a.skill) + '</span>' : '');
-    t.addEventListener('click', () => show(i));
-    tabs.push(t); strip.append(t);
+  });
+  TABS.push({
+    num: '✓', label: 'Review', sub: 'score & notes',
+    show: () => { renderReview(); $('#pane-review').classList.add('on'); }
   });
 
-  /* the head no longer collapses: it is just the heading of the open activity */
-  parts.forEach(p => {
-    const h = p.querySelector('.part-head');
-    if (h) { h.classList.add('static'); h.replaceWith(h.cloneNode(true)); }
+  const host = $('#tabs');
+  host.addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]');
+    if (b && !host.classList.contains('dragging')) showTab(+b.dataset.tab);
   });
+  dragScroll(host);
 
-  nav.querySelector('.left').addEventListener('click', () => strip.scrollBy({ left: -240, behavior: 'smooth' }));
-  nav.querySelector('.right').addEventListener('click', () => strip.scrollBy({ left: 240, behavior: 'smooth' }));
+  $$('[data-nav]').forEach(b => b.addEventListener('click', () => showTab(curTab + (+b.dataset.nav))));
 
-  /* drag the bar sideways */
+  let startAt = 0;
+  try { startAt = parseInt(sessionStorage.getItem('tt:tab:' + LESSON.id), 10) || 0; } catch (e) {}
+  showTab(startAt, true);
+}
+
+/* drag the strip sideways, the way the Lesson Library does */
+function dragScroll(strip) {
   let down = false, sx = 0, sl = 0, moved = 0;
   strip.addEventListener('pointerdown', e => { down = true; moved = 0; sx = e.clientX; sl = strip.scrollLeft; });
   strip.addEventListener('pointermove', e => {
@@ -223,11 +243,6 @@ function buildTabs(host) {
   strip.addEventListener('wheel', e => {
     if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { strip.scrollLeft += e.deltaY; e.preventDefault(); }
   }, { passive: false });
-
-  let start = 0;
-  try { start = parseInt(sessionStorage.getItem('tt:tab:' + LESSON.id), 10) || 0; } catch (e) {}
-  show(Math.min(Math.max(start, 0), parts.length - 1));
-  host.classList.add('tabbed');
 }
 
 /* ------------------------------- activities ------------------------------- */
@@ -235,21 +250,11 @@ function buildTabs(host) {
 function actShell(a, idx) {
   const sec = el('section', 'part');
   sec.id = 'act' + a.n; sec.dataset.acc = 'lesson';
-  const head = el('div', 'part-head');
-  head.append(el('span', 'caret', '▸'));
+  const head = el('div', 'part-head static');
   head.append(el('h3', '', 'Activity ' + a.n + ' – ' + a.title));
   if (a.skill) head.append(el('span', 'sk', a.skill));
   const sp = el('div'); sp.style.flex = '1'; head.append(sp);
   head.append(el('span', 'answered-tag', ''));
-  head.setAttribute('role', 'button'); head.tabIndex = 0;
-  const toggle = () => {
-    const was = sec.classList.contains('open');
-    $$('[data-acc="lesson"]').forEach(x => x.classList.remove('open'));
-    sec.classList.toggle('open', !was);
-    if (!was) sec.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  };
-  head.addEventListener('click', toggle);
-  head.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
   sec.append(head);
   const body = el('div', 'part-body');
   if (a.instr) body.append(el('p', 'act-instr', a.instr));
@@ -526,9 +531,11 @@ function renderReview() {
 function updateHeader() {
   const sc = score();
   const n = ITEMS.filter(i => S.ans[i.id] != null && S.ans[i.id] !== '').length;
-  $('#hdrAnswered').textContent = n + ' / ' + sc.max;
   const scc = scoreChecked();
-  $('#hdrScore').textContent = scc.max ? scc.got + ' / ' + scc.max : '–';
+  const hA = $('#hdrAnswered'), hS = $('#hdrScore');
+  if (hA) hA.textContent = n + ' / ' + sc.max;
+  if (hS) hS.textContent = scc.max ? scc.got + ' / ' + scc.max : '–';
+  if (TABS.length) paintTabs();
   LESSON.activities.forEach(a => {
     const sec = $('#act' + a.n); if (!sec) return;
     const tag = $('.answered-tag', sec); if (!tag) return;
@@ -546,15 +553,29 @@ function updateHeader() {
 /* ------------------------------- boot ------------------------------- */
 function init() {
   document.title = LESSON.title + ' – The TESOL Trainer';
-  $('#lessonTitle').textContent = LESSON.title;
-  $('#heroTitle').textContent = LESSON.title;
+  const t = $('#lessonTitle'); if (t) t.textContent = LESSON.title;
+  const lc = $('#libCount'); if (lc) lc.textContent = (LESSON.level || 'C1') + ' · ' + LESSON.length;
+
+  /* overview */
   $('#heroSub').textContent = LESSON.series;
+  $('#heroTitle').textContent = LESSON.title;
   $('#heroBlurb').innerHTML = LESSON.blurb;
   $('#heroTags').innerHTML =
     LESSON.papers.map(p => '<span class="tg paper">' + esc(p) + '</span>').join('') +
-    LESSON.types.map(t => '<span class="tg type">' + esc(t) + '</span>').join('') +
+    LESSON.types.map(x => '<span class="tg type">' + esc(x) + '</span>').join('') +
     '<span class="tg">' + esc(LESSON.length) + '</span>';
+  const plan = $('#plan');
+  if (plan) {
+    plan.innerHTML = LESSON.activities.map((a, i) =>
+      '<button class="planrow" type="button" data-go="' + (i + 1) + '">' +
+      '<span class="pn">' + a.n + '</span><span class="pt">' + esc(a.title) + '</span>' +
+      (a.skill ? '<span class="ps">' + esc(a.skill) + '</span>' : '') + '</button>').join('');
+    plan.addEventListener('click', e => {
+      const b = e.target.closest('[data-go]'); if (b) showTab(+b.dataset.go);
+    });
+  }
 
+  /* activities */
   const host = $('#acts');
   LESSON.activities.forEach((a, i) => {
     const { sec, body } = actShell(a, i);
@@ -562,39 +583,9 @@ function init() {
     host.append(sec);
   });
 
-  buildTabs(host);
-
-  // tools bar
-  const bar = el('div', 'accordion-tools');
-  const ex = el('button', 'btn ghost', '\u25c2  Previous'); ex.type = 'button';
-  ex.addEventListener('click', () => {
-    const t = Array.from(document.querySelectorAll('.ltab'));
-    const i = t.findIndex(x => x.classList.contains('on'));
-    if (i > 0) t[i - 1].click();
-  });
-  const co = el('button', 'btn', 'Next  \u25b8'); co.type = 'button';
-  co.addEventListener('click', () => {
-    const t = Array.from(document.querySelectorAll('.ltab'));
-    const i = t.findIndex(x => x.classList.contains('on'));
-    if (i > -1 && i < t.length - 1) t[i + 1].click();
-  });
-  const k = el('a', 'tn-btn', '↗  Teacher’s key – open in a new tab');
-  k.href = 'key.html'; k.target = '_blank'; k.rel = 'noopener';
-  bar.append(ex, co, k);
-  host.prepend(bar);
-
-  const first = $$('[data-acc="lesson"]')[0]; if (first) first.classList.add('open');
-
   renderReview();
   updateHeader();
-
-  $$('.tab').forEach(t => t.addEventListener('click', () => {
-    const name = t.dataset.panel;
-    $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
-    $$('.tab').forEach(x => x.setAttribute('aria-selected', String(x.dataset.panel === name)));
-    if (name === 'review') renderReview();
-    window.scrollTo(0, 0);
-  }));
+  buildTabs();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

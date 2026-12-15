@@ -1,0 +1,97 @@
+/* The TESOL Trainer - lesson shell
+   The masthead, tab strip, hero and pane layout used by every lesson in every
+   course. It is the Lesson Library shell, lifted out so each course can wear
+   it in its own colour. A course sets its accent with a class on <body>:
+
+     <body class="c-cae">    terracotta   (C1 Advanced)
+     <body class="c-cpe">    deep teal    (C2 Proficiency)
+     <body class="c-ge">     terracotta   (General English)
+     <body class="c-med">    peach        (Medical English)
+     <body class="c-tkt">    gold         (Teacher training - TKT)
+     <body class="c-delta">  deep teal    (DELTA)
+     <body class="c-celta">  rust         (CELTA prep)
+
+   Everything below reads --accent and --accent-deep, so nothing else needs
+   touching when a new course arrives. */
+
+body.c-ge,
+body.c-cae    { --accent:#d16644; --accent-deep:#a55321; --nchip:#eedac2; --nline:#e3c9a8; --nink:#6b4a22 }
+body.c-cpe,
+body.c-delta  { --accent:#35645e; --accent-deep:#244743; --nchip:#dcebe8; --nline:#9ec4bd; --nink:#244743 }
+body.c-med    { --accent:#e5a88b; --accent-deep:#a55321; --nchip:#f7e2d7; --nline:#e3bda6; --nink:#7a3f22 }
+body.c-tkt    { --accent:#e6b370; --accent-deep:#8a5c17; --nchip:#f6e6cd; --nline:#e3c9a8; --nink:#6b4a22 }
+body.c-celta  { --accent:#a55321; --accent-deep:#7d3d16; --nchip:#f0ddcb; --nline:#dfc0a4; --nink:#6b4a22 }
+
+/* ---------- masthead ---------- */
+.mast{position:sticky;top:0;z-index:40;background:var(--surface);
+  border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.mast-in{max-width:1180px;margin:0 auto;padding:10px 20px;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;text-decoration:none;color:inherit}
+.brand img{height:40px;width:auto;display:block}
+.brand-txt{font-family:var(--slab);font-weight:700;font-size:.78rem;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--ink-3);line-height:1.25;
+  border-left:1px solid var(--line);padding-left:12px}
+.brand-txt b{display:block;color:var(--accent-deep);letter-spacing:.06em;font-size:.95rem;text-transform:none}
+.mast-sp{flex:1}
+
+/* ---------- tab strip ---------- */
+.tabs{max-width:1180px;margin:0 auto;padding:0 20px 2px;display:flex;gap:4px;overflow-x:auto;cursor:grab;
+  scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;overscroll-behavior-x:contain}
+.tabs::-webkit-scrollbar{height:9px}
+.tabs::-webkit-scrollbar-track{background:var(--surface-2);border-radius:99px}
+.tabs::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px;border:2px solid var(--surface)}
+.tabs::-webkit-scrollbar-thumb:hover{background:var(--sage)}
+.tabs.dragging{cursor:grabbing;user-select:none}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:11px 14px;
+  font-weight:600;font-size:.93rem;color:var(--ink-3);white-space:nowrap;transition:.15s;
+  display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.tab small{display:block;font-weight:500;font-size:.72rem;color:var(--ink-3);opacity:.85;margin-top:0}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--accent-deep);border-bottom-color:var(--accent)}
+.tab[aria-selected="true"] small{color:var(--accent-deep);opacity:.8}
+.tab .n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;
+  border-radius:7px;background:var(--surface-2);border:1px solid var(--line);font-size:.78rem;margin-right:7px}
+.tab[aria-selected="true"] .n{background:var(--nchip,var(--cream));border-color:var(--nline,#e3c9a8);color:var(--nink,#6b4a22)}
+.tab.done .n{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
+.tab-row{display:flex;align-items:center}
+
+/* ---------- page body ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
+.hero{background:linear-gradient(180deg,#fff,var(--surface-2));border:1px solid var(--line);
+  border-radius:var(--radius);padding:26px 28px;box-shadow:var(--shadow);margin-bottom:22px}
+.hero h1{font-size:clamp(1.5rem,3.4vw,2.1rem);margin-bottom:8px}
+.hero h2{font-size:clamp(1.25rem,2.6vw,1.6rem);margin-bottom:8px;color:var(--ink)}
+.hero p{margin:0;color:var(--ink-2);max-width:66ch}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--accent-deep);margin-bottom:8px}
+
+/* one pane on screen at a time */
+.pane{display:none}
+.pane.on{display:block}
+.navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+
+/* the plan on the overview pane */
+.plan{display:grid;gap:10px;margin-top:4px}
+.planrow{display:flex;align-items:baseline;gap:12px;padding:11px 14px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius-sm);text-align:left;width:100%;transition:.15s}
+.planrow:hover{border-color:var(--accent);transform:translateY(-1px)}
+.planrow .pn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;
+  border-radius:7px;background:var(--surface-2);border:1px solid var(--line);font-size:.78rem;font-weight:700}
+.planrow .pt{font-weight:600;color:var(--ink)}
+.planrow .ps{margin-left:auto;font-size:.78rem;color:var(--ink-3);font-weight:600;white-space:nowrap}
+
+@media (max-width:760px){
+  .mast-in{padding:9px 14px;gap:10px}
+  .brand img{height:32px}
+  .wrap{padding:18px 14px 60px}
+}
+@media print{
+  .mast,.tabs,.navbtns{display:none!important}
+  .pane{display:block!important}
+}
+
+/* small masthead buttons */
+a.btn{text-decoration:none}
+.btn.sm{padding:6px 13px;font-size:.84rem}

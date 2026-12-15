@@ -101,3 +101,19 @@ forms, so all four are checked:
 
 List markers that print a dash use `content:"\2013\00a0"` – an en dash and a
 non-breaking space, so the gap never collapses.
+
+## The lesson shell
+
+Every lesson in every course wears the same shell, the one the Lesson Library
+uses: `platform/lesson-shell.css`.
+
+- Masthead: logo, `The TESOL Trainer` over the course name, then a chip with
+  level and length, the teacher's key, and a way back to all lessons.
+- One tab strip under it: Overview, then every activity by number, then Review.
+  The strip scrolls, drags sideways, and the number chip turns green when an
+  activity is fully answered.
+- One pane on screen at a time, Previous and Next at the foot.
+
+The colour comes from a class on `<body>`: `c-ge`, `c-cae`, `c-cpe`, `c-med`,
+`c-tkt`, `c-delta`, `c-celta`. Each sets `--accent` and `--accent-deep`, and
+everything else follows. A new course needs one line in that block, nothing more.

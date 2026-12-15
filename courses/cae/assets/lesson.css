@@ -31,42 +31,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--accent-deep)}
 :focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:4px}
 
-/* ---------- masthead ---------- */
-.mast{position:sticky;top:0;z-index:40;background:var(--surface);
-  border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-.mast-in{max-width:1280px;margin:0 auto;padding:10px 20px;
-  display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand img{height:40px;width:auto;display:block}
-.brand-txt{font-family:var(--slab);font-weight:700;font-size:.78rem;letter-spacing:.11em;
-  text-transform:uppercase;color:var(--ink-3);line-height:1.25;border-left:1px solid var(--line);padding-left:12px}
-.brand-txt b{display:block;color:var(--accent-deep);letter-spacing:.06em;font-size:.95rem;text-transform:none}
-.mast-sp{flex:1}
+/* ---------- masthead, tabs, hero and layout live in platform/lesson-shell.css ---------- */
 .chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;
   background:var(--surface-2);border:1px solid var(--line);font-size:.8rem;font-weight:600;color:var(--ink-2)}
 .chip b{color:var(--ink);font-variant-numeric:tabular-nums}
 .chip.live{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
-
-/* ---------- paper tabs ---------- */
-.tabs{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto;
-  scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{background:none;border:0;border-bottom:3px solid transparent;padding:11px 15px;
-  font-weight:600;font-size:.93rem;color:var(--ink-3);white-space:nowrap;transition:.15s}
-.tab:hover{color:var(--ink)}
-.tab[aria-selected="true"]{color:var(--accent-deep);border-bottom-color:var(--accent)}
-.tab small{display:block;font-weight:500;font-size:.72rem;color:var(--ink-3);margin-top:1px}
-
-/* ---------- layout ---------- */
-.wrap{max-width:1280px;margin:0 auto;padding:26px 20px 90px}
-.panel{display:none}
-.panel.on{display:block}
-.hero{background:linear-gradient(135deg,var(--cream),#fbfcfc 72%);
-  border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin-bottom:22px}
-
-.hero h2{font-size:1.75rem;color:var(--accent-deep)}
-.hero p{margin:7px 0 0;color:var(--ink-2);max-width:68ch}
-.hero-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 
 /* ---------- part blocks ---------- */
 .part{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
@@ -620,38 +589,10 @@ h4.minih{font-size:.95rem;color:var(--part);margin:18px 0 7px}
 .scoreline b{font-family:var(--slab);font-size:1.5rem;color:var(--rust)}
 .scoreline .lab{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:800}
 
-/* ---------------------------------------------------- the activity tabs */
-.ltabs{display:flex; align-items:stretch; gap:4px; position:sticky; top:56px; z-index:30;
-  background:var(--bg); border-bottom:1px solid var(--line); margin:0 0 20px; padding:6px 0}
-.ltabs-in{display:flex; gap:6px; overflow-x:auto; scroll-behavior:smooth; flex:1;
-  scrollbar-width:thin; cursor:grab; padding:2px 2px 8px}
-.ltabs-in.dragging{cursor:grabbing}
-.ltabs-in.dragging .ltab{pointer-events:none}
-.ltabs-in::-webkit-scrollbar{height:7px}
-.ltabs-in::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
-.ltab{
-  flex:none; display:flex; flex-direction:column; gap:1px; align-items:flex-start;
-  min-width:132px; max-width:230px; padding:9px 14px 10px; border:0; cursor:pointer;
-  background:transparent; font:inherit; text-align:left;
-  border-bottom:3px solid transparent; color:var(--ink-3);
-}
-.ltab .n{font-size:.68rem; font-weight:800; letter-spacing:.1em; color:var(--ink-3)}
-.ltab .t{font-size:.9rem; font-weight:600; line-height:1.2; color:var(--ink);
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
-.ltab .s{font-size:.7rem; color:var(--ink-3); white-space:nowrap; overflow:hidden;
-  text-overflow:ellipsis; max-width:100%}
-.ltab:hover{background:var(--cream)}
-.ltab.on{border-bottom-color:var(--accent)}
-.ltab.on .n,.ltab.on .t{color:var(--accent)}
-.ltabs-arrow{flex:none; width:26px; border:0; background:transparent; cursor:pointer;
-  color:var(--ink-3); font-size:.8rem}
-.ltabs-arrow:hover{color:var(--accent)}
-
-/* one activity on screen at a time */
-#acts.tabbed .part{display:none; margin:0}
-#acts.tabbed .part.on{display:block}
-#acts.tabbed .part .part-body{display:block}
-#acts.tabbed .part-head{cursor:default}
-#acts.tabbed .part-head .caret{display:none}
-@media print{.ltabs{display:none!important}
-  #acts.tabbed .part{display:block!important; margin-bottom:14px}}
+/* ---------- one activity on screen at a time ---------- */
+#acts .part{display:none;margin:0 0 22px}
+#acts .part.on{display:block}
+#acts .part .part-body{display:block}
+#acts .part-head{cursor:default}
+#acts .part-head .caret{display:none}
+@media print{#acts .part{display:block!important;margin-bottom:14px}}

@@ -117,3 +117,25 @@ uses: `platform/lesson-shell.css`.
 The colour comes from a class on `<body>`: `c-ge`, `c-cae`, `c-cpe`, `c-med`,
 `c-tkt`, `c-delta`, `c-celta`. Each sets `--accent` and `--accent-deep`, and
 everything else follows. A new course needs one line in that block, nothing more.
+
+## Teacher-only content
+
+Put `data-teacher-only` on any element a learner must not see, in any course:
+
+```html
+<a href="key.html" data-teacher-only>Teacher's key</a>
+```
+
+`platform/chrome.css` hides it, and `chrome.js` reveals it only once the
+signed-in profile comes back with `role = 'teacher'`. Hidden is the default, so
+a page that never finishes loading the platform shows nothing it shouldn't. A
+teacher using the Learner view picker counts as a learner, so the preview is
+honest.
+
+Currently marked: the "For the teacher" notes in CAE activities (`note:` on an
+activity in `data.js`), the CAE "Teacher's key" link, and the General English
+"Teacher's Guide" link.
+
+Note the limit: the note text still ships inside the lesson's `data.js`, the
+same file the answers live in. This keeps it off a learner's screen, not out of
+a determined learner's reach. Moving it behind Supabase RLS would be the fix.

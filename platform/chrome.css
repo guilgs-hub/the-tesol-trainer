@@ -58,3 +58,8 @@ html.tt-chromed .mast{top:56px; z-index:70}
 .tt-assign .row input{accent-color:#d16644; width:16px; height:16px}
 .tt-assign .note{margin:8px 0 0; font-size:.78rem; color:#6b625d; min-height:1em}
 @media print{.tt-assign{display:none!important}}
+
+/* Teacher-only matter: notes on how to teach, answer keys, teacher guides.
+   Hidden until the platform confirms a teacher is signed in, so the safe
+   state is the one that ships. See the tt-teacher gate in chrome.js. */
+html:not(.tt-teacher) [data-teacher-only]{display:none!important}

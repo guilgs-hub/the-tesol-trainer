@@ -275,7 +275,11 @@ function renderDiscuss(a, body) {
     ul.append(el('li', '', h));
   });
   body.append(ul);
-  if (a.note) body.append(el('div', 'tnote', '<b>For the teacher</b>' + a.note));
+  if (a.note) {
+    const n = el('div', 'tnote', '<b>For the teacher</b>' + a.note);
+    n.setAttribute('data-teacher-only', '');   /* learners never see this */
+    body.append(n);
+  }
   const id = 'd' + a.n;
   body.append(el('h4', 'minih', 'Notes from the discussion'));
   const ta = el('textarea', 'notein');

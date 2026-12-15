@@ -51,6 +51,20 @@
     await need('platform/catalog.js',   function () { return !!(window.TT && window.TT.CATALOG); });
     await need('platform/students.js',  function () { return !!(window.TT && window.TT.students); });
     await need('platform/assign-any.js', function () { return !!window.__ttAssign; });
+    await teacherGate();
+  }
+
+  /* Anything marked data-teacher-only stays hidden unless a teacher is signed
+     in. A teacher previewing as a learner (the picker on the profile page)
+     counts as a learner, so the preview shows what the learner really sees. */
+  async function teacherGate() {
+    if (!(window.TT && TT.auth && TT.auth.configured)) return;
+    var viewAs = null;
+    try { viewAs = sessionStorage.getItem('tt:viewAs'); } catch (e) {}
+    if (viewAs) return;
+    var me = null;
+    try { me = await TT.auth.profile(); } catch (e) {}
+    if (me && me.role === 'teacher') document.documentElement.classList.add('tt-teacher');
   }
 
   if (document.readyState === 'loading') {

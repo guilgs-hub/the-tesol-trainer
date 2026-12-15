@@ -19,7 +19,7 @@
   <nav class="frontnav">
     <a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>
     <span class="sp"></span>
-    <a class="nv" href="#bio">Who am I</a>
+    <a class="nv" href="who-am-i.html">Who am I</a>
     <span class="sep"></span>
     <a class="nv" href="#courses-strip">Courses</a>
     <span class="sep"></span>
@@ -74,43 +74,39 @@
           </p>
         </form>
       </section>
+
+      <section class="bio" id="bio">
+        <div class="in">
+          <img src="gus.png" alt="Gus Fr&oacute;es">
+          <div class="btxt">
+            <p class="eyebrow">Who am I</p>
+            <h2>Hello, I'm <em>Gus</em>.</h2>
+            <p>I'm an <strong>English teacher, DELTA tutor and Teacher Trainer</strong> based in
+              Rio de Janeiro, with <strong>20+ years of experience</strong>. I write, I train
+              teachers, and I am a founding partner at <strong>Instituto ELO</strong>.</p>
+            <p>This platform is where my own teaching lives: a <strong>proprietary app</strong> for
+              my English lessons and my teacher training courses, all of it built to be used
+              <strong>in a live class</strong>.</p>
+            <div class="bioact">
+              <a class="cta terra" href="#signin" id="ctaSigninFoot">Log in <span class="arw">&rarr;</span></a>
+              <a class="nv more" href="who-am-i.html">More about me &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <div class="collage" id="collage"></div>
+    <div class="colright">
+      <div class="collage" id="collage"></div>
+      <a class="sublatest" id="subLatest" href="https://thetesoltrainer.substack.com"
+         target="_blank" rel="noopener">
+        <span class="sl-k">Latest on Substack</span>
+        <span class="sl-t" id="slTitle">Writing on teaching and language</span>
+        <span class="sl-m"><span id="slDate"></span><span class="sl-go">Read it &rarr;</span></span>
+      </a>
+    </div>
   </div>
 
-  <section class="bio" id="bio">
-    <div class="in">
-      <img src="gus.png" alt="Gus Fr&oacute;es">
-      <div class="btxt">
-        <p class="eyebrow">Who am I</p>
-        <h2>Hello, I'm <em>Gus</em>.</h2>
-        <div class="cols">
-          <p>I'm an <strong>English teacher, DELTA tutor and Teacher Trainer</strong> based in
-            Rio de Janeiro, with <strong>20+ years of experience</strong>. In addition to teaching,
-            I work as an editor, copywriter and marketing specialist at an international TEFL
-            provider, I am a proofreader and a columnist for
-            <strong>BRAZ-TESOL's <em>Echoes</em> Magazine</strong>, I curate editorial projects in
-            book publishing in Brazil, and I am a founding partner at
-            <strong>Instituto ELO</strong>.</p>
-          <p>This platform is where my own teaching lives: a <strong>proprietary app</strong> for my
-            English lessons (General and Medical English), and for my Teacher Training courses:
-            Cambridge C1 and C2, and the teacher prep courses: DELTA, CELTA and TKT. Everything here
-            is built to be used <strong>in a live class</strong>, with real learner interaction and
-            optimized learning processes.</p>
-        </div>
-        <div class="bioact">
-          <a class="cta terra" href="#signin" id="ctaSigninFoot">Log in <span class="arw">&rarr;</span></a>
-          <a class="cta ghostline" href="mailto:thetesoltrainer@gmail.com?subject=The%20TESOL%20Trainer">Contact me</a>
-          <span class="where">
-            <a href="https://instagram.com/thetesoltrainer" target="_blank" rel="noopener">@thetesoltrainer</a>
-            <a href="https://substack.com/@thetesoltrainer" target="_blank" rel="noopener">Substack</a>
-            <a href="https://www.instagram.com/ieloedu/" target="_blank" rel="noopener">Instituto ELO</a>
-          </span>
-        </div>
-      </div>
-    </div>
-  </section>
 
 
 
@@ -297,6 +293,27 @@
     }).join('');
   }
 
+  /* The Substack card carries whatever went out most recently. The feed is
+     read by a small Netlify function, because Substack sends no CORS headers. */
+  async function paintLatest() {
+    try {
+      var r = await fetch('/.netlify/functions/latest-post');
+      if (!r.ok) return;
+      var d = await r.json();
+      if (!d.post || !d.post.title) return;
+      $('slTitle').textContent = d.post.title;
+      if (d.post.link) $('subLatest').href = d.post.link;
+      if (d.post.date) {
+        var when = new Date(d.post.date);
+        if (!isNaN(when)) {
+          $('slDate').textContent =
+            when.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+      }
+      $('subLatest').classList.add('has-post');
+    } catch (e) { /* the card keeps its standing line */ }
+  }
+
   function openSignin(scroll) {
     var box = $('signin');
     box.hidden = false;
@@ -308,13 +325,13 @@
   async function start() {
     if (!TT.auth.configured) {
       $('gate').hidden = false; $('previewNote').hidden = false;
-      paintCollage(); openSignin();
+      paintCollage(); paintLatest(); openSignin();
       return;
     }
     var session = await TT.auth.session();
     if (!session) {
       $('gate').hidden = false;
-      paintCollage();
+      paintCollage(); paintLatest();
       $('ctaSignin').addEventListener('click', function (e) { e.preventDefault(); openSignin(); });
       var foot = $('ctaSigninFoot');
       if (foot) foot.addEventListener('click', function (e) { e.preventDefault(); openSignin(true); });

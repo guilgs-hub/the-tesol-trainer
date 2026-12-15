@@ -85,3 +85,19 @@ The Supabase browser library is kept in the repo at
 `platform/vendor/supabase.js` (v2.120.0) rather than loaded from a CDN, so the
 site has no third-party script at run time. To update it later:
 `npm pack @supabase/supabase-js@2` and copy `dist/umd/supabase.js` over it.
+
+## Dashes
+
+The site uses en dashes (–), never em dashes (—). That applies to copy, lesson
+data, keys, scripts and anything printed by CSS. An em dash hides in four
+forms, so all four are checked:
+
+| form | looks like | where |
+|---|---|---|
+| the character | `—` | any file |
+| CSS escape | `\2014` | stylesheets, in `content:` |
+| JS escape | `—` | scripts and inline strings |
+| HTML entity | `&mdash;` `&#8212;` | markup |
+
+List markers that print a dash use `content:"\2013\00a0"` – an en dash and a
+non-breaking space, so the gap never collapses.

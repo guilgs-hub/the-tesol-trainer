@@ -135,14 +135,14 @@ const LESSON = {
       ],
       answers: ['c', 'f', 'h', 'g', 'a', 'd', 'b', 'e'],
       meanings: [
-        '<strong>sort / screen applications</strong> \u2014 filter them before a person sees them.',
-        '<strong>on what grounds</strong> \u2014 for what reason. A very C1 way of asking why a decision was made.',
-        '<strong>at scale</strong> \u2014 repeated across a very large number of cases. The whole argument of the reading sits in this phrase.',
-        '<strong>state the trade-off</strong> \u2014 say out loud what you are giving up. Pairs with <em>rather than pretending there is no cost</em>.',
-        '<strong>drift</strong> \u2014 the training data stays still while the world moves, so the gap widens.',
-        '<strong>self-reinforcing</strong> \u2014 the loop feeds itself and the range narrows.',
-        '<strong>cross a threshold</strong> \u2014 pass the point at which the behaviour changes.',
-        '<strong>be accountable</strong> \u2014 answer for it and take the blame. Note it pairs naturally with <em>take the blame</em>.'
+        '<strong>sort / screen applications</strong> \u2013 filter them before a person sees them.',
+        '<strong>on what grounds</strong> \u2013 for what reason. A very C1 way of asking why a decision was made.',
+        '<strong>at scale</strong> \u2013 repeated across a very large number of cases. The whole argument of the reading sits in this phrase.',
+        '<strong>state the trade-off</strong> \u2013 say out loud what you are giving up. Pairs with <em>rather than pretending there is no cost</em>.',
+        '<strong>drift</strong> \u2013 the training data stays still while the world moves, so the gap widens.',
+        '<strong>self-reinforcing</strong> \u2013 the loop feeds itself and the range narrows.',
+        '<strong>cross a threshold</strong> \u2013 pass the point at which the behaviour changes.',
+        '<strong>be accountable</strong> \u2013 answer for it and take the blame. Note it pairs naturally with <em>take the blame</em>.'
       ]
     },
 

@@ -575,7 +575,7 @@ h4.minih{font-size:.95rem;color:var(--part);margin:18px 0 7px}
 .prompts li b{color:var(--accent-deep);margin-right:7px}
 .subq{list-style:none;padding:8px 0 0 4px;margin:0;display:grid;gap:4px}
 .subq li{background:none;border:0;padding:0;font-size:.9rem;color:var(--ink-2)}
-.subq li::before{content:"\2014 ";color:var(--ink-3)}
+.subq li::before{content:"\2013\00a0";color:var(--ink-3)}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:16px 0}
 @media (max-width:760px){.photos{grid-template-columns:1fr}}
 .photos figure{margin:0;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:var(--surface)}

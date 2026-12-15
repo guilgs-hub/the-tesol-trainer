@@ -213,11 +213,11 @@ window.TTL_LESSONS.push({
       title: 'Six alternatives to New Year’s resolutions',
       rubric: 'Name one advantage and one disadvantage of each. Then say whether you would like to try any of them, and why.',
       questions: [
-        '<b>Word of the year</b> &mdash; selecting a word that reflects one goal or value you want to focus on in the new year',
-        '<b>Monthly resolutions</b> &mdash; setting goals for just one month at a time',
-        '<b>The “to-don’t” list</b> &mdash; listing things you want to stop doing',
-        '<b>Person of the year</b> &mdash; choosing a specific person in your life you would like to invest more time and energy in',
-        '<b>Bingo cards</b> &mdash; creating a grid of fun, low-pressure experiences or mini-goals and checking them off',
+        '<b>Word of the year</b> &ndash; selecting a word that reflects one goal or value you want to focus on in the new year',
+        '<b>Monthly resolutions</b> &ndash; setting goals for just one month at a time',
+        '<b>The “to-don’t” list</b> &ndash; listing things you want to stop doing',
+        '<b>Person of the year</b> &ndash; choosing a specific person in your life you would like to invest more time and energy in',
+        '<b>Bingo cards</b> &ndash; creating a grid of fun, low-pressure experiences or mini-goals and checking them off',
         '<b>Saying “no” more often</b>'
       ],
       noteLabel: 'My Notes',

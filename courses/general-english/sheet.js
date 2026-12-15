@@ -90,7 +90,7 @@
   KEY.letters = function (t) {
     return t.pairs.map(function (p) {
       return '<div class="k"><b>' + p.l + ' &middot; missing letter &ldquo;' + esc(p.letter) + '&rdquo;</b>' +
-        bullets(p.words.map(function (w) { return esc(w.w) + ' &mdash; <span class="dim">' + esc(w.s.replace('{w}', w.w)) + '</span>'; })) +
+        bullets(p.words.map(function (w) { return esc(w.w) + ' &ndash; <span class="dim">' + esc(w.s.replace('{w}', w.w)) + '</span>'; })) +
         bullets(p.qs.map(function (q) { return esc(q.q) + ' <b>' + esc(q.a) + '</b> <span class="why">' + esc(q.why) + '</span>'; })) +
         '</div>';
     }).join('') + (t.follow ? '<p class="k-note">Follow-up: ' + esc(t.follow) + '</p>' : '');

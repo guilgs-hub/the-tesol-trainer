@@ -131,7 +131,7 @@ function applyGroup(qs, state) {
       slot.classList.add(g.state === 'ok' ? 'right' : 'wrong');
       const para = EXAM.rue.parts[6].paras.find(x => x.k === q.answer);
       const fill = $('.gt-filled', slot);
-      fill.innerHTML = `<strong>${q.answer}</strong> \u2014 ${para.html}`;
+      fill.innerHTML = `<strong>${q.answer}</strong> \u2013 ${para.html}`;
       fill.style.display = '';
     }
     renderFeedback(q, state >= 2);
@@ -153,7 +153,7 @@ function checkGroup(gid, qs, btn) {
   if (state === 1) {
     const got = qs.reduce((n, q) => n + grade(q).marks, 0);
     const max = qs.reduce((n, q) => n + grade(q).max, 0);
-    toast(qs.length > 1 ? `${got} / ${max} marks` : (got === max ? 'Correct' : got > 0 ? 'Half marks' : 'Not quite \u2014 press Check again for the answer'));
+    toast(qs.length > 1 ? `${got} / ${max} marks` : (got === max ? 'Correct' : got > 0 ? 'Half marks' : 'Not quite \u2013 press Check again for the answer'));
   }
 }
 
@@ -262,7 +262,7 @@ function accordionTools(paper, host) {
   const co = el('button', 'btn ghost', 'Collapse all');
   co.type = 'button';
   co.addEventListener('click', () => $$(`[data-acc="${paper}"]`).forEach(x => x.classList.remove('open')));
-  bar.append(ex, co, keyLink(paper, "\u2197  Teacher's key \u2014 open in a new tab (printable)"));
+  bar.append(ex, co, keyLink(paper, "\u2197  Teacher's key \u2013 open in a new tab (printable)"));
   host.prepend(bar);
 }
 
@@ -360,7 +360,7 @@ function feedbackBlock(q) {
 function renderFeedback(q, reveal) {
   const f = $(`[data-fb="${q.n}"]`); if (!f) return;
   const g = grade(q);
-  const words = { ok:['y','\u2713','Correct'], half:['h','\u25D1','Half marks'], no:['n','\u2717','Not this one'], blank:['n','\u2014','No answer given'] };
+  const words = { ok:['y','\u2713','Correct'], half:['h','\u25D1','Half marks'], no:['n','\u2717','Not this one'], blank:['n','\u2013','No answer given'] };
   const w = words[g.state];
   let h = `<span class="verdict ${w[0]}">${w[1]} ${w[2]} \u00B7 ${g.marks}/${g.max} ${g.max === 1 ? 'mark' : 'marks'}</span>`;
 
@@ -378,7 +378,7 @@ function renderFeedback(q, reveal) {
     const alts = (q.accept || []).filter(a => norm(a) !== norm(q.answer));
     if (alts.length) h += `<p class="alts">Also accepted: ${alts.map(a => `<code>${a}</code>`).join(' \u00B7 ')}</p>`;
   } else {
-    h += `<p><b>Key: ${q.answer}</b>${q.options && q.options[q.answer] ? ' \u2014 ' + q.options[q.answer] : ''}</p>`;
+    h += `<p><b>Key: ${q.answer}</b>${q.options && q.options[q.answer] ? ' \u2013 ' + q.options[q.answer] : ''}</p>`;
   }
   if (g.note) h += `<p><em>${g.note}</em></p>`;
   if (q.why) h += `<h5>Why that is the answer</h5><p>${q.why}</p>`;
@@ -617,7 +617,7 @@ function renderListening() {
         qs.forEach(q => body.append(questionCard(q, pid, optionButtons(q), true)));
         const gid = `lis1-ex${i + 1}`;
         part.__groups.push({ id: gid, qs });
-        body.append(checkRow(gid, qs, `Both questions for ${ex.label} \u2014 they share one recording`));
+        body.append(checkRow(gid, qs, `Both questions for ${ex.label} \u2013 they share one recording`));
       });
 
     } else if (part.n === 2) {
@@ -689,7 +689,7 @@ function controlBar(part, pid, paper) {
 
 function checkPart(part, pid, paper, silent) {
   if (S.mode === 'exam' && !silent && !S.examSubmitted) {
-    toast('Exam mode \u2014 use Submit paper at the end');
+    toast('Exam mode \u2013 use Submit paper at the end');
     return;
   }
   S.checked[pid] = true; part.__revealed = true;
@@ -775,7 +775,7 @@ function shareLink(hash, label, cls) {
   const a = el('a', cls || 'btn', label);
   a.href = 'share.html#' + hash;
   a.target = '_blank'; a.rel = 'noopener';
-  a.title = 'Opens only this task in a new tab \u2014 safe to share with the learner';
+  a.title = 'Opens only this task in a new tab \u2013 safe to share with the learner';
   a.addEventListener('click', e => e.stopPropagation());
   return a;
 }
@@ -1030,7 +1030,7 @@ function renderSpeaking() {
     });
 
     const tb = el('div', 'teacheronly');
-    tb.innerHTML = `<b>Teacher only</b><p>The full interlocutor frame for ${t.name} \u2014 everything you read aloud, the stage directions and the timing of each turn. It opens in its own tab so it stays off the screen you are sharing, and prints or saves as a PDF from there.</p>`;
+    tb.innerHTML = `<b>Teacher only</b><p>The full interlocutor frame for ${t.name} \u2013 everything you read aloud, the stage directions and the timing of each turn. It opens in its own tab so it stays off the screen you are sharing, and prints or saves as a PDF from there.</p>`;
     const bar = el('div', 'bar');
     const sl = el('a', 'tn-btn', '\u2197  Open the ' + t.name + ' script');
     sl.href = 'script.html#' + t.id; sl.target = '_blank'; sl.rel = 'noopener';
@@ -1344,7 +1344,7 @@ function tmTick() {
     dirty = true;
     if (tmDir(p) === 'down') {
       t.v--;
-      if (t.v <= 0) { t.v = 0; t.run = false; toast('Time is up \u2014 ' + TIMERS[p].label); }
+      if (t.v <= 0) { t.v = 0; t.run = false; toast('Time is up \u2013 ' + TIMERS[p].label); }
     } else t.v++;
   });
   if (dirty) { save(); paintTimer(); }
@@ -1392,9 +1392,9 @@ function setMode(m) {
   if (m === 'exam') {
     $$('[data-acc]').forEach(x => x.classList.add('open'));
     if (TIMERS[tmPanel] && tmDir(tmPanel) === 'down') { tmState(tmPanel).run = true; save(); }
-    toast('Exam mode \u2014 all parts open, feedback hidden until you submit. Each paper keeps its own clock.');
+    toast('Exam mode \u2013 all parts open, feedback hidden until you submit. Each paper keeps its own clock.');
   } else {
-    toast('Practice mode \u2014 check any part as you go. Each paper keeps its own clock.');
+    toast('Practice mode \u2013 check any part as you go. Each paper keeps its own clock.');
   }
   paintTimer();
 }

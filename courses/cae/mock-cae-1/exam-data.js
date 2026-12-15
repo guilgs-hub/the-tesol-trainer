@@ -119,7 +119,7 @@ EXAM.rue = {
   strategy: 'Two decisions, in this order. First: <strong>what word class does the gap need?</strong> Look at what sits either side – <em>a/an</em> or <em>the</em> means a noun, <em>more</em> or <em>very</em> means an adjective, <em>is</em> + gap + <em>by</em> means an adverb or participle. Second: <strong>does it need a negative prefix or a plural?</strong> Candidates lose far more marks on that second step than on spelling.',
   passage: {
     title: 'Training sports champions',
-    example: '<strong>0</strong> &nbsp;\u2014&nbsp; professional &nbsp;\u2014&nbsp; <strong>PROFESSION</strong>',
+    example: '<strong>0</strong> &nbsp;\u2013&nbsp; professional &nbsp;\u2013&nbsp; <strong>PROFESSION</strong>',
     lines: [
       { html:'What are the abilities that a <span class="gap ex">0<i>PROFESSION</i></span> sports person needs? To guarantee that opponents can be <span class="gap" data-q="17">17</span>, speed, stamina and agility are essential, not to mention outstanding natural talent.', cue:['PROFESSION','COME'] },
       { html:'Both a rigorous and comprehensive <span class="gap" data-q="18">18</span> regime and a highly nutritious diet are vital for top-level performance.', cue:['FIT'] },

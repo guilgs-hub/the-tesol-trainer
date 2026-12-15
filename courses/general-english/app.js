@@ -279,7 +279,7 @@
     var e = (sel != null && words[sel] && typeof words[sel] !== 'string') ? words[sel] : null;
     return '<div class="wbank">' + chips + '</div>' +
       (e ? '<div class="wb-def"><b>' + esc(e.w) + '</b>' + (e.ipa ? ' <span class="ipa">' + esc(e.ipa) + '</span>' : '') +
-        ' &mdash; ' + esc(e.d) + '</div>' : '');
+        ' &ndash; ' + esc(e.d) + '</div>' : '');
   }
 
   /* A Check button also reveals. An empty answer, or the same wrong answer
@@ -502,7 +502,7 @@
           (locked(res) ? ' disabled' : '') + ' placeholder="&hellip;" aria-label="Gap ' + x.l + '">';
         var fb = locked(res)
           ? '<div class="fb ' + (res === 'ok' ? 'yes' : 'shown') + '"><b>' + (res === 'ok' ? 'Yes. ' : 'The answer: ') +
-            '</b>' + esc(x.a) + ' &mdash; ' + esc(x.why) + '.</div>'
+            '</b>' + esc(x.a) + ' &ndash; ' + esc(x.why) + '.</div>'
           : (res === 'no' && v ? '<div class="fb no"><b>Not that form. </b>' + esc(x.hint) +
             ' Try again, or press Check again to see the answer.</div>' : '');
         return '<div class="mrow' + resClass(res) + '">' +
@@ -526,7 +526,7 @@
           var lead = res === 'ok' ? '<b>Yes. </b>' : '<b>The answer: </b>';
           fb = '<div class="fb ' + (res === 'ok' ? 'yes' : 'shown') + '">' + lead +
             (q.bold ? '&ldquo;' + esc(q.bold) + '&rdquo; is ' + esc(q.why) + ', which is exactly <span class="w">' +
-              esc(q.a) + '</span>.' : '<span class="w">' + esc(q.a) + '</span> &mdash; ' + esc(q.why) + '.') + '</div>';
+              esc(q.a) + '</span>.' : '<span class="w">' + esc(q.a) + '</span> &ndash; ' + esc(q.why) + '.') + '</div>';
         } else if (res === 'no' && chosen) {
           fb = '<div class="fb no"><b>Not that one. </b><span class="w">' + esc(chosen) + '</span> means ' +
             esc(t.glosses[chosen]) + '.' + (q.bold ? ' The phrase &ldquo;' + esc(q.bold) + '&rdquo; is ' + esc(q.why) + '.' :
@@ -772,7 +772,7 @@
       var fb = '';
       if (locked(res)) {
         fb = '<div class="fb ' + (res === 'ok' ? 'yes' : 'shown') + '"><b>' +
-          (res === 'ok' ? 'Yes. ' : 'The answer: ') + '</b><span class="w">' + esc(it.a) + '</span> &mdash; ' +
+          (res === 'ok' ? 'Yes. ' : 'The answer: ') + '</b><span class="w">' + esc(it.a) + '</span> &ndash; ' +
           esc(it.why) + '</div>';
       } else if (res === 'no' && picked) {
         fb = '<div class="fb no"><b>Not that one. </b>' + esc(it.wrong[picked] || '') +

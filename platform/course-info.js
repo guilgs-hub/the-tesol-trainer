@@ -96,8 +96,7 @@ TT.INFO = {
     includes: ['Live online sessions', 'Timed practice on real task types',
                'Feedback against the mark scheme', 'Access to this platform'],
     notIncluded: 'The Cambridge exam fee, paid to your centre.',
-    cta: { label: 'Register interest in DELTA Module 1',
-           href: 'https://docs.google.com/forms/d/1cfsf6u7K2_zUwDJkIfeCn_eC8i04OmXNwT6OUxmNUro/viewform' }
+    cta: { label: 'Ask about DELTA Module 1', mail: true }
   },
 
   'celta-ready': {
@@ -117,8 +116,7 @@ TT.INFO = {
     forWho: ['Teachers about to start a CELTA', 'Teachers already on one who want ground under their feet',
              'Anyone deciding whether to do it at all'],
     includes: ['Live online sessions', 'Materials and planning frameworks', 'Access to this platform'],
-    cta: { label: 'Register interest in CELTA prep',
-           href: 'https://docs.google.com/forms/d/1N8QgjfZ1qwI3nb8X7d7YaqQypDGUVGRiOqX5DqIZRdM/viewform' }
+    cta: { label: 'Ask about CELTA prep', mail: true }
   },
 
   'general-english': {

@@ -96,10 +96,10 @@
         ? 'Tell me what you need and I will come back to you with the detail.'
         : 'Fill in the form and I will be in touch.') + '</p>' +
       '<div class="cbtns">' + cta +
-        '<a class="cta ghostline" href="mailto:' + TT.CONTACT + '?subject=' +
-          encodeURIComponent(c.title) + '">Contact me</a>' +
+        (c.cta.mail ? '' :
+          '<a class="cta ghostline" href="mailto:' + TT.CONTACT + '?subject=' +
+            encodeURIComponent(c.title) + '">Contact me</a>') +
       '</div>' +
-      '<p class="cmail">' + TT.CONTACT + '</p>' +
     '</div>';
 })();
 </script>

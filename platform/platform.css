@@ -226,30 +226,34 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 /* the colour collage */
 .collage{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; align-content:start}
 .tile{
-  position:relative; overflow:hidden;
+  position:relative;
   border-radius:20px; padding:20px; aspect-ratio:1/1; display:flex; flex-direction:column;
   justify-content:space-between; color:#fff; text-decoration:none; cursor:default;
 }
 .tile b{font-family:"Zilla Slab",Georgia,serif; font-size:1.02rem; line-height:1.15; font-weight:600}
 .tile span{font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; opacity:.8}
 .tile.teal{background:var(--deep)}
-.tile.peach{background:var(--peach); color:#5c3522}
+.tile.peach{background:var(--peach); color:#42230f}
 .tile.terra{background:var(--terracotta)}
-.tile.gold{background:var(--gold); color:#4a3414}
+.tile.gold{background:var(--gold); color:#36250c}
 .tile.deep{background:var(--deepest)}
-.tile.cream{background:var(--cream); color:#5c4526}
+.tile.cream{background:var(--cream); color:#3f2d12}
 
 .tile .range{font-family:"Source Serif 4",Georgia,serif; font-style:italic;
   font-size:1.15rem; opacity:.9; margin-top:auto}
 .tile .desc{
-  position:absolute; inset:0; padding:20px; background:inherit;
-  display:flex; flex-direction:column; justify-content:center; gap:8px;
+  position:absolute; left:0; right:0; top:50%;
+  min-height:100%; height:auto; padding:18px; background:inherit;
+  border-radius:20px; box-shadow:0 14px 34px rgba(43,35,32,.22);
+  display:flex; flex-direction:column; justify-content:center; gap:7px;
   font-size:.82rem; line-height:1.45;
-  opacity:0; transform:translateY(8px); transition:opacity .16s ease, transform .16s ease;
-  pointer-events:none;
+  transform:translateY(-50%);
+  opacity:0; transition:opacity .16s ease;
+  pointer-events:none; z-index:3;
 }
-.tile .desc b{font-family:"Zilla Slab",Georgia,serif; font-size:.98rem}
-.tile:hover .desc,.tile:focus-within .desc{opacity:1; transform:none}
+.tile:hover,.tile:focus-within{z-index:4}
+.tile .desc b{font-family:"Zilla Slab",Georgia,serif; font-size:.98rem; line-height:1.2}
+.tile:hover .desc,.tile:focus-within .desc{opacity:1}
 .tile:hover .face,.tile:focus-within .face{opacity:0}
 .tile .face{display:flex; flex-direction:column; justify-content:space-between; height:100%;
   transition:opacity .16s ease}
@@ -364,11 +368,10 @@ ul.ticks li::before{content:"\2713"; position:absolute; left:0; color:var(--terr
 .cta.big{padding:14px 16px 14px 26px; font-size:.98rem}
 .cta.ghostline{background:transparent; color:var(--rust); border:1px solid var(--line)}
 .cta.ghostline:hover{background:var(--mist)}
-.cmail{margin-top:16px; font-size:.86rem; color:var(--sage)}
 .cfoot{border-top:1px solid var(--line); padding:22px 0; font-size:.84rem; color:var(--sage)}
 .cfoot .in{max-width:1060px; margin:0 auto; padding:0 40px; display:flex; gap:14px; align-items:center}
 .cfoot .sp{flex:1}
 
 .hero .sub.cue{font-size:.92rem; color:var(--terracotta); font-weight:600; margin-bottom:24px}
 .tile{text-decoration:none}
-.tile .more{display:block; margin-top:10px; font-weight:700; font-size:.78rem; letter-spacing:.04em}
+.tile .more{display:block; margin-top:9px; font-weight:700; font-size:.76rem; letter-spacing:.04em}

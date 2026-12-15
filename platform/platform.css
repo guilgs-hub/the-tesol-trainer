@@ -209,13 +209,13 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 @media(max-width:980px){.hero{grid-template-columns:1fr; padding:20px 24px 40px}}
 .hero h1{
   font-family:"Zilla Slab",Georgia,serif; font-weight:600;
-  font-size:clamp(2.7rem,5.4vw,4.5rem); line-height:.98; letter-spacing:-.025em; margin:0 0 20px;
+  font-size:clamp(2.7rem,5.4vw,4.5rem); line-height:1.04; letter-spacing:-.025em; margin:0 0 30px;
 }
 .hero h1 em{
   font-family:"Source Serif 4",Georgia,serif; font-style:italic; font-weight:400;
   color:var(--terracotta); letter-spacing:-.01em;
 }
-.hero p.sub{font-size:1.02rem; line-height:1.6; color:var(--muted); max-width:30em; margin:0 0 28px}
+.hero p.sub{font-size:1.04rem; line-height:1.78; color:var(--muted); max-width:33em; margin:0 0 26px}
 
 /* sign-in, built into the page rather than floating in a box */
 .signform{max-width:380px}
@@ -306,17 +306,34 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
   color:var(--sage); opacity:.65; pointer-events:none;
 }
 @media(max-width:1100px){.hero::after{display:none}}
-.hero .sub{margin-bottom:22px}
+.hero .sub{margin-bottom:26px}
 .signform{margin-top:2px}
 
 
 /* ------------------------------------------------------------- the bio */
-.bio{background:var(--mist); border-top:1px solid var(--line); padding:44px 40px}
-.bio .in{max-width:1100px; margin:0 auto; display:grid; grid-template-columns:230px 1fr;
-  gap:34px; align-items:center}
-@media(max-width:760px){.bio .in{grid-template-columns:1fr; gap:22px}}
-.bio img{width:100%; max-width:230px; border-radius:20px; display:block; background:var(--terracotta)}
-.bio h2{font-size:1.9rem; line-height:1.05; margin-bottom:12px}
+.bio{border-top:1px solid var(--line); padding:24px 0 0; margin-top:30px}
+.bio .in{display:grid; grid-template-columns:138px 1fr; gap:22px; align-items:start}
+@media(max-width:760px){.bio .in{grid-template-columns:112px 1fr; gap:16px}}
+@media(max-width:620px){
+  .bio .in{grid-template-columns:1fr; gap:14px}
+  .bio img{max-width:148px}
+}
+
+/* On a narrow screen the courses come before the bio, so neither buries the other.
+   display:contents lifts the hero's text column into the grid so they can be ordered. */
+@media(max-width:980px){
+  .hero > div:first-child{display:contents}
+  .hero h1{order:1}
+  .hero .sub{order:2}
+  .hero .notice{order:3}
+  .hero .signform{order:4}
+  .hero .collage{order:5}
+  .hero .bio{order:6; margin-top:34px}
+}
+.bio img{width:100%; max-width:138px; border-radius:16px; display:block; background:var(--terracotta)}
+.bio h2{font-size:1.45rem; line-height:1.1; margin-bottom:9px}
+.bio p{font-size:.845rem; line-height:1.58; margin:0 0 10px}
+.bio strong{color:var(--rust); font-weight:600}
 .bio h2 em{font-family:"Source Serif 4",Georgia,serif; font-style:italic; color:var(--terracotta)}
 .bio p{margin:0 0 12px; font-size:.95rem; line-height:1.65; color:var(--ink)}
 .bio p:last-child{margin-bottom:0}
@@ -388,7 +405,7 @@ ul.ticks li::before{content:"\2713"; position:absolute; left:0; color:var(--terr
 .cfoot .in{max-width:1060px; margin:0 auto; padding:0 40px; display:flex; gap:14px; align-items:center}
 .cfoot .sp{flex:1}
 
-.hero .sub.cue{font-size:.92rem; color:var(--terracotta); font-weight:600; margin-bottom:24px}
+.hero .sub.cue{font-size:.92rem; color:var(--terracotta); font-weight:600; margin-bottom:0}
 .tile{text-decoration:none}
 .tile .more{display:block; margin-top:9px; font-weight:700; font-size:.76rem; letter-spacing:.04em}
 
@@ -493,19 +510,19 @@ ul.ticks li::before{content:"\2713"; position:absolute; left:0; color:var(--terr
 }
 
 /* ---------- the foot of the public page ---------- */
-.sitefoot{background:var(--deepest); color:#e8ded2; padding:46px 40px 28px}
-.sitefoot .fin{max-width:1360px; margin:0 auto; display:grid; gap:34px;
+.sitefoot{background:var(--deepest); color:#e8ded2; padding:34px 40px 20px}
+.sitefoot .fin{max-width:1360px; margin:0 auto; display:grid; gap:28px;
   grid-template-columns:1.2fr 1.4fr .8fr}
-.sitefoot p{margin:0 0 8px; font-size:.86rem; line-height:1.6; color:#cdbfae}
-.sitefoot .fbrand{font-family:"Zilla Slab",Georgia,serif; font-size:1.05rem; color:#fff;
+.sitefoot p{margin:0 0 6px; font-size:.715rem; line-height:1.62; color:#bdae9c}
+.sitefoot .fbrand{font-family:"Zilla Slab",Georgia,serif; font-size:.85rem; color:#fff;
   font-weight:600; letter-spacing:.01em}
-.sitefoot .fh{font-size:.7rem; letter-spacing:.16em; text-transform:uppercase;
+.sitefoot .fh{font-size:.6rem; letter-spacing:.16em; text-transform:uppercase;
   font-weight:700; color:var(--gold)}
 .sitefoot .flinks{display:flex; flex-direction:column; align-items:flex-start; gap:7px}
 .sitefoot a{color:#e8ded2; text-decoration:none; border-bottom:1px solid rgba(232,222,210,.3)}
 .sitefoot a:hover{color:#fff; border-bottom-color:#fff}
-.sitefoot .fbase{max-width:1360px; margin:30px auto 0; padding-top:18px;
-  border-top:1px solid rgba(232,222,210,.18); font-size:.78rem; color:#a79783}
+.sitefoot .fbase{max-width:1360px; margin:22px auto 0; padding-top:14px;
+  border-top:1px solid rgba(232,222,210,.18); font-size:.675rem; color:#9c8c78}
 @media(max-width:860px){
   .sitefoot{padding:32px 18px 22px}
   .sitefoot .fin{grid-template-columns:1fr; gap:24px}

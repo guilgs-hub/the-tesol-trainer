@@ -1,0 +1,37 @@
+:root{--terra:#d16644;--rust:#a55321;--cream:#eedac2;--deep:#35645e;
+  --bg:#f1f4f5;--ink:#15110f;--ink3:#6c7275;--line:#dfe4e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;
+  font-size:15px;line-height:1.55}
+h1,h2{font-family:"Zilla Slab",Georgia,serif;margin:0}
+header{background:var(--deep);color:#fff;padding:14px 26px;position:sticky;top:0;z-index:6;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:1.12rem}
+header .tag{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+  padding:4px 12px;border-radius:999px;font-size:.74rem;font-weight:700}
+header .sp{flex:1}
+header button{font:inherit;font-size:.82rem;font-weight:600;padding:7px 15px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;cursor:pointer}
+main{max-width:980px;margin:0 auto;padding:26px 20px 70px}
+.act{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin-bottom:18px}
+.act h2{font-size:1.08rem;color:var(--rust);margin-bottom:10px}
+.act h2 .sk{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink3);margin-left:10px}
+.instr{color:var(--ink3);font-size:.9rem;margin:0 0 12px}
+.tnote{background:var(--cream);border-radius:10px;padding:10px 13px;font-size:.86rem;margin:0 0 14px;color:#5c4526}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{text-align:left;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);
+  border-bottom:1px solid var(--line);padding:7px 8px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+td.ans{font-weight:700;color:var(--terra);text-align:center;width:48px}
+.ipa{color:var(--deep);font-size:.84rem}
+ol.items{margin:0;padding-left:22px}
+ol.items li{margin-bottom:14px}
+.q{margin-bottom:4px}
+.a{color:var(--terra);font-weight:600}
+.m{color:var(--ink3);font-size:.85rem;margin-top:3px}
+ul.prompts{margin:0;padding-left:20px;font-size:.92rem}
+ul.prompts ul{color:var(--ink3);font-size:.88rem;margin:4px 0}
+ul.target{margin:0;padding-left:20px;font-size:.9rem}
+ul.target li{margin-bottom:6px}
+@media print{header{position:static}body{background:#fff}.act{break-inside:avoid;border:0;padding:0 0 10px}}

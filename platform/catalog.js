@@ -17,6 +17,15 @@ TT.CATALOG = [
     title:"You've Been Verbed!", href:'courses/cae/lesson-01/index.html' },
   { key:'cae/lesson-02', course:'cambridge-exams', group:'Lessons', level:'C1',
     title:'Getting the Message Over', href:'courses/cae/lesson-02/index.html' },
+  { key:'cae/lesson-03', course:'cambridge-exams', group:'Lessons', level:'C1',
+    title:'Artificial Intelligence', href:'courses/cae/lesson-03/index.html' },
+  { key:'cae/lesson-04', course:'cambridge-exams', group:'Lessons', level:'C1',
+    title:'Careers and Work', href:'courses/cae/lesson-04/index.html' },
+  { key:'cae/lesson-05', course:'cambridge-exams', group:'Lessons', level:'C1',
+    title:'Creative Minds', href:'courses/cae/lesson-05/index.html' },
+  { key:'cae/lesson-06', course:'cambridge-exams', group:'Lessons', level:'C1',
+    title:'Culture and Traditions', href:'courses/cae/lesson-06/index.html' },
+
   { key:'cae/mock-1', course:'cambridge-exams', group:'Mocks', level:'C1',
     title:'Mock Test 1 – full paper', href:'courses/cae/mock-cae-1/index.html' }
 ];

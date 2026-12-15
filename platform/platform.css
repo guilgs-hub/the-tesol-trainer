@@ -349,8 +349,9 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
      two columns end level, however long the bio runs */
 }
 .sublatest:hover{transform:translateY(-2px); box-shadow:0 12px 26px rgba(43,35,32,.16)}
-.sl-k{font-size:.66rem; letter-spacing:.15em; text-transform:uppercase; font-weight:700; opacity:.82}
-.sl-t{font-family:"Zilla Slab",Georgia,serif; font-size:1.12rem; font-weight:600; line-height:1.2}
+.sl-k{font-size:.88rem; letter-spacing:.13em; text-transform:uppercase; font-weight:700;
+  opacity:.95; margin-bottom:2px}
+.sl-t{font-family:"Zilla Slab",Georgia,serif; font-size:1.24rem; font-weight:600; line-height:1.22}
 .sl-m{display:flex; align-items:baseline; gap:12px; font-size:.76rem; opacity:.9; margin-top:1px}
 .sl-m .sl-go{margin-left:auto; font-weight:700}
 
@@ -563,7 +564,8 @@ ul.ticks li::before{content:"\2713"; position:absolute; left:0; color:var(--terr
 .whosec h2{font-family:"Zilla Slab",Georgia,serif; font-size:1.3rem; margin:0 0 12px}
 .whosec p{font-size:.97rem; line-height:1.7; margin:0 0 14px; max-width:68ch}
 .whosec strong{color:var(--rust); font-weight:600}
-.whosec a{color:var(--rust); font-weight:600}
+.whosec a:not(.cta){color:var(--rust); font-weight:600}
+.whosec a.cta.terra{color:#fff}
 .whocontact{display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-top:4px}
 @media(max-width:760px){
   .whopage{padding:18px 18px 54px}

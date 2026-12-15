@@ -307,7 +307,7 @@
         var when = new Date(d.post.date);
         if (!isNaN(when)) {
           $('slDate').textContent =
-            when.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+            when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
         }
       }
       $('subLatest').classList.add('has-post');

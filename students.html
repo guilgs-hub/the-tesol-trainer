@@ -78,6 +78,7 @@
 
     <div class="btnrow" style="margin-bottom:18px">
       <button class="btn" id="addBtn" style="width:auto">Add learner</button>
+      <button class="btn ghost" id="linkBtn" style="width:auto">One link for everybody</button>
     </div>
 
     <section class="card" id="addPanel" hidden style="max-width:520px;margin-bottom:24px">
@@ -105,6 +106,28 @@
           <button class="btn ghost" id="addAnother" style="width:auto">Invite someone else</button>
         </div>
       </div>
+    </section>
+
+    <section class="card" id="linkPanel" hidden style="max-width:520px;margin-bottom:24px">
+      <h2 style="font-size:1.1rem;margin-bottom:4px">One link for everybody</h2>
+      <p class="lead" style="margin-bottom:18px">Anyone who opens it can set up an account.
+        Give it a limit if you are sending it to a whole class.</p>
+      <form id="linkForm">
+        <label for="cLabel">What is it for</label>
+        <input id="cLabel" type="text" maxlength="60" placeholder="Tuesday C1 group" required>
+        <label for="cRole">They join as</label>
+        <select id="cRole" style="width:100%;padding:12px 14px;font:inherit;border:1px solid var(--line);
+          border-radius:11px;background:#fffdfa;margin-bottom:16px">
+          <option value="english_learner">English learners</option>
+          <option value="student_teacher">Student teachers</option>
+        </select>
+        <label for="cMax">How many people may use it</label>
+        <input id="cMax" type="number" min="1" max="500" placeholder="leave empty for no limit">
+        <label for="cDays">Valid for how many days</label>
+        <input id="cDays" type="number" min="1" max="365" placeholder="leave empty for no expiry">
+        <button class="btn" type="submit" id="cSave">Make the link</button>
+      </form>
+      <div id="codeList" style="margin-top:18px"></div>
     </section>
 
     <div class="people" id="people"></div>
@@ -261,6 +284,124 @@
       box.appendChild(course);
     });
   }
+
+  function code(n) {
+    var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
+    for (var i = 0; i < (n || 8); i++) out += a[Math.floor(Math.random() * a.length)];
+    return out;
+  }
+
+  /* ---------------------------------------------- invite one person ---- */
+  $('addBtn').onclick = function () {
+    var p = $('addPanel');
+    p.hidden = !p.hidden;
+    if (!p.hidden) { $('linkPanel').hidden = true; $('nName').focus(); }
+  };
+  $('addAnother').onclick = function () {
+    $('invited').hidden = true;
+    $('addForm').hidden = false;
+    $('addForm').reset();
+    $('nName').focus();
+  };
+  $('copyLink').onclick = function () {
+    var i = $('inviteLink');
+    i.select();
+    try { document.execCommand('copy'); say('Link copied.', 'ok'); }
+    catch (e) { say('Select the link and copy it.', 'err'); }
+  };
+
+  $('addForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('addSave').disabled = true; say('', '');
+    var email = $('nEmail').value.trim().toLowerCase();
+    try {
+      var c = TT.sb();
+      var ses = await TT.auth.session();
+      var r = await c.from('invites').upsert({
+        email: email,
+        full_name: $('nName').value.trim(),
+        role: $('nRole').value,
+        code: code(8),
+        created_by: ses ? ses.user.id : null,
+        used_at: null
+      }, { onConflict: 'email' });
+      if (r.error) throw r.error;
+      $('inviteLink').value = location.origin + '/join.html?email=' + encodeURIComponent(email);
+      $('addForm').hidden = true;
+      $('invited').hidden = false;
+    } catch (err) {
+      say(err && err.message ? err.message : 'Could not create the invitation.', 'err');
+    }
+    $('addSave').disabled = false;
+  });
+
+  /* ------------------------------------------ one link for everybody ---- */
+  $('linkBtn').onclick = function () {
+    var p = $('linkPanel');
+    p.hidden = !p.hidden;
+    if (!p.hidden) { $('addPanel').hidden = true; paintCodes(); $('cLabel').focus(); }
+  };
+
+  async function paintCodes() {
+    var box = $('codeList');
+    box.textContent = 'Loading\u2026';
+    var rows = [];
+    try { rows = await TT.students.codes(); }
+    catch (err) { box.textContent = err && err.message ? err.message : 'Could not load the links.'; return; }
+    box.textContent = '';
+    if (!rows.length) { box.innerHTML = '<p class="lead">No links yet.</p>'; return; }
+    rows.forEach(function (r) {
+      var live = r.active && (!r.expires_at || new Date(r.expires_at) > new Date()) &&
+                 (r.max_uses == null || r.uses < r.max_uses);
+      var url = location.origin + '/join.html?code=' + encodeURIComponent(r.code);
+      var d = document.createElement('div');
+      d.className = 'lesson-row';
+      d.innerHTML = '<span class="t"><b></b><small></small></span>' +
+        '<span class="tag ' + (live ? 'given' : 'none') + '"></span>' +
+        '<button class="mini" type="button"></button>';
+      d.querySelector('b').textContent = r.label || r.code;
+      d.querySelector('small').textContent = r.code + ' \u00b7 ' + r.uses +
+        (r.max_uses ? ' of ' + r.max_uses : '') + ' used' +
+        (r.expires_at ? ' \u00b7 until ' + new Date(r.expires_at).toLocaleDateString() : '');
+      d.querySelector('.tag').textContent = live ? 'Live' : 'Closed';
+      var btn = d.querySelector('.mini');
+      btn.textContent = live ? 'Copy link' : 'Closed';
+      btn.disabled = !live;
+      btn.onclick = function () {
+        var i = document.createElement('input');
+        i.value = url; document.body.appendChild(i); i.select();
+        try { document.execCommand('copy'); say('Link copied: ' + url, 'ok'); }
+        catch (e) { say(url, 'ok'); }
+        document.body.removeChild(i);
+      };
+      box.appendChild(d);
+      if (live) {
+        var stop = document.createElement('button');
+        stop.className = 'mini off'; stop.type = 'button'; stop.textContent = 'Stop it';
+        stop.style.marginLeft = '8px';
+        stop.onclick = async function () {
+          try { await TT.students.stopCode(r.code); paintCodes(); }
+          catch (err) { say(err && err.message ? err.message : 'Could not stop it.', 'err'); }
+        };
+        d.appendChild(stop);
+      }
+    });
+  }
+
+  $('linkForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('cSave').disabled = true; say('', '');
+    try {
+      var row = await TT.students.makeCode($('cLabel').value.trim(), $('cRole').value,
+        parseInt($('cMax').value, 10) || null, parseInt($('cDays').value, 10) || null);
+      $('linkForm').reset();
+      say('Link ready: ' + location.origin + '/join.html?code=' + row.code, 'ok');
+      paintCodes();
+    } catch (err) {
+      say(err && err.message ? err.message : 'Could not make the link.', 'err');
+    }
+    $('cSave').disabled = false;
+  });
 
   (async function start() {
     if (!TT.auth.configured) { say('This site is not connected to its database yet.', 'err'); return; }

@@ -18,6 +18,8 @@
       <p class="lead">Your teacher invited you. Choose a password and you're in.</p>
       <div class="msg" id="msg"></div>
       <form id="form">
+        <label for="name">Your name</label>
+        <input id="name" type="text" autocomplete="name" maxlength="60" required>
         <label for="email">Your email</label>
         <input id="email" type="email" autocomplete="username" required>
         <label for="p1">Choose a password</label>
@@ -40,8 +42,15 @@
   var $ = function (id) { return document.getElementById(id); };
   function say(t, k) { var m = $('msg'); m.textContent = t || ''; m.className = 'msg' + (t ? ' ' + (k || 'err') : ''); }
 
-  var pre = new URLSearchParams(location.search).get('email');
+  var q = new URLSearchParams(location.search);
+  var pre = q.get('email');
   if (pre) $('email').value = pre;
+  var code = (q.get('code') || '').trim();
+  if (code) {
+    $('name').focus();
+    document.querySelector('.lead').textContent =
+      'You have been invited. Choose a password and you\u2019re in.';
+  }
 
   $('form').addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -50,7 +59,11 @@
     $('submit').disabled = true; say('', '');
     try {
       var c = TT.sb();
-      var r = await c.auth.signUp({ email: $('email').value.trim(), password: $('p1').value });
+      var r = await c.auth.signUp({
+        email: $('email').value.trim(),
+        password: $('p1').value,
+        options: { data: { full_name: $('name').value.trim(), invite_code: code } }
+      });
       if (r.error) throw r.error;
       say('Account created. Taking you in…', 'ok');
       setTimeout(function () { location.href = 'index.html'; }, 900);
@@ -59,6 +72,9 @@
       if (/rate limit/i.test(m)) {
         m = 'The email service is rate-limited. Ask your teacher to turn off ' +
             '"Confirm email" in Supabase, then try again \u2013 no email is needed to join.';
+      } else if (/not valid any more/i.test(m)) {
+        m = 'That invitation link has expired or has been used as many times as it allows. ' +
+            'Ask your teacher for a new one.';
       } else if (/not been invited/i.test(m)) {
         m = 'That email has not been invited, or the invitation has already been used. ' +
             'Check the address, or ask your teacher for a new invitation.';

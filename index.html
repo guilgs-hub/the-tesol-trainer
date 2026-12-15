@@ -97,6 +97,10 @@
           <a href="https://substack.com/@thetesoltrainer" target="_blank" rel="noopener">Substack</a>
           <a href="https://www.instagram.com/ieloedu/" target="_blank" rel="noopener">Instituto ELO</a>
         </div>
+        <div class="bio-login">
+          <p class="small">Already learning with me?</p>
+          <a class="cta terra" href="#signin" id="ctaSigninFoot">Log in <span class="arw">&rarr;</span></a>
+        </div>
       </div>
     </div>
   </section>
@@ -252,8 +256,10 @@
     }).join('');
   }
 
-  function openSignin() {
-    $('signin').hidden = false;
+  function openSignin(scroll) {
+    var box = $('signin');
+    box.hidden = false;
+    if (scroll) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     var e = $('email');
     if (e) { try { e.focus({ preventScroll: true }); } catch (err) { e.focus(); } }
   }
@@ -269,6 +275,8 @@
       $('gate').hidden = false;
       paintCollage();
       $('ctaSignin').addEventListener('click', function (e) { e.preventDefault(); openSignin(); });
+      var foot = $('ctaSigninFoot');
+      if (foot) foot.addEventListener('click', function (e) { e.preventDefault(); openSignin(true); });
       if (location.hash === '#signin' || new URLSearchParams(location.search).get('next')) openSignin();
       return;
     }

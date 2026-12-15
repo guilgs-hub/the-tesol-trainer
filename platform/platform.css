@@ -393,12 +393,10 @@ ul.ticks li::before{content:"\2713"; position:absolute; left:0; color:var(--terr
   .frontnav .cta .arw{width:24px; height:24px}
   .frontnav::after{content:""; order:3; flex-basis:100%; height:0}   /* breaks the line */
   .frontnav a.nv{order:4; font-size:.86rem; opacity:.8}
+  /* Substack and Instagram are the squares just below; no need to say it twice */
+  .frontnav a.nv[target="_blank"]{display:none}
 
-  /* the headline should be the first thing on a phone, not the link strip */
-  .front .frontnav{order:1}
-  .front .hero{order:2}
-  .front .strip{order:3; padding:10px 18px 4px}
-  .front .bio{order:4}
+  .strip{padding:2px 18px 12px}
 
   .strip{padding:4px 18px 18px}
   .hero{padding:16px 18px 34px; gap:28px}
@@ -448,4 +446,30 @@ ul.ticks li::before{content:"\2713"; position:absolute; left:0; color:var(--terr
   }
   .tile .desc b{display:none}            /* the face already carries the title */
   .tile .more{margin-top:6px}
+}
+
+/* a way in from the foot of the page, for anyone who has read all the way down */
+.bio-login{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:26px;
+  padding-top:22px; border-top:1px solid var(--line)}
+.bio-login .small{margin:0; color:var(--muted)}
+
+
+/* ---- the three links as small squares, phones and tablets ----
+   Small enough to stay out of the way of the headline and the courses,
+   big enough to be read and tapped. */
+@media(max-width:860px){
+  .strip .in{grid-template-columns:repeat(3,1fr); gap:8px; max-width:352px; margin:0}
+  .lnk{
+    flex-direction:column; align-items:flex-start; justify-content:space-between;
+    aspect-ratio:1/1; padding:11px 12px; gap:0; border-radius:14px;
+  }
+  .lnk b{font-size:.86rem; line-height:1.15}
+  .lnk small{display:none}
+  .lnk .arw{margin:0; width:23px; height:23px; font-size:.78rem}
+}
+@media(max-width:400px){
+  .strip .in{gap:7px}
+  .lnk{padding:9px 10px; border-radius:12px}
+  .lnk b{font-size:.79rem}
+  .lnk .arw{width:20px; height:20px; font-size:.7rem}
 }

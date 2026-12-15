@@ -512,3 +512,24 @@ body.following .navbtns{display:none}
   padding:7px 15px; border-radius:999px; font-size:.82rem; font-weight:600; white-space:nowrap;
 }
 .tt-band .livebar .btn.ghost.sm:hover{background:rgba(255,255,255,.14)}
+
+/* ---------- phones ----------
+   Matches platform/lesson-shell.css: the platform band above already shows
+   the logo, so the masthead here drops to one line. */
+@media(max-width:760px){
+  .mast-in{padding:7px 13px; gap:8px 10px}
+  .brand img{display:none}
+  .brand-txt{border-left:0; padding-left:0; font-size:0; line-height:1}
+  .brand-txt b{font-size:.95rem; line-height:1.2}
+  .mast-in .chip{padding:4px 9px; font-size:.75rem}
+  .btn.sm{padding:5px 11px; font-size:.78rem}
+  .tabs{padding:0 13px 2px; gap:2px}
+  .tab{padding:9px 10px; font-size:.88rem}
+  .tab small{font-size:.68rem}
+  .wrap{padding:16px 13px 56px}
+  .hero{padding:18px 17px}
+  .navbtns{gap:8px}
+  .navbtns .btn{flex:1; min-width:0; display:block; text-align:center;
+    padding:10px 12px; font-size:.85rem;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+}

@@ -596,3 +596,10 @@ h4.minih{font-size:.95rem;color:var(--part);margin:18px 0 7px}
 #acts .part-head{cursor:default}
 #acts .part-head .caret{display:none}
 @media print{#acts .part{display:block!important;margin-bottom:14px}}
+
+@media(max-width:760px){
+  .part-head{padding:13px 15px; gap:9px}
+  .part-head h3{font-size:1.04rem}
+  .part-body{padding:16px 15px}
+  .answered-tag{font-size:.68rem}
+}

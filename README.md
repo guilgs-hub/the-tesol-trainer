@@ -139,3 +139,23 @@ activity in `data.js`), the CAE "Teacher's key" link, and the General English
 Note the limit: the note text still ships inside the lesson's `data.js`, the
 same file the answers live in. This keeps it off a learner's screen, not out of
 a determined learner's reach. Moving it behind Supabase RLS would be the fix.
+
+## Phones
+
+`platform/platform.css` ends with the mobile rules; the lesson pages get theirs
+from `platform/lesson-shell.css` and, for General English, the matching block at
+the end of `courses/general-english/styles.css`.
+
+What changes below 760px:
+
+- The front page leads with the headline. The Instagram/Substack/ELO strip moves
+  below it, and the nav splits into two rows.
+- The signed-in rail stops being a 236px column and becomes a scrolling row of
+  pills under the top bar.
+- A lesson's masthead drops its logo and the "The TESOL Trainer" line, because
+  the platform band above already carries both. That is roughly 80px of screen
+  back.
+
+Separately, on any screen with no hover at all (`hover:none`, so phones and
+tablets), a course tile shows its summary on the card rather than behind a hover
+panel. Check this with a touch emulator, not by narrowing a desktop window.

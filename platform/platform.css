@@ -311,28 +311,26 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 
 
 /* ------------------------------------------------------------- the bio */
-.bio{border-top:1px solid var(--line); padding:24px 0 0; margin-top:30px}
-.bio .in{display:grid; grid-template-columns:138px 1fr; gap:22px; align-items:start}
-@media(max-width:760px){.bio .in{grid-template-columns:112px 1fr; gap:16px}}
-@media(max-width:620px){
-  .bio .in{grid-template-columns:1fr; gap:14px}
-  .bio img{max-width:148px}
+/* Who am I: the full width of the page, under the courses */
+.bio{background:var(--mist); border-top:1px solid var(--line); padding:40px 40px 44px}
+.bio .in{max-width:1360px; margin:0 auto; display:grid; grid-template-columns:200px 1fr;
+  gap:38px; align-items:start}
+.bio img{width:100%; max-width:200px; border-radius:18px; display:block; background:var(--terracotta)}
+.bio .eyebrow{font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; font-weight:700;
+  color:var(--rust); margin:0 0 6px}
+.bio h2{font-size:1.75rem; line-height:1.1; margin-bottom:16px}
+.bio .cols{column-count:2; column-gap:40px}
+.bio .cols p{break-inside:avoid}
+.bio .bioact{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:22px;
+  padding-top:20px; border-top:1px solid var(--line)}
+.bio .bioact .where{display:flex; gap:16px; flex-wrap:wrap; margin-left:auto}
+@media(max-width:1000px){.bio .cols{column-count:1}}
+@media(max-width:700px){
+  .bio{padding:30px 18px 34px}
+  .bio .in{grid-template-columns:1fr; gap:18px}
+  .bio img{max-width:150px}
+  .bio .bioact .where{margin-left:0; width:100%}
 }
-
-/* On a narrow screen the courses come before the bio, so neither buries the other.
-   display:contents lifts the hero's text column into the grid so they can be ordered. */
-@media(max-width:980px){
-  .hero > div:first-child{display:contents}
-  .hero h1{order:1}
-  .hero .sub{order:2}
-  .hero .notice{order:3}
-  .hero .signform{order:4}
-  .hero .collage{order:5}
-  .hero .bio{order:6; margin-top:34px}
-}
-.bio img{width:100%; max-width:138px; border-radius:16px; display:block; background:var(--terracotta)}
-.bio h2{font-size:1.45rem; line-height:1.1; margin-bottom:9px}
-.bio p{font-size:.845rem; line-height:1.58; margin:0 0 10px}
 .bio strong{color:var(--rust); font-weight:600}
 .bio h2 em{font-family:"Source Serif 4",Georgia,serif; font-style:italic; color:var(--terracotta)}
 .bio p{margin:0 0 12px; font-size:.95rem; line-height:1.65; color:var(--ink)}
@@ -483,10 +481,6 @@ ul.ticks li::before{content:"\2713"; position:absolute; left:0; color:var(--terr
   .facesum{display:none!important}       /* the summary is already on the card */
 }
 
-/* a way in from the foot of the page, for anyone who has read all the way down */
-.bio-login{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:26px;
-  padding-top:22px; border-top:1px solid var(--line)}
-.bio-login .small{margin:0; color:var(--muted)}
 
 
 /* ---- the three links as small squares, phones and tablets ----

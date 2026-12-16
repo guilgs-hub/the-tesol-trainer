@@ -540,3 +540,8 @@ body.following .navbtns{display:none}
 .lead p:last-child{margin-bottom:0}
 .lead .scriptbox{background:var(--mist); border-left:3px solid var(--accent, #35645e);
   padding:14px 16px; border-radius:0 10px 10px 0; font-size:.94rem}
+
+/* the audio dock, for lessons whose listening is a recording */
+.adock .dock-body{padding:14px 16px 16px}
+.adock audio{width:100%; display:block}
+.adock .segs{margin-top:12px}

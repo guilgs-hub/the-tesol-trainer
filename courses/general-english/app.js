@@ -180,6 +180,28 @@
     if (auto) u += '&autoplay=1';
     return u;
   }
+  /* Some lessons listen to a recording instead of watching a video. The dock
+     is the same shape, with a plain audio element and buttons that cue it. */
+  function audioDockHTML(a) {
+    return '<div class="dock adock" id="dock">' +
+      '<div class="dock-head"><span class="dock-t">Audio</span>' +
+        '<span class="dock-sub">' + (a.src ? 'plays in the page' : 'recording not loaded yet') + '</span>' +
+        '<button class="dock-x" data-dock="1">Hide</button></div>' +
+      '<div class="dock-body" id="dockBody">' +
+        (a.src
+          ? '<audio id="lsnAudio" controls preload="none" src="' + esc(a.src) + '"></audio>' +
+            ((a.segments || []).length
+              ? '<div class="segs">' + a.segments.map(function (sg) {
+                  return '<button class="seg" data-aud="' + sg.from + ':' + (sg.to == null ? '' : sg.to) + '">' +
+                    esc(sg.label) + '</button>';
+                }).join('') + '</div>'
+              : '')
+          : '<div class="vnote"><b>' + esc(a.title || 'Lesson recording') + '</b><br>' +
+            esc(a.note || 'The recording is not on the site yet. Play it from your own copy, ' +
+                'or read the transcript aloud.') + '</div>') +
+      '</div></div>';
+  }
+
   function dockHTML(v) {
     var inline = canEmbed();
     return '<div class="dock" id="dock">' +
@@ -894,7 +916,8 @@
     $('#teacherBtn').hidden = false;
     $('#teacherBtn').href = sheetHref('teacher');
     $('#libCount').textContent = L.level + ' · ' + L.time;
-    $('#view').innerHTML = '<div class="wrap">' + (L.video ? dockHTML(L.video) : '') + '<div id="panel"></div>' +
+    $('#view').innerHTML = '<div class="wrap">' +
+      (L.video ? dockHTML(L.video) : (L.audio ? audioDockHTML(L.audio) : '')) + '<div id="panel"></div>' +
       '<div class="navbtns"><button class="btn ghost" data-nav="-1">Previous</button>' +
       '<button class="btn ghost" data-nav="1">Next</button></div>' +
       '<p class="foot" style="border:0;text-align:left;padding-left:0">' + esc(L.source) +
@@ -960,12 +983,30 @@
     }
     var el = e.target.closest && e.target.closest('[data-lv],[data-open],[data-task],[data-play],[data-pick],[data-ff],' +
       '[data-check],[data-checkwords],[data-showall],[data-rowcheck],[data-clear],[data-rev],[data-sec],[data-opt],' +
-      '[data-show],[data-def],[data-shuffle],[data-nav],[data-reset],[data-go],[data-dock],[data-copy],' +
+      '[data-show],[data-def],[data-shuffle],[data-nav],[data-reset],[data-go],[data-dock],[data-copy],[data-aud],' +
       '[data-lettercheck],[data-lqcheck],[data-formcheck],[data-checkforms],[data-dlgcheck],' +
       '[data-gramcheck],[data-choose],[data-choosecheck],[data-checkall],' +
       '[data-draw],[data-flip]');
     if (!el) return;
     var d = el.dataset, L = state.lesson;
+
+    /* cue the recording to a segment and stop it at the end of that segment */
+    if (d.aud) {
+      var au = document.getElementById('lsnAudio');
+      if (au) {
+        var bits = d.aud.split(':'), from = parseFloat(bits[0]) || 0;
+        var to = bits[1] === '' ? null : parseFloat(bits[1]);
+        if (au._stopAt) { au.removeEventListener('timeupdate', au._stopAt); au._stopAt = null; }
+        if (to != null) {
+          au._stopAt = function () { if (au.currentTime >= to) { au.pause();
+            au.removeEventListener('timeupdate', au._stopAt); au._stopAt = null; } };
+          au.addEventListener('timeupdate', au._stopAt);
+        }
+        au.currentTime = from;
+        au.play().catch(function () {});
+      }
+      return;
+    }
 
     if (d.lv) { state.level = d.lv; renderLibrary(); return; }
     if (d.open) { openLesson(d.open); return; }

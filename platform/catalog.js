@@ -16,6 +16,15 @@ TT.CATALOG = [
   { key:'ge/having-a-bad-day', course:'general-english', group:'Lessons', level:'A2\u2013B1',
     title:'Having a Bad Day', href:'courses/general-english/index.html#having-a-bad-day' },
 
+  { key:'ge/a-long-day', course:'general-english', group:'Lessons', level:'A2/B1',
+    title:'A Long Day', href:'courses/general-english/index.html#a-long-day' },
+  { key:'ge/describing-character', course:'general-english', group:'Lessons', level:'A2/B1',
+    title:'Describing Character and Behaviour', href:'courses/general-english/index.html#describing-character' },
+  { key:'ge/ai-and-relationships', course:'general-english', group:'Lessons', level:'B2/C1',
+    title:'Is AI Replacing Our Relationships?', href:'courses/general-english/index.html#ai-and-relationships' },
+  { key:'ge/chatbots-and-mental-health', course:'general-english', group:'Lessons', level:'C1/C2',
+    title:'Chatbots and Mental Health', href:'courses/general-english/index.html#chatbots-and-mental-health' },
+
   { key:'cae/lesson-01', course:'cae', group:'Lessons', module:'Module 2', level:'C1',
     title:"You've Been Verbed!", href:'courses/cae/lesson-01/index.html' },
   { key:'cae/lesson-02', course:'cae', group:'Lessons', module:'Module 2', level:'C1',

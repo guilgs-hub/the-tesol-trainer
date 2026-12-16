@@ -24,6 +24,7 @@
     <nav class="nav">
       <a href="index.html"><span class="ico"></span>Home</a>
       <a href="index.html#courses"><span class="ico"></span>My courses</a>
+      <a href="resources.html"><span class="ico"></span>Resources</a>
       <a class="on" href="profile.html"><span class="ico"></span>My profile</a>
     </nav>
   </aside>
@@ -81,6 +82,19 @@
           <label for="fullName">Shown to your class</label>
           <input type="text" id="fullName" maxlength="60">
           <button class="btn" type="submit" style="width:auto">Save name</button>
+        </form>
+      </div>
+
+      <div class="bk w8 soft" style="min-height:0">
+        <span class="lab">A line about you</span>
+        <form id="bioForm" style="margin-top:6px">
+          <label for="bio">Two or three sentences. The people on your courses can read this.</label>
+          <textarea id="bio" maxlength="400" rows="3"
+            placeholder="Who you are, what you are studying for, what you do when you are not studying."></textarea>
+          <div class="btnrow" style="margin-top:10px">
+            <button class="btn" type="submit" style="width:auto">Save</button>
+            <span class="greet-sub" id="bioCount"></span>
+          </div>
         </form>
       </div>
     </div>
@@ -247,6 +261,22 @@
     } catch (err) { say(err && err.message ? err.message : 'Could not save the name.', 'err'); }
   });
 
+  $('bioForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var v = $('bio').value.trim();
+    try {
+      var c = TT.sb();
+      var r = await c.from('profiles').update({ bio: v }).eq('id', me.id);
+      if (r.error) throw r.error;
+      me.bio = v;
+      say(v ? 'Saved. Your class can see this.' : 'Cleared.', 'ok');
+    } catch (err) { say(err && err.message ? err.message : 'Could not save that.', 'err'); }
+  });
+
+  $('bio').addEventListener('input', function () {
+    $('bioCount').textContent = (400 - $('bio').value.length) + ' characters left';
+  });
+
   /* --------------------------------------------------------- painting */
   function paintFace() {
     $('facebox').innerHTML = me.avatar_url
@@ -270,6 +300,7 @@
     me = await TT.auth.profile();
     if (!me) { say('Could not load your profile.', 'err'); return; }
     $('fullName').value = me.full_name || '';
+    $('bio').value = me.bio || '';
     paintFace();
 
     if (me.role === 'teacher') {

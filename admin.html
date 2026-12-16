@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin &ndash; The TESOL Trainer</title>
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="platform/platform.css">
+<style>
+  .atabs{display:flex; gap:4px; overflow-x:auto; border-bottom:1px solid var(--line); margin-bottom:20px}
+  .atab{background:none; border:0; border-bottom:3px solid transparent; padding:10px 14px;
+    font:inherit; font-weight:600; color:var(--ink-3); white-space:nowrap; cursor:pointer}
+  .atab[aria-selected="true"]{color:var(--rust); border-bottom-color:var(--terracotta)}
+  .pane{display:none} .pane.on{display:block}
+  .crow{border:1px solid var(--line); border-radius:14px; background:#fff; margin-bottom:10px; overflow:hidden}
+  .crow > summary{display:flex; align-items:center; gap:12px; cursor:pointer; list-style:none;
+    padding:13px 16px; font-weight:600}
+  .crow > summary::-webkit-details-marker{display:none}
+  .crow > summary .dot{width:12px; height:12px; border-radius:4px; flex:none}
+  .crow > summary .when{margin-left:auto; font-weight:500; font-size:.8rem; color:var(--muted)}
+  .cbody{display:block; padding:4px 16px 18px; border-top:1px solid var(--line)}
+  .fgrid{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .fgrid label{display:block; font-size:.78rem; font-weight:600; color:var(--ink-2)}
+  .fgrid input,.fgrid select,.fgrid textarea{width:100%; margin-top:4px; padding:9px 11px;
+    border:1px solid var(--line); border-radius:9px; font:inherit; font-size:.88rem; background:#fff}
+  table.tbl{width:100%; border-collapse:collapse; font-size:.88rem}
+  table.tbl th{text-align:left; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--line)}
+  table.tbl td{padding:10px; border-bottom:1px solid var(--line); vertical-align:top}
+  table.tbl tr:last-child td{border-bottom:0}
+  .pillv{display:inline-block; font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:999px;
+    background:var(--mist); color:var(--rust); margin:0 4px 4px 0}
+  .mini{font:inherit; font-size:.8rem; font-weight:600; padding:6px 12px; border-radius:999px;
+    border:1px solid var(--line); background:#fff; color:var(--rust); cursor:pointer}
+  .mini:hover{border-color:var(--terracotta)}
+  .mini.off{color:var(--sage)}
+  .lrow{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); flex-wrap:wrap}
+  .lrow:last-child{border-bottom:0}
+  .lrow .t{flex:1; min-width:180px; font-size:.9rem}
+  .lrow select,.lrow input{padding:6px 9px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:.82rem}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>
+  <span class="sp"></span>
+  <a class="pill" href="index.html">Back</a>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="me" id="me"></div>
+    <hr>
+    <nav class="nav">
+      <a href="index.html"><span class="ico"></span>Home</a>
+      <a href="index.html#courses"><span class="ico"></span>My courses</a>
+      <a href="resources.html"><span class="ico"></span>Resources</a>
+      <a href="students.html"><span class="ico"></span>Students</a>
+      <a class="on" href="admin.html"><span class="ico"></span>Admin</a>
+      <a href="profile.html"><span class="ico"></span>My profile</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <h1 class="greet" style="font-size:1.8rem">Admin <span class="serif-i">area</span></h1>
+    <p class="greet-sub">What the public pages say, who is on what, and where each lesson sits.</p>
+    <div class="msg" id="msg"></div>
+
+    <div class="atabs" role="tablist">
+      <button class="atab" role="tab" data-p="courses" aria-selected="true">Courses</button>
+      <button class="atab" role="tab" data-p="people" aria-selected="false">Learners</button>
+      <button class="atab" role="tab" data-p="lessons" aria-selected="false">Lessons</button>
+    </div>
+
+    <section class="pane on" id="p-courses">
+      <p class="greet-sub" style="margin-bottom:14px">
+        These fields feed the course cards on the home page and the page a visitor sees when they click one.
+        Change them here and the site changes, with no deploy.
+      </p>
+      <div id="courseList"></div>
+    </section>
+
+    <section class="pane" id="p-people">
+      <p class="greet-sub" style="margin-bottom:14px">
+        Everyone with an account, the courses they are on, and when they joined each one.
+        Email and WhatsApp are your own backup copy; they are not used to send anything.
+      </p>
+      <div class="card" style="overflow-x:auto">
+        <table class="tbl" id="peopleTbl"></table>
+      </div>
+    </section>
+
+    <section class="pane" id="p-lessons">
+      <p class="greet-sub" style="margin-bottom:14px">
+        Every lesson in the library. Change a module label, move a lesson to another course,
+        rename it or hide it. The change takes effect in the library straight away.
+      </p>
+      <div class="card" id="lessonList"></div>
+    </section>
+  </main>
+</div>
+
+<script src="platform/vendor/supabase.js"></script>
+<script src="platform/config.js"></script>
+<script src="platform/auth.js"></script>
+<script src="platform/courses.js"></script>
+<script src="platform/catalog.js"></script>
+<script src="platform/resources.js"></script>
+<script src="platform/lesson-admin.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var say = function (t, bad) { $('msg').textContent = t || ''; $('msg').className = 'msg' + (t ? (bad ? ' bad' : ' ok') : ''); };
+
+  var courses = [], people = [], enrolments = [], overrides = {};
+
+  var TONE = { sage: '#878f84', peach: '#e5a88b', terra: '#d16644', deep: '#244743',
+               gold: '#e6b370', rust: '#a55321', aqua: '#82bdc3' };
+  function dot(slug) {
+    var c = (TT.COURSES || []).filter(function (x) { return x.slug === slug; })[0];
+    return TONE[c ? c.tone : 'deep'] || '#244743';
+  }
+
+  async function start() {
+    if (!TT.auth.configured) { location.href = 'index.html'; return; }
+    var ok = await TT.auth.guard(); if (!ok) return;
+    var me = await TT.auth.profile();
+    if (!me || me.role !== 'teacher') { location.href = 'index.html'; return; }
+    $('me').innerHTML = (me.avatar_url
+      ? '<img class="avatar" src="' + esc(me.avatar_url) + '" alt="">'
+      : '<span class="avatar ph">' + esc((me.full_name || '?').slice(0, 1)) + '</span>') +
+      '<div><b>' + esc(me.full_name) + '</b><span>Teacher</span></div>';
+
+    try {
+      courses = await TT.resources.courses();
+      enrolments = await TT.resources.allEnrolments();
+      people = await loadPeople();
+      overrides = await TT.lessonAdmin.all();
+    } catch (e) { say('Could not load: ' + e.message, true); return; }
+
+    paintCourses(); paintPeople(); paintLessons();
+  }
+
+  async function loadPeople() {
+    var c = TT.sb();
+    var r = await c.from('profiles')
+      .select('id, full_name, role, avatar_url, contact_email, whatsapp, created_at, notes')
+      .order('full_name');
+    if (r.error) throw r.error;
+    return (r.data || []).filter(function (p) { return p.role !== 'teacher'; });
+  }
+
+  /* ------------------------------------------------------------ courses */
+  function paintCourses() {
+    $('courseList').innerHTML = courses.map(function (c) {
+      var when = c.starts_on ? new Date(c.starts_on + 'T12:00:00')
+        .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'No date set';
+      return '<details class="crow" data-id="' + c.id + '">' +
+        '<summary><span class="dot" style="background:' + dot(c.slug) + '"></span>' +
+          esc(c.title) + '<span class="when">' + esc(when) + (c.price ? ' · ' + esc(c.price) : '') + '</span></summary>' +
+        '<div class="cbody"><div class="fgrid">' +
+          '<label>Status<select data-f="status">' +
+            ['preparing', 'open', 'running', 'closed'].map(function (s) {
+              return '<option value="' + s + '"' + (c.status === s ? ' selected' : '') + '>' +
+                ({ preparing: 'In preparation', open: 'Open for registration', running: 'Running now', closed: 'Closed' })[s] + '</option>';
+            }).join('') + '</select></label>' +
+          '<label>Starts<input type="date" data-f="starts_on" value="' + esc(c.starts_on || '') + '"></label>' +
+          '<label>Ends<input type="date" data-f="ends_on" value="' + esc(c.ends_on || '') + '"></label>' +
+          '<label>Price<input type="text" data-f="price" value="' + esc(c.price || '') + '" placeholder="R$ 980 or Price on request"></label>' +
+          '<label>Edition<input type="text" data-f="edition" value="' + esc(c.edition || '') + '" placeholder="6th edition"></label>' +
+          '<label>When it runs<input type="text" data-f="schedule_note" value="' + esc(c.schedule_note || '') + '" placeholder="Tuesdays, 19:00 to 21:00"></label>' +
+          '<label>Registration form<input type="url" data-f="form_url" value="' + esc(c.form_url || '') + '" placeholder="https://docs.google.com/forms/&hellip;"></label>' +
+          '<label>WhatsApp group<input type="url" data-f="whatsapp_url" value="' + esc(c.whatsapp_url || '') + '" placeholder="https://chat.whatsapp.com/&hellip;"></label>' +
+        '</div>' +
+        '<p style="margin-top:14px"><button class="btn" data-save="' + c.id + '" style="width:auto">Save ' + esc(c.title) + '</button></p>' +
+        '</div></details>';
+    }).join('');
+
+    $('courseList').querySelectorAll('[data-save]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var box = b.closest('.crow'), id = b.dataset.save, fields = {};
+        box.querySelectorAll('[data-f]').forEach(function (el) {
+          fields[el.dataset.f] = el.value === '' && el.type === 'date' ? null : el.value;
+        });
+        b.disabled = true;
+        try {
+          await TT.resources.saveCourse(id, fields);
+          courses = await TT.resources.courses();
+          say('Saved. The home page and the course page now show this.');
+          paintCourses();
+        } catch (e) { say(e.message, true); }
+        b.disabled = false;
+      });
+    });
+  }
+
+  /* ----------------------------------------------------------- learners */
+  function paintPeople() {
+    var byCourse = {};
+    courses.forEach(function (c) { byCourse[c.id] = c; });
+    var rows = people.map(function (p) {
+      var mine = enrolments.filter(function (e) { return e.user_id === p.id; });
+      var tags = mine.map(function (e) {
+        var c = byCourse[e.course_id];
+        var when = new Date(e.granted_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        return '<span class="pillv">' + esc(c ? c.title : 'course') + ' · ' + when + '</span>';
+      }).join('') || '<span class="pillv" style="color:var(--sage)">No course yet</span>';
+      return '<tr data-u="' + p.id + '">' +
+        '<td><b>' + esc(p.full_name) + '</b><br><small style="color:var(--muted)">' +
+          (p.role === 'student_teacher' ? 'Student teacher' : 'English learner') + '</small></td>' +
+        '<td>' + tags + '</td>' +
+        '<td><input type="email" data-f="contact_email" value="' + esc(p.contact_email || '') + '" placeholder="email" style="width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:.82rem"></td>' +
+        '<td><input type="text" data-f="whatsapp" value="' + esc(p.whatsapp || '') + '" placeholder="+55 21&hellip;" style="width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:.82rem"></td>' +
+        '<td><button class="mini" data-savep="' + p.id + '">Save</button></td>' +
+        '</tr>';
+    }).join('');
+    $('peopleTbl').innerHTML =
+      '<thead><tr><th>Learner</th><th>Courses and date of entry</th><th>Email</th><th>WhatsApp</th><th></th></tr></thead>' +
+      '<tbody>' + (rows || '<tr><td colspan="5">No learners yet.</td></tr>') + '</tbody>';
+
+    $('peopleTbl').querySelectorAll('[data-savep]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var tr = b.closest('tr'), fields = {};
+        tr.querySelectorAll('[data-f]').forEach(function (el) { fields[el.dataset.f] = el.value.trim(); });
+        b.disabled = true;
+        try {
+          var r = await TT.sb().from('profiles').update(fields).eq('id', b.dataset.savep);
+          if (r.error) throw r.error;
+          say('Saved.');
+        } catch (e) { say(e.message, true); }
+        b.disabled = false;
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------ lessons */
+  function paintLessons() {
+    var all = TT.lessonAdmin.catalogue();
+    if (!all.length) { $('lessonList').innerHTML = '<p class="greet-sub">No lessons found in the catalogue.</p>'; return; }
+    $('lessonList').innerHTML = all.map(function (l) {
+      var o = overrides[l.key] || {};
+      var course = o.course_slug || l.course;
+      return '<div class="lrow" data-k="' + esc(l.key) + '">' +
+        '<span class="t"><b>' + esc(o.title || l.title) + '</b><br>' +
+          '<small style="color:var(--muted)">' + esc(l.key) + '</small></span>' +
+        '<select data-f="course_slug">' + courses.map(function (c) {
+          return '<option value="' + esc(c.slug) + '"' + (c.slug === course ? ' selected' : '') + '>' + esc(c.title) + '</option>';
+        }).join('') + '</select>' +
+        '<input type="text" data-f="module_label" value="' + esc(o.module_label != null ? o.module_label : (l.module || '')) + '" placeholder="Module 2" size="10">' +
+        '<input type="text" data-f="title" value="' + esc(o.title || '') + '" placeholder="rename (optional)" size="16">' +
+        '<label style="font-size:.8rem;display:flex;align-items:center;gap:6px">' +
+          '<input type="checkbox" data-f="hidden"' + (o.hidden ? ' checked' : '') + '> hide</label>' +
+        '<button class="mini" data-savel="' + esc(l.key) + '">Save</button>' +
+        '</div>';
+    }).join('');
+
+    $('lessonList').querySelectorAll('[data-savel]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var row = b.closest('.lrow'), fields = { lesson_key: b.dataset.savel };
+        row.querySelectorAll('[data-f]').forEach(function (el) {
+          fields[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value.trim();
+        });
+        b.disabled = true;
+        try {
+          await TT.lessonAdmin.save(fields);
+          overrides = await TT.lessonAdmin.all();
+          say('Saved. The library shows this now.');
+        } catch (e) { say(e.message, true); }
+        b.disabled = false;
+      });
+    });
+  }
+
+  document.querySelectorAll('.atab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('.atab').forEach(function (x) { x.setAttribute('aria-selected', String(x === t)); });
+      document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + t.dataset.p); });
+    });
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

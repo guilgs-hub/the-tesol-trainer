@@ -162,7 +162,9 @@
       <nav class="nav">
         <a class="on" href="index.html"><span class="ico"></span>Home</a>
         <a href="#courses"><span class="ico"></span>My courses</a>
+        <a href="resources.html"><span class="ico"></span>Resources</a>
         <a href="students.html" id="navStudents" hidden><span class="ico"></span>Students</a>
+        <a href="admin.html" id="navAdmin" hidden><span class="ico"></span>Admin</a>
         <a href="profile.html"><span class="ico"></span>My profile</a>
         <a href="#" id="navLive"><span class="ico"></span>Live class</a>
       </nav>
@@ -411,6 +413,7 @@
 
     if (teacher) {
       $('navStudents').hidden = false;
+      var na = $('navAdmin'); if (na) na.hidden = false;
     } else {
       await paintWork(profile);
     }

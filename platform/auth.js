@@ -48,8 +48,8 @@ window.TT = window.TT || {};
     async profile() {
       var c = sb(); if (!c) return null;
       var s = await auth.session(); if (!s) return null;
-      var r = await c.from('profiles').select('id, full_name, role, avatar_url').eq('id', s.user.id).single();
-      if (r.error) return { id: s.user.id, full_name: s.user.email, role: 'english_learner', avatar_url: null };
+      var r = await c.from('profiles').select('id, full_name, role, avatar_url, bio, whatsapp, contact_email').eq('id', s.user.id).single();
+      if (r.error) return { id: s.user.id, full_name: s.user.email, role: 'english_learner', avatar_url: null, bio: '', whatsapp: '', contact_email: '' };
       return r.data;
     },
 

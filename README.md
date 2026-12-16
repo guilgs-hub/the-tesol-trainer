@@ -159,3 +159,23 @@ What changes below 760px:
 Separately, on any screen with no hover at all (`hover:none`, so phones and
 tablets), a course tile shows its summary on the card rather than behind a hover
 panel. Check this with a touch emulator, not by narrowing a desktop window.
+
+## Resources, Admin, enrolment
+
+Run `db/upgrade-resources-and-admin.sql` in the Supabase SQL editor once. It adds
+the `resources` and `lesson_overrides` tables, the date/price/form columns on
+`courses`, bio and contact columns on `profiles`, the private `resources`
+storage bucket, and the grants PostgREST needs.
+
+- **resources.html** - a folder per course. The teacher drops files in or pastes
+  links; anyone enrolled on that course sees them. Files go to Supabase Storage
+  and are handed out as signed URLs that expire after an hour, so a link copied
+  out of the page stops working.
+- **admin.html** - three tabs. *Courses* sets status, dates, price, edition,
+  the registration form and the WhatsApp group, and those feed the public pages
+  through `platform/course-live.js`. *Learners* lists everyone with the courses
+  they are on and when they joined, plus a backup email and WhatsApp number.
+  *Lessons* writes to `lesson_overrides`, which can retitle a lesson, change its
+  module label, move it to another course or hide it without a deploy.
+- Learners on the same course can see each other's name, photo and bio. That is
+  all the classmate policy exposes.

@@ -31,14 +31,22 @@
 </footer>
 
 <script src="platform/courses.js"></script>
+<script src="platform/vendor/supabase.js"></script>
+<script src="platform/config.js"></script>
+<script src="platform/auth.js"></script>
 <script src="platform/course-info.js"></script>
+<script src="platform/course-live.js"></script>
 <script>
-(function () {
+(async function () {
   'use strict';
+  /* wait for the live dates only when we have nothing cached, so the page
+     never flashes and never reloads itself */
+  if (window.TT && TT.courseLive) await TT.courseLive.ready();
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g,
     function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
   var slug = new URLSearchParams(location.search).get('c') || '';
   var c = TT.INFO[slug];
+  if (c) c = TT.courseLive ? TT.courseLive.blend(slug, c) : c;
   var page = document.getElementById('page');
 
   if (!c) {

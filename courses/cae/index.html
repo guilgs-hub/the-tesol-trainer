@@ -130,7 +130,7 @@ const ITEMS = [
     facts: ['86 questions', '108 marks', 'Audio included', 'Teacher key']
   },
   {
-    kind: 'lesson', title: "You've Been Verbed!", level: 'C1 \u00B7 Module 2 \u00B7 Sessions 01\u201302',
+    kind: 'lesson', module: 'm2', title: "You've Been Verbed!", level: 'C1 \u00B7 Module 2 \u00B7 Sessions 01\u201302',
     href: 'lesson-01/index.html',
     papers: ['Reading & Use of English'],
     types: ['Speaking', 'Vocabulary', 'Reading'],
@@ -138,7 +138,7 @@ const ITEMS = [
     facts: ['90 minutes', 'Part 7 practice', '10 vocab items', 'PDF record']
   },
   {
-    kind: 'lesson', title: 'Getting the Message Over', level: 'C1 \u00B7 Module 2 \u00B7 Sessions 03\u201304',
+    kind: 'lesson', module: 'm2', title: 'Getting the Message Over', level: 'C1 \u00B7 Module 2 \u00B7 Sessions 03\u201304',
     href: 'lesson-02/index.html',
     papers: ['Speaking'],
     types: ['Speaking', 'Vocabulary'],
@@ -146,7 +146,7 @@ const ITEMS = [
     facts: ['90 minutes', '22 expressions', 'Speaking Parts 3\u20134', 'PDF record']
   },
   {
-    kind: 'lesson', title: 'Artificial Intelligence', level: 'C1 \u00B7 Module 3 \u00B7 Session 05',
+    kind: 'lesson', title: 'Artificial Intelligence', level: 'C1 \u00B7 Session 05',
     href: 'lesson-03/index.html',
     papers: ['Reading & Use of English'],
     types: ['Reading', 'Vocabulary', 'Speaking'],
@@ -154,7 +154,7 @@ const ITEMS = [
     facts: ['90 minutes', 'Part 1 cloze', '10 vocab items', 'PDF record']
   },
   {
-    kind: 'lesson', title: 'Careers and Work', level: 'C1 \u00B7 Module 3 \u00B7 Session 06',
+    kind: 'lesson', title: 'Careers and Work', level: 'C1 \u00B7 Session 06',
     href: 'lesson-04/index.html',
     papers: ['Reading & Use of English'],
     types: ['Reading', 'Vocabulary', 'Speaking'],
@@ -162,7 +162,7 @@ const ITEMS = [
     facts: ['90 minutes', 'Part 2 open cloze', '10 vocab items', 'PDF record']
   },
   {
-    kind: 'lesson', title: 'Creative Minds', level: 'C1 \u00B7 Module 3 \u00B7 Session 07',
+    kind: 'lesson', title: 'Creative Minds', level: 'C1 \u00B7 Session 07',
     href: 'lesson-05/index.html',
     papers: ['Reading & Use of English'],
     types: ['Reading', 'Vocabulary', 'Speaking'],
@@ -170,7 +170,7 @@ const ITEMS = [
     facts: ['90 minutes', 'Part 3 word formation', '10 vocab items', 'PDF record']
   },
   {
-    kind: 'lesson', title: 'Culture and Traditions', level: 'C1 \u00B7 Module 3 \u00B7 Session 08',
+    kind: 'lesson', title: 'Culture and Traditions', level: 'C1 \u00B7 Session 08',
     href: 'lesson-06/index.html',
     papers: ['Reading & Use of English'],
     types: ['Reading', 'Vocabulary', 'Speaking'],
@@ -182,21 +182,36 @@ const ITEMS = [
 const TABS = [
   { id: 'all', label: 'Everything' },
   { id: 'mock', label: 'Mock tests' },
-  { id: 'lesson', label: 'Lessons' }
+  { id: 'lesson', label: 'Lessons' },
+  { id: 'm1', label: 'Module 1' },
+  { id: 'm2', label: 'Module 2' }
 ];
 const LEDE = {
   all: 'Everything built so far. Pick a mock test to run with a student, or a lesson to teach.',
   mock: 'Full practice tests. Each one opens as its own page, with a teacher key that opens in a separate tab so it stays off a shared screen.',
-  lesson: 'Ready-to-use lessons, built to be driven live in class.'
+  lesson: 'Lessons not yet assigned to a module.',
+  m1: 'Module 1. Nothing here yet.',
+  m2: 'Module 2, sessions 01 to 12. Twelve sessions across six lessons, each built to be taught live.'
 };
 
 let active = 'all';
 let chip = null;
 
-function inKind(i) { return active === 'all' || i.kind === active; }
+function inKind(i) {
+  if (active === 'all') return true;
+  if (active === 'mock') return i.kind === 'mock';
+  if (active === 'lesson') return i.kind === 'lesson' && !i.module;   /* not in a module yet */
+  return i.module === active;
+}
 function tagsOf(i) { return i.papers.map(x => 'p:' + x).concat(i.types.map(x => 't:' + x)); }
 
-function count(id) { return id === 'all' ? ITEMS.length : ITEMS.filter(i => i.kind === id).length; }
+function count(id) {
+  if (id === 'all') return ITEMS.length;
+  const was = active; active = id;
+  const n = ITEMS.filter(inKind).length;
+  active = was;
+  return n;
+}
 
 function drawTabs() {
   const host = document.getElementById('tabs');
@@ -245,7 +260,7 @@ function drawGrid() {
   grid.innerHTML = '';
   const list = ITEMS.filter(i => inKind(i) && (!chip || tagsOf(i).indexOf(chip) >= 0));
   if (!list.length) {
-    grid.innerHTML = '<p class="lede">Nothing matches that filter yet.</p>';
+    grid.innerHTML = '<p class="lede">Nothing here yet.</p>';
     return;
   }
   list.forEach(i => {

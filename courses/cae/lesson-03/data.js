@@ -1,9 +1,9 @@
-/* CAE Prep · Module 3 · Session 05 – Artificial Intelligence */
+/* CAE Prep · Session 05 – Artificial Intelligence */
 
 const LESSON = {
   id: 'cae-m03-s05',
   title: 'Artificial Intelligence',
-  series: 'CAE Prep · Module 3 · Session 05',
+  series: 'CAE Prep · Session 05',
   papers: ['Reading & Use of English Part 1', 'Speaking Parts 3–4'],
   types: ['Reading', 'Vocabulary', 'Speaking'],
   length: '90 minutes',

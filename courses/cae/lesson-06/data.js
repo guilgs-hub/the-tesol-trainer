@@ -1,9 +1,9 @@
-/* CAE Prep · Module 3 · Session 08 – Culture and Traditions */
+/* CAE Prep · Session 08 – Culture and Traditions */
 
 const LESSON = {
   id: 'cae-m03-s08',
   title: 'Culture and Traditions',
-  series: 'CAE Prep · Module 3 · Session 08',
+  series: 'CAE Prep · Session 08',
   papers: ['Reading & Use of English Part 4', 'Speaking Parts 3–4'],
   types: ['Reading', 'Vocabulary', 'Speaking'],
   length: '90 minutes',

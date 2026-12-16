@@ -1,9 +1,9 @@
-/* CAE Prep · Module 3 · Session 06 – Careers and Work */
+/* CAE Prep · Session 06 – Careers and Work */
 
 const LESSON = {
   id: 'cae-m03-s06',
   title: 'Careers and Work',
-  series: 'CAE Prep · Module 3 · Session 06',
+  series: 'CAE Prep · Session 06',
   papers: ['Reading & Use of English Part 2', 'Speaking Parts 3–4'],
   types: ['Reading', 'Vocabulary', 'Speaking'],
   length: '90 minutes',

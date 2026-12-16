@@ -1,9 +1,9 @@
-/* CAE Prep · Module 3 · Session 07 – Creative Minds */
+/* CAE Prep · Session 07 – Creative Minds */
 
 const LESSON = {
   id: 'cae-m03-s07',
   title: 'Creative Minds',
-  series: 'CAE Prep · Module 3 · Session 07',
+  series: 'CAE Prep · Session 07',
   papers: ['Reading & Use of English Part 3', 'Speaking Parts 3–4'],
   types: ['Reading', 'Word formation', 'Speaking'],
   length: '90 minutes',

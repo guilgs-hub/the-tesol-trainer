@@ -251,6 +251,9 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 .tile.gold{background:var(--gold); color:#36250c}
 .tile.deep{background:var(--deepest)}
 .tile.cream{background:var(--cream); color:#3f2d12}
+.tile.sage{background:var(--sage); color:#1f2521}
+.tile.rust{background:var(--rust)}
+.tile.aqua{background:var(--teal); color:#17383d}
 
 .tile .range{font-family:"Source Serif 4",Georgia,serif; font-style:italic;
   font-size:1.15rem; opacity:.9; margin-top:auto}
@@ -295,7 +298,8 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 .lnk.elo b em{font-family:"Source Serif 4",Georgia,serif; font-style:italic; color:var(--elo-gold)}
 .lnk.elo small{color:var(--elo-gold); opacity:1; font-size:.76rem; letter-spacing:.02em}
 .lnk.elo .arw{background:rgba(242,177,52,.25)}
-.lnk.sub{background:var(--terracotta)}
+.lnk.sub{background:var(--cream); color:#4a3418}
+.lnk.sub .arw{background:rgba(0,0,0,.12)}
 .lnk.ig{background:var(--gold); color:#4a3414}
 .lnk.ig .arw{background:rgba(0,0,0,.14)}
 
@@ -343,7 +347,7 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 .colright .collage{flex:none}
 .sublatest{
   display:flex; flex-direction:column; gap:5px; text-decoration:none;
-  background:var(--terracotta); color:#fff; border-radius:18px; padding:16px 20px 15px;
+  background:var(--cream); color:#4a3418; border-radius:18px; padding:16px 20px 15px;
   transition:transform .12s, box-shadow .12s;
   flex:1 0 auto; min-height:92px; max-height:280px; justify-content:center;   /* takes up the slack so the
      two columns end level, however long the bio runs */
@@ -387,6 +391,9 @@ body.viewing-as .shell{padding-top:calc(var(--bar) + 40px)}
 @media(max-width:700px){.cwrap{padding:0 22px}}
 .chead{padding:46px 0 42px; color:#fff; margin-bottom:38px}
 .chead.teal{background:var(--deep)} .chead.deep{background:var(--deepest)}
+.chead.sage{background:var(--sage); color:#1f2521}
+.chead.rust{background:var(--rust)}
+.chead.aqua{background:var(--teal); color:#17383d}
 .chead.terra{background:var(--terracotta)} .chead.gold{background:var(--gold); color:#4a3414}
 .chead.cream{background:var(--cream); color:#5c4526} .chead.peach{background:var(--peach); color:#5c3522}
 .ckick{font-size:.7rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; opacity:.85}

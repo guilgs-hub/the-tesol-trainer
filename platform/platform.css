@@ -292,7 +292,7 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 .lnk.elo b em{font-family:"Source Serif 4",Georgia,serif; font-style:italic; color:var(--elo-gold)}
 .lnk.elo small{color:var(--elo-gold); opacity:1; font-size:.76rem; letter-spacing:.02em}
 .lnk.elo .arw{background:rgba(242,177,52,.25)}
-.lnk.sub{background:var(--cream); color:#4a3418}
+.lnk.sub{background:var(--teal); color:#143b40}
 .lnk.sub .arw{background:rgba(0,0,0,.12)}
 .lnk.ig{background:var(--gold); color:#4a3414}
 .lnk.ig .arw{background:rgba(0,0,0,.14)}
@@ -341,7 +341,7 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
 .colright .collage{flex:none}
 .sublatest{
   display:flex; flex-direction:column; gap:5px; text-decoration:none;
-  background:var(--cream); color:#4a3418; border-radius:18px; padding:16px 20px 15px;
+  background:var(--teal); color:#143b40; border-radius:18px; padding:16px 20px 15px;
   transition:transform .12s, box-shadow .12s;
   flex:1 0 auto; min-height:92px; max-height:280px; justify-content:center;   /* takes up the slack so the
      two columns end level, however long the bio runs */

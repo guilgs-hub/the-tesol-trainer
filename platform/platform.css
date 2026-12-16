@@ -605,3 +605,8 @@ ul.ticks li::before{content:"\2713"; position:absolute; left:0; color:var(--terr
   .cwhen-row{flex-direction:column; gap:2px}
   .cwhen-k{flex:none}
 }
+
+/* the same Substack card, inside the portal, where it spans the main column */
+.sublatest.insub{max-width:none; margin:0; padding:22px 26px 20px}
+.sublatest.insub .sl-t{font-size:1.32rem}
+@media (max-width:700px){ .sublatest.insub{padding:18px 20px 17px} }

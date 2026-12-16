@@ -209,6 +209,14 @@
       <div class="blocks" id="top"></div>
       <h2 style="font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:34px 0 16px" id="courses">Your courses</h2>
       <div class="blocks" id="shelf"></div>
+
+      <h2 style="font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:34px 0 16px">Reading</h2>
+      <a class="sublatest insub" id="subLatest2" href="https://thetesoltrainer.substack.com"
+         target="_blank" rel="noopener">
+        <span class="sl-k">Latest on Substack</span>
+        <span class="sl-t" id="slTitle2">Writing on teaching and language</span>
+        <span class="sl-m"><span id="slDate2"></span><span class="sl-go">Read it &rarr;</span></span>
+      </a>
     </main>
   </div>
 </div>
@@ -328,22 +336,33 @@
 
   /* The Substack card carries whatever went out most recently. The feed is
      read by a small Netlify function, because Substack sends no CORS headers. */
+  /* The same card sits on the front page and inside the portal, so everyone
+     signed in sees the latest post. Fills whichever of the two is present. */
+  var latestCache = null;
+
   async function paintLatest() {
     try {
-      var r = await fetch('/.netlify/functions/latest-post');
-      if (!r.ok) return;
-      var d = await r.json();
-      if (!d.post || !d.post.title) return;
-      $('slTitle').textContent = d.post.title;
-      if (d.post.link) $('subLatest').href = d.post.link;
-      if (d.post.date) {
-        var when = new Date(d.post.date);
-        if (!isNaN(when)) {
-          $('slDate').textContent =
-            when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-        }
+      if (!latestCache) {
+        var r = await fetch('/.netlify/functions/latest-post');
+        if (!r.ok) return;
+        latestCache = await r.json();
       }
-      $('subLatest').classList.add('has-post');
+      var d = latestCache;
+      if (!d.post || !d.post.title) return;
+
+      var when = d.post.date ? new Date(d.post.date) : null;
+      var nice = when && !isNaN(when)
+        ? when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+        : '';
+
+      [['subLatest', 'slTitle', 'slDate'], ['subLatest2', 'slTitle2', 'slDate2']].forEach(function (ids) {
+        var card = $(ids[0]);
+        if (!card) return;
+        $(ids[1]).textContent = d.post.title;
+        if (d.post.link) card.href = d.post.link;
+        if (nice) $(ids[2]).textContent = nice;
+        card.classList.add('has-post');
+      });
     } catch (e) { /* the card keeps its standing line */ }
   }
 
@@ -443,6 +462,8 @@
     } else {
       paint(list, $('shelf'));
     }
+
+    paintLatest();                 /* the Substack card, for the teacher and every learner */
 
     if (teacher) {
       $('navStudents').hidden = false;

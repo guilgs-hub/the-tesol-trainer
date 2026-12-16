@@ -548,3 +548,32 @@ body.following .navbtns{display:none}
 .adock .trackbar{margin:0 0 12px}
 .adock .trackbar .seg.on{background:var(--accent, #35645e); color:#fff; border-color:transparent}
 .adock #trackNow{margin:8px 0 0; font-size:.82rem; color:var(--muted)}
+
+/* ---- guess the meaning first ---- */
+.gfs{margin:0 0 18px; padding-left:22px; font-size:.97rem; line-height:1.75}
+.gfs li{margin-bottom:8px}
+.gfdefs{margin-top:14px}
+.gfdefs td{vertical-align:top}
+.gfdefs .ipa{font-size:.8rem; color:var(--muted)}
+
+/* ---- drag a word onto its definition ---- */
+.dbank{display:flex; flex-wrap:wrap; gap:8px; padding:14px; margin:0 0 10px;
+  background:var(--surface-2); border:2px dashed var(--line-2); border-radius:var(--radius-sm); min-height:56px}
+.dbank .dim{color:var(--muted); font-size:.9rem; align-self:center}
+.dchip{font:inherit; font-size:.92rem; font-weight:600; padding:7px 14px; border-radius:999px; cursor:grab;
+  background:var(--surface); border:1px solid var(--line-2); color:var(--ink)}
+.dchip:hover{border-color:var(--accent); color:var(--accent-deep)}
+.dchip.on{background:var(--accent); border-color:transparent; color:#fff}
+.dchip.dragging{opacity:.45}
+.dhint{font-size:.86rem; margin:0 0 16px}
+.drow{padding:11px 0; border-bottom:1px solid var(--line)}
+.drow:last-of-type{border-bottom:0}
+.ddef{font-size:.95rem; margin-bottom:8px}
+.ddef .lt{display:inline-block; min-width:1.5em; font-weight:700; color:var(--accent-deep)}
+.dslot{font:inherit; font-size:.9rem; padding:8px 16px; border-radius:var(--radius-sm); cursor:pointer;
+  background:var(--surface-2); border:2px dashed var(--line-2); color:var(--muted); min-width:170px; text-align:left}
+.dslot.over{border-color:var(--accent); background:var(--surface)}
+.dslot.full{font-weight:600; color:var(--ink); border-style:solid; background:var(--surface)}
+.dslot.full.yes{border-color:#2f7a4d; color:#1f5635}
+.dslot.full.no{border-color:#b4472c; color:#8d3b22}
+@media (max-width:560px){ .dslot{width:100%} }

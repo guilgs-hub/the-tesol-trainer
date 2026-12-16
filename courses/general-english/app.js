@@ -746,6 +746,85 @@
       '<button class="btn ghost sm" data-shuffle="' + t.id + '">Reset and shuffle</button></div>';
   };
 
+  /* ---- guess the meaning first, then compare with the definitions ---- */
+  BODY.guessfirst = function (t) {
+    var shown = !!ans[t.id + ':rev'];
+    return segBar(t) +
+      '<ol class="gfs">' + t.items.map(function (it) {
+        return '<li>' + it.s + '</li>';
+      }).join('') + '</ol>' +
+      '<label class="nlabel" for="n:' + t.id + '">' + esc(t.prompt || 'What I think they mean') + '</label>' +
+      '<textarea id="n:' + t.id + '" data-note="n:' + t.id + '" placeholder="' +
+        esc(t.placeholder || 'One word per line, with your guess beside it \u2026') + '">' +
+        esc(ans['n:' + t.id] || '') + '</textarea>' +
+      '<div class="actions"><button class="btn' + (shown ? ' ghost' : '') + '" data-rev="' + t.id + ':rev">' +
+        (shown ? 'Hide the definitions' : 'Compare with the definitions') + '</button></div>' +
+      (shown
+        ? '<table class="rtable gfdefs"><tbody>' + t.items.map(function (it) {
+            return '<tr><td><b>' + esc(it.w) + '</b>' + (it.ipa ? '<br><span class="ipa">' + esc(it.ipa) + '</span>' : '') +
+              '</td><td>' + esc(it.d) + '</td></tr>';
+          }).join('') + '</tbody></table>'
+        : '') +
+      followNote(t);
+  };
+
+  /* ---- drag a word onto its definition (tap works too) ---- */
+  function dmOrder(t) {
+    /* a stable shuffle, so the bank does not jump about on every redraw */
+    var key = t.id + ':ord', have = ans[key];
+    if (!have || have.length !== t.pairs.length) {
+      have = t.pairs.map(function (_, i) { return i; });
+      for (var i = have.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1)), tmp = have[i]; have[i] = have[j]; have[j] = tmp;
+      }
+      ans[key] = have; save();
+    }
+    return have;
+  }
+
+  BODY.dragmatch = function (t) {
+    var st = ans[t.id] || { p: {}, r: {} };
+    var sel = ans[t.id + ':sel'];
+    var placedWords = {};
+    Object.keys(st.p).forEach(function (slot) { placedWords[st.p[slot]] = true; });
+    var right = 0;
+    Object.keys(st.r).forEach(function (k) { if (st.r[k] === 'ok') right++; });
+
+    var bank = dmOrder(t).filter(function (wi) { return !placedWords[wi]; }).map(function (wi) {
+      return '<button class="dchip' + (sel === wi ? ' on' : '') + '" draggable="true" data-dw="' + t.id + ':' + wi + '">' +
+        esc(t.pairs[wi].w) + '</button>';
+    }).join('');
+
+    var rows = t.pairs.map(function (pr, j) {
+      var wi = st.p[j], res = st.r[j];
+      var slot = wi == null
+        ? '<button class="dslot" data-dd="' + t.id + ':' + j + '">drop a word here</button>'
+        : '<button class="dslot full' + (res ? (res === 'ok' ? ' yes' : ' no') : '') + '" data-dd="' + t.id + ':' + j + '">' +
+          esc(t.pairs[wi].w) + '</button>';
+      var fb = res === 'ok'
+        ? '<div class="fb yes"><b>Yes. </b>' + esc(pr.why || pr.d) + '</div>'
+        : (res === 'no' && wi != null
+            ? '<div class="fb no"><b>Not that one. </b><span class="w">' + esc(t.pairs[wi].w) + '</span> means ' +
+              esc(t.pairs[wi].d) + '.' + retryLine(t.id) + '</div>'
+            : '');
+      return '<div class="drow' + (res ? (res === 'ok' ? ' ok' : ' bad') : '') + '">' +
+        '<div class="ddef"><span class="lt">' + String.fromCharCode(97 + j) + '</span>' + esc(pr.d) + '</div>' +
+        slot + fb + '</div>';
+    }).join('');
+
+    return segBar(t) +
+      '<div class="dbank" data-dbank="' + t.id + '">' + (bank || '<span class="dim">All placed.</span>') + '</div>' +
+      '<p class="rubric dhint">Drag a word onto a definition, or tap the word and then tap the definition. ' +
+      'Tap a placed word to send it back.</p>' +
+      rows +
+      '<div class="actions"><button class="btn" data-dmcheck="' + t.id + '">Check answers</button>' +
+      '<span class="score">' + right + ' of ' + t.pairs.length + ' correct.</span>' +
+      '<button class="btn ghost sm" data-clear="' + t.id + '">Start over</button></div>' +
+      (t.ipa ? '<div class="note"><b>Pronunciation:</b> ' + t.ipa.map(function (x) {
+        return esc(x[0]) + ' ' + esc(x[1]); }).join(' &middot; ') + '</div>' : '') +
+      followNote(t);
+  };
+
   BODY.vocab = function (t) {
     return '<div class="vgrid">' + t.entries.map(function (e) {
       return '<div class="vcard"><div><span class="w">' + esc(e.w) + '</span>' +
@@ -1000,7 +1079,7 @@
       '[data-track],' +
       '[data-lettercheck],[data-lqcheck],[data-formcheck],[data-checkforms],[data-dlgcheck],' +
       '[data-gramcheck],[data-choose],[data-choosecheck],[data-checkall],' +
-      '[data-draw],[data-flip]');
+      '[data-draw],[data-flip],[data-dw],[data-dd],[data-dmcheck]');
     if (!el) return;
     var d = el.dataset, L = state.lesson;
 
@@ -1249,7 +1328,45 @@
       var op = d.opt.split(':'), q2 = ans[op[0]] || {};
       q2[op[1] + ':' + op[2]] = +op[3]; ans[op[0]] = q2; save(); renderTask(); return;
     }
-    if (d.show) { var sh = d.show.split(':'); ans[sh[0] + ':show'] = sh[1]; save(); renderTask(); return; }
+    /* pick a word up, or put a placed one back in the bank */
+    if (d.dw) {
+      var dwb = d.dw.split(':'), dwId = dwb[0], wi = +dwb[1];
+      ans[dwId + ':sel'] = (ans[dwId + ':sel'] === wi) ? null : wi;
+      save(); renderTask(); return;
+    }
+
+    /* drop the held word into this definition, or empty the slot */
+    if (d.dd) {
+      var ddb = d.dd.split(':'), ddId = ddb[0], slot = +ddb[1];
+      var dSt = ans[ddId] || { p: {}, r: {} };
+      var held = ans[ddId + ':sel'];
+      if (dSt.p[slot] != null && held == null) {
+        delete dSt.p[slot]; delete dSt.r[slot];          /* tap a filled slot to clear it */
+      } else if (held != null) {
+        Object.keys(dSt.p).forEach(function (k) {        /* a word sits in one place only */
+          if (dSt.p[k] === held) { delete dSt.p[k]; delete dSt.r[k]; }
+        });
+        dSt.p[slot] = held; delete dSt.r[slot];
+        ans[ddId + ':sel'] = null;
+      }
+      ans[ddId] = dSt; save(); renderTask(); return;
+    }
+
+    if (d.dmcheck) {
+      var dmT = findTask(d.dmcheck), dmSt = ans[d.dmcheck] || { p: {}, r: {} };
+      dmT.pairs.forEach(function (_, j) {
+        if (dmSt.p[j] == null) return;
+        dmSt.r[j] = (dmSt.p[j] === j) ? 'ok' : 'no';
+      });
+      ans[d.dmcheck] = dmSt; save(); renderTask(); return;
+    }
+
+    if (d.show) {
+      /* split on the FIRST colon only: a card label may contain one */
+      var cut = d.show.indexOf(':');
+      ans[d.show.slice(0, cut) + ':show'] = d.show.slice(cut + 1);
+      save(); renderTask(); return;
+    }
     if (d.def) {
       var df = d.def.split(':'), kk = df[0] + ':def';
       ans[kk] = ans[kk] === +df[1] ? null : +df[1]; save(); renderTask(); return;
@@ -1266,6 +1383,47 @@
       if (window.confirm('Clear every answer and note in this lesson?')) { ans = {}; store.del('a:' + L.id); renderTask(); }
       return;
     }
+  });
+
+  /* native dragging, on top of the tap-to-place that already works everywhere */
+  document.addEventListener('dragstart', function (e) {
+    var chip = e.target.closest && e.target.closest('[data-dw]');
+    if (!chip) return;
+    e.dataTransfer.setData('text/plain', chip.dataset.dw);
+    e.dataTransfer.effectAllowed = 'move';
+    chip.classList.add('dragging');
+  });
+  document.addEventListener('dragend', function (e) {
+    var chip = e.target.closest && e.target.closest('[data-dw]');
+    if (chip) chip.classList.remove('dragging');
+  });
+  document.addEventListener('dragover', function (e) {
+    var slot = e.target.closest && e.target.closest('[data-dd]');
+    if (!slot) return;
+    e.preventDefault();
+    slot.classList.add('over');
+  });
+  document.addEventListener('dragleave', function (e) {
+    var slot = e.target.closest && e.target.closest('[data-dd]');
+    if (slot) slot.classList.remove('over');
+  });
+  document.addEventListener('drop', function (e) {
+    var slot = e.target.closest && e.target.closest('[data-dd]');
+    if (!slot) return;
+    e.preventDefault();
+    var payload = e.dataTransfer.getData('text/plain') || '';
+    var bits = payload.split(':');
+    if (bits.length !== 2) return;
+    var id = bits[0], wi = +bits[1];
+    var slotBits = slot.dataset.dd.split(':');
+    if (slotBits[0] !== id) return;                 /* not this task */
+    var st = ans[id] || { p: {}, r: {} };
+    Object.keys(st.p).forEach(function (k) {
+      if (st.p[k] === wi) { delete st.p[k]; delete st.r[k]; }
+    });
+    st.p[+slotBits[1]] = wi; delete st.r[+slotBits[1]];
+    ans[id] = st; ans[id + ':sel'] = null;
+    save(); renderTask();
   });
 
   document.addEventListener('keydown', function (e) {

@@ -55,44 +55,29 @@ window.TTL_LESSONS.push({
     },
 
     /* --------------------------------------------------------------- 2 */
-    {
-      id: 't2', type: 'match', num: 2, label: 'What can go wrong', sub: 'vocabulary',
-      title: 'Build the six phrases',
-      rubric: 'Each verb on the left goes with one ending on the right. Choose an ending and press Check on that line, or check the whole set at the bottom. A wrong line stays open, so you can try again.',
-      phrases: [
-        { id: 'p1', text: 'an argument / an accident', defines: 'have',               inSentence: 'A' },
-        { id: 'p2', text: 'stuck in a traffic jam',    defines: 'get',                inSentence: 'B' },
-        { id: 'p3', text: 'a flight / a bus / a train', defines: 'miss',              inSentence: 'C' },
-        { id: 'p4', text: 'for work',                  defines: 'be late',            inSentence: 'D' },
-        { id: 'p5', text: 'sick',                      defines: 'get',                inSentence: 'E' },
-        { id: 'p6', text: 'something',                 defines: 'lose / break / forget', inSentence: 'F' }
+        {
+      id: 't2', type: 'dragmatch', num: 2, label: 'What can go wrong', sub: 'drag and drop',
+      title: 'Six things that ruin a day',
+      rubric: 'Drag each phrase onto its meaning, or tap the phrase and then tap the meaning. Tap a placed phrase to send it back.',
+      pairs: [
+        { w: 'have an argument', d: 'to quarrel with someone',
+          why: 'You <i>have</i> arguments and accidents: the things that happen to you.' },
+        { w: 'get stuck in traffic', d: 'to be held in one place and unable to move',
+          why: 'Get carries the change from moving to not moving.' },
+        { w: 'miss the bus', d: 'to arrive too late for something that leaves at a fixed time',
+          why: 'Also miss a flight, miss a train.' },
+        { w: 'be late for work', d: 'to arrive after the time you were supposed to',
+          why: 'Late takes <i>for</i>: late for work, late for a meeting.' },
+        { w: 'get sick', d: 'to become ill',
+          why: 'Get again, carrying the change from well to unwell.' },
+        { w: 'break something', d: 'to damage an object so it stops working',
+          why: 'Three things happen to objects: you lose them, break them or forget them.' }
       ],
-      items: [
-        { l: 'A', word: 'have', a: 'p1',
-          s: 'They <b>had</b> <u>an argument</u> on the way to the airport and did not speak for the whole flight.',
-          gloss: 'used for arguments and accidents, the things that happen to you rather than things you do on purpose' },
-        { l: 'B', word: 'get', a: 'p2',
-          s: 'We <b>got</b> <u>stuck in a traffic jam</u> on the bridge and sat there for forty minutes.',
-          gloss: 'to become unable to move, held in one place by something' },
-        { l: 'C', word: 'miss', a: 'p3',
-          s: 'She <b>missed</b> <u>the bus</u> by about ten seconds and watched it pull away.',
-          gloss: 'to arrive too late for something that leaves at a fixed time' },
-        { l: 'D', word: 'be late', a: 'p4',
-          s: 'He <b>was late</b> <u>for work</u> three times last week and his manager noticed.',
-          gloss: 'to arrive after the time you were supposed to' },
-        { l: 'E', word: 'get', a: 'p5',
-          s: 'I <b>got</b> <u>sick</u> the day before the holiday and spent the week in bed.',
-          gloss: 'to become ill, with get carrying the change from well to unwell' },
-        { l: 'F', word: 'lose / break / forget', a: 'p6',
-          s: 'In one morning she <b>lost</b> her keys, <b>broke</b> a glass and <b>forgot</b> <u>her lunch</u>.',
-          gloss: 'the three things that happen to objects: it goes missing, it stops working, or it stays behind' }
-      ],
-      ipa: [['have', '/hæv/'], ['get', '/ɡet/'], ['miss', '/mɪs/'], ['be late', '/bi leɪt/'],
-            ['lose', '/luːz/'], ['break', '/breɪk/'], ['forget', '/fəˈɡet/']],
-      follow: 'Notice that <b>get</b> turns up twice, with two different meanings. That is normal for get, and worth pointing out early.'
+      ipa: [['argument', '/ˈɑːɡjumənt/'], ['traffic', '/ˈtræfɪk/'], ['miss', '/mɪs/'],
+            ['late', '/leɪt/'], ['sick', '/sɪk/'], ['break', '/breɪk/']],
+      follow: 'Notice that <b>get</b> turns up twice with two different meanings. That is normal for get, and worth pointing out early.'
     },
 
-    /* --------------------------------------------------------------- 3 */
     {
       id: 't3', type: 'discuss', num: 3, label: 'Ever happened?', sub: 'speaking',
       title: 'In pairs, ask each other',
@@ -168,39 +153,32 @@ window.TTL_LESSONS.push({
     },
 
     /* --------------------------------------------------------------- 7 */
-    {
-      id: 't7', type: 'match', num: 7, label: 'How it feels', sub: 'vocabulary',
-      title: 'Match the adjective to its meaning',
-      rubric: 'Choose a meaning and press Check on that line, or check the whole set at the bottom. A wrong line stays open, so you can try again.',
-      phrases: [
-        { id: 'q1', text: 'having strong feelings about something you dislike very much', defines: 'angry',      inSentence: 'A' },
-        { id: 'q2', text: 'slightly angry',                                              defines: 'annoyed',    inSentence: 'B' },
-        { id: 'q3', text: 'feeling disappointed, because you cannot do what you want',   defines: 'frustrated', inSentence: 'C' },
-        { id: 'q4', text: 'worried and nervous',                                         defines: 'stressed',   inSentence: 'D' },
-        { id: 'q5', text: 'very tired',                                                  defines: 'exhausted',  inSentence: 'E' }
-      ],
+        {
+      id: 't7', type: 'guessfirst', num: 7, label: 'How it feels', sub: 'guess first',
+      title: 'Five feelings. What do they mean?',
+      rubric: 'Read each sentence and write what you think the word in bold means, in your own words. Only then open the definitions and compare. All five are close to each other, so the differences matter.',
+      prompt: 'What I think they mean',
+      placeholder: 'angry = …',
       items: [
-        { l: 'A', word: 'angry', a: 'q1',
-          s: 'He was <b>angry</b> about the way he had been treated and said so.',
-          gloss: 'the strong one of the five, and the one people apologise for afterwards' },
-        { l: 'B', word: 'annoyed', a: 'q2',
+        { w: 'angry', ipa: '/ˈæŋɡri/',
+          s: 'He was <b>angry</b> about the way he had been treated, and said so.',
+          d: 'having strong feelings about something you dislike very much' },
+        { w: 'annoyed', ipa: '/əˈnɔɪd/',
           s: 'She was <b>annoyed</b> that the train was late again, but it did not ruin her morning.',
-          gloss: 'mild and short-lived, the everyday version of angry' },
-        { l: 'C', word: 'frustrated', a: 'q3',
+          d: 'slightly angry; the everyday, short-lived version' },
+        { w: 'frustrated', ipa: '/frʌˈstreɪtɪd/',
           s: 'After the third failed attempt he was <b>frustrated</b> and wanted to stop.',
-          gloss: 'what you feel when something blocks you, not when someone wrongs you' },
-        { l: 'D', word: 'stressed', a: 'q4',
+          d: 'feeling disappointed because something is blocking you from doing what you want' },
+        { w: 'stressed', ipa: '/strest/',
           s: 'She gets <b>stressed</b> in the week before an exam and sleeps badly.',
-          gloss: 'about pressure and worry rather than anger' },
-        { l: 'E', word: 'exhausted', a: 'q5',
+          d: 'worried and nervous, usually because of pressure' },
+        { w: 'exhausted', ipa: '/ɪɡˈzɔːstɪd/',
           s: 'By the end of that day she was completely <b>exhausted</b>.',
-          gloss: 'stronger than tired, with nothing left' }
+          d: 'very tired, with nothing left' }
       ],
-      ipa: [['angry', '/ˈæŋɡri/'], ['annoyed', '/əˈnɔɪd/'], ['frustrated', '/frʌˈstreɪtɪd/'],
-            ['stressed', '/strest/'], ['exhausted', '/ɪɡˈzɔːstɪd/']]
+      follow: 'Three of these are about anger at different strengths, one is about pressure and one is about tiredness. Sorting them that way is easier than learning five separately.'
     },
 
-    /* --------------------------------------------------------------- 8 */
     {
       id: 't8', type: 'discuss', num: 8, label: 'How would you feel?', sub: 'speaking',
       title: 'Take each one and say how you would feel, and why',

@@ -119,6 +119,26 @@
         }).join('') + '</tbody></table>';
     }).join('');
   };
+  KEY.guessfirst = function (t) {
+    return '<table class="rtable"><tbody>' + t.items.map(function (it) {
+      return '<tr><td><b>' + esc(it.w) + '</b>' + (it.ipa ? ' <span class="dim">' + esc(it.ipa) + '</span>' : '') +
+        '</td><td>' + esc(it.d) + '</td><td class="ex">' + plain(it.s) + '</td></tr>';
+    }).join('') + '</tbody></table>' +
+      '<p class="k-note">Learners write their guesses before the definitions are revealed. ' +
+      'The definitions are on the learner handout for comparison.</p>' +
+      (t.follow ? '<p class="k-note">Follow-up: ' + esc(t.follow) + '</p>' : '');
+  };
+
+  KEY.dragmatch = function (t) {
+    return '<table class="rtable"><tbody>' + t.pairs.map(function (pr, j) {
+      return '<tr><td>' + String.fromCharCode(97 + j) + ' &middot; <b>' + esc(pr.w) + '</b></td>' +
+        '<td>' + esc(pr.d) + '</td><td class="ex">' + esc(pr.why || '') + '</td></tr>';
+    }).join('') + '</tbody></table>' +
+      (t.ipa ? '<p class="k-note"><b>Pronunciation:</b> ' + t.ipa.map(function (x) {
+        return esc(x[0]) + ' ' + esc(x[1]); }).join(' &middot; ') + '</p>' : '') +
+      (t.follow ? '<p class="k-note">Follow-up: ' + esc(t.follow) + '</p>' : '');
+  };
+
   KEY.vocab = function (t) {
     return '<p class="k-note">' + t.entries.map(function (e) { return esc(e.w); }).join(' &middot; ') + '</p>';
   };

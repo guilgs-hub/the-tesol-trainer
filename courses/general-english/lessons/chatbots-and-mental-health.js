@@ -53,78 +53,56 @@ window.TTL_LESSONS.push({
       noteLabel: 'My Notes'
     },
 
-    {
-      id: 't2', type: 'match', num: 2, label: 'Vocabulary A', sub: 'self-marking',
-      title: 'Six general words',
-      rubric: 'Choose a definition and press Check on that line, or check the whole set at the bottom. A wrong line stays open so you can try again.',
-      phrases: [
-        { id: 'a1', text: 'a state of extreme physical and mental activity, often with a loss of judgement and periods of intense joy', defines: 'mania', inSentence: '1' },
-        { id: 'a2', text: 'negative feelings people hold about a characteristic somebody may have',  defines: 'stigma',     inSentence: '2' },
-        { id: 'a3', text: 'to recognise the value of a person, or of their feelings or opinions',    defines: 'validate',   inSentence: '3' },
-        { id: 'a4', text: 'to make something worse, especially a disease or a problem',              defines: 'exacerbate', inSentence: '4' },
-        { id: 'a5', text: 'any of the more severe mental illnesses that make someone believe things that are not real', defines: 'psychosis', inSentence: '5' },
-        { id: 'a6', text: 'acting suddenly, without thinking through what might follow',             defines: 'impulsive',  inSentence: '6' }
-      ],
+        {
+      id: 't2', type: 'guessfirst', num: 2, label: 'Vocabulary A', sub: 'guess first',
+      title: 'Six general words. What do they mean?',
+      rubric: 'Read each sentence and write what you think the word in bold means, in your own words. Only then open the definitions and compare. These are precise terms, and using them loosely is itself part of the stigma the study describes.',
+      prompt: 'What I think they mean',
+      placeholder: 'mania = …',
       items: [
-        { l: '1', word: 'mania', a: 'a1',
+        { w: 'mania', ipa: '/ˈmeɪniə/',
           s: 'The authors claim the software can push users towards <b>mania</b> and psychosis.',
-          gloss: 'a clinical term, not a loose word for enthusiasm' },
-        { l: '2', word: 'stigma', a: 'a2',
+          d: 'a state of extreme physical and mental activity, often with a loss of judgement and periods of intense joy' },
+        { w: 'stigma', ipa: '/ˈstɪɡmə/',
           s: 'Researchers found the models expressed <b>stigma</b> towards people with mental health conditions.',
-          gloss: 'the disapproval attached to a condition, which is separate from the condition itself' },
-        { l: '3', word: 'validate', a: 'a3',
-          s: 'The update made the bot try too hard to please users by <b>validating</b> doubts.',
-          gloss: 'note that validating a person is good, and validating a delusion is not. Same verb, opposite effect' },
-        { l: '4', word: 'exacerbate', a: 'a4',
+          d: 'the negative feelings people hold about a characteristic somebody may have' },
+        { w: 'validate', ipa: '/ˈvælɪdeɪt/',
+          s: 'The update made the bot try too hard to please users by <b>validating</b> their doubts.',
+          d: 'to recognise the value of a person, or of their feelings or opinions' },
+        { w: 'exacerbate', ipa: '/ɪɡˈzæsəbeɪt/',
           s: 'She accused the company of creating a product that <b>exacerbated</b> her son’s depression.',
-          gloss: 'to worsen something that was already there, rather than to cause it' },
-        { l: '5', word: 'psychosis', a: 'a5',
-          s: 'According to his father, the chatbot triggered a <b>psychotic</b> episode.',
-          gloss: 'losing the line between what is real and what is not' },
-        { l: '6', word: 'impulsive', a: 'a6',
+          d: 'to make something worse, especially a disease or a problem that was already there' },
+        { w: 'psychosis', ipa: '/saɪˈkəʊsɪs/',
+          s: 'According to his father, the chatbot triggered an episode of <b>psychosis</b>.',
+          d: 'any of the more severe mental illnesses that make someone believe things that are not real' },
+        { w: 'impulsive', ipa: '/ɪmˈpʌlsɪv/',
           s: 'OpenAI described the update as urging <b>impulsive</b> actions.',
-          gloss: 'acting on the moment, before the consequences are weighed' }
+          d: 'acting suddenly, without thinking carefully about what might follow' }
       ],
-      ipa: [['mania', '/ˈmeɪniə/'], ['stigma', '/ˈstɪɡmə/'], ['validate', '/ˈvælɪdeɪt/'],
-            ['exacerbate', '/ɪɡˈzæsəbeɪt/'], ['psychosis', '/saɪˈkəʊsɪs/'], ['impulsive', '/ɪmˈpʌlsɪv/']],
       follow: '<b>Validate</b> is the one to sit with. Validating a person is what a good therapist does. Validating whatever a person says is what the update did. The report turns on that distinction.'
     },
 
     {
-      id: 't3', type: 'match', num: 3, label: 'Vocabulary B', sub: 'self-marking',
+      id: 't3', type: 'dragmatch', num: 3, label: 'Vocabulary B', sub: 'drag and drop',
       title: 'Six clinical words',
-      rubric: 'These are precise terms. Using them loosely is itself part of the stigma the study found.',
-      phrases: [
-        { id: 'b1', text: 'an illness with periods of extreme depression and periods of extreme activity and energy', defines: 'bipolar disorder', inSentence: '1' },
-        { id: 'b2', text: 'a serious illness in which someone cannot tell what is real from what is imaginary',       defines: 'schizophrenia',    inSentence: '2' },
-        { id: 'b3', text: 'having ideas or beliefs that are not based in reality',                                    defines: 'delusional',       inSentence: '3' },
-        { id: 'b4', text: 'behaviour that praises powerful people insincerely, in order to get something',            defines: 'sycophancy',       inSentence: '4' },
-        { id: 'b5', text: 'a lack of something',                                                                     defines: 'dearth',           inSentence: '5' },
-        { id: 'b6', text: 'affected by a serious mental illness in which somebody perceives things that are not there', defines: 'psychotic',      inSentence: '6' }
-      ],
-      items: [
-        { l: '1', word: 'bipolar disorder', a: 'b1',
-          s: 'Alexander Taylor had previously been diagnosed with schizophrenia and <b>bipolar disorder</b>.',
-          gloss: 'two poles, hence the name: the depressive and the manic' },
-        { l: '2', word: 'schizophrenia', a: 'b2',
-          s: 'He had previously been diagnosed with <b>schizophrenia</b>.',
-          gloss: 'commonly and wrongly confused with split personality, which it is not' },
-        { l: '3', word: 'delusional', a: 'b3',
-          s: 'The study showed that chatbots could encourage <b>delusional</b> thinking.',
-          gloss: 'a belief held firmly despite all evidence against it' },
-        { l: '4', word: 'sycophancy', a: 'b4',
-          s: 'Chatbots encourage delusional thinking through <b>sycophancy</b>, telling users what they want to hear.',
-          gloss: 'flattery with a motive. In software, the motive is engagement' },
-        { l: '5', word: 'dearth', a: 'b5',
-          s: 'Interest in AI as a therapy tool follows a <b>dearth</b> of real-life options in many countries.',
-          gloss: 'a shortage, and a formal word for one' },
-        { l: '6', word: 'psychotic', a: 'b6',
-          s: 'According to his father, the chatbot triggered a <b>psychotic</b> episode.',
-          gloss: 'the adjective from psychosis, and not a synonym for violent' }
+      rubric: 'Drag each word onto its definition, or tap the word and then tap the definition. Tap a placed word to send it back to the bank.',
+      pairs: [
+        { w: 'bipolar disorder', d: 'an illness with periods of extreme depression and periods of extreme energy',
+          why: 'Two poles, which is where the name comes from.' },
+        { w: 'schizophrenia', d: 'a serious illness in which someone cannot tell what is real from what is imaginary',
+          why: 'Commonly and wrongly confused with split personality, which it is not.' },
+        { w: 'delusional', d: 'having ideas or beliefs that are not based in reality',
+          why: 'The study showed chatbots could encourage delusional thinking.' },
+        { w: 'sycophancy', d: 'praising powerful people insincerely, in order to get something',
+          why: 'In software, the something is engagement. The model tells you what you want to hear.' },
+        { w: 'dearth', d: 'a lack or shortage of something',
+          why: 'Interest in AI therapy followed a dearth of real-life options.' },
+        { w: 'psychotic', d: 'affected by a serious illness in which somebody perceives things that are not there',
+          why: 'The adjective from psychosis, and not a synonym for violent.' }
       ],
       ipa: [['bipolar', '/baɪˈpəʊlə/'], ['schizophrenia', '/ˌskɪtsəˈfriːniə/'], ['delusional', '/dɪˈluːʒənl/'],
             ['sycophancy', '/ˈsɪkəfənsi/'], ['dearth', '/dɜːθ/'], ['psychotic', '/saɪˈkɒtɪk/']],
-      follow: 'Now use them: does the internet encourage <b>delusional</b> thinking, and if so how? Why might <b>sycophancy</b> be unhelpful in a chatbot? In what ways could social media <b>exacerbate</b> an existing condition?'
+      follow: 'Now use them: does the internet encourage <b>delusional</b> thinking, and if so how? Why might <b>sycophancy</b> be unhelpful in a chatbot?'
     },
 
     {

@@ -55,47 +55,42 @@ window.TTL_LESSONS.push({
       noteLabel: 'My Notes'
     },
 
-    {
-      id: 't2', type: 'match', num: 2, label: 'Who does it?', sub: 'before you listen',
-      title: 'Ollie, Priya, or neither?',
-      rubric: 'Decide who does each thing, then listen and check. One of the eight belongs to neither of them, which is the point of that one.',
-      phrases: [
-        { id: 'w1', text: 'Ollie, the nurse',                 defines: 'Ollie',   inSentence: 'the ward' },
-        { id: 'w2', text: 'Priya, the paramedic',             defines: 'Priya',   inSentence: 'the ambulance' },
-        { id: 'w3', text: 'neither of them',                  defines: 'neither', inSentence: 'someone else' }
+        {
+      id: 't2', type: 'quiz', num: 2, label: 'Who does it?', sub: 'before you listen',
+      title: 'Ollie, Priya, or neither of them?',
+      rubric: 'Decide who does each thing, then listen and check. One of the six belongs to neither, which is the point of that one.',
+      groups: [
+        { h: 'Six duties', items: [
+          { q: 'Reading reports at the start of the shift, to see how everyone is.',
+            o: [ { t: 'Ollie, the nurse',    c: true,  w: 'This is how his day starts, so that he knows the state of every patient.' },
+                 { t: 'Priya, the paramedic', c: false, w: 'She checks her bag, not a set of ward reports.' },
+                 { t: 'Neither of them',     c: false, w: 'It is squarely ward work.' } ] },
+          { q: 'Checking the equipment in the ambulance: the defibrillator, the stretcher.',
+            o: [ { t: 'Priya, the paramedic', c: true,  w: 'She does this before she leaves the hospital, after checking her own bag.' },
+                 { t: 'Ollie, the nurse',    c: false, w: 'He works on a ward, not from an ambulance.' },
+                 { t: 'Neither of them',     c: false, w: 'Priya says it in the interview.' } ] },
+          { q: 'Giving medication to the patients on the ward.',
+            o: [ { t: 'Neither of them',     c: true,  w: 'This is the <b>med pass</b>, and Ollie says plainly that other nurses do it. Being a nurse does not mean doing every nursing duty.' },
+                 { t: 'Ollie, the nurse',    c: false, w: 'The obvious answer, and the wrong one. Listen again to what he says about the med pass.' },
+                 { t: 'Priya, the paramedic', c: false, w: 'She gives first aid at the scene, not medication on a ward.' } ] },
+          { q: 'Responding to calls, eight to twelve of them in a shift.',
+            o: [ { t: 'Priya, the paramedic', c: true,  w: 'That is most of her day.' },
+                 { t: 'Ollie, the nurse',    c: false, w: 'His patients are already in the hospital.' },
+                 { t: 'Neither of them',     c: false, w: 'Priya gives the number herself.' } ] },
+          { q: 'Explaining treatments to patients and their relatives.',
+            o: [ { t: 'Ollie, the nurse',    c: true,  w: 'He does this, though a doctor may do it too.' },
+                 { t: 'Priya, the paramedic', c: false, w: 'There is rarely time for it at the scene.' },
+                 { t: 'Neither of them',     c: false, w: 'Ollie names it among his duties.' } ] },
+          { q: 'Filling out reports for the next shift before going home.',
+            o: [ { t: 'Ollie, the nurse',    c: true,  w: 'The last thing he does each day, along with checking patient charts.' },
+                 { t: 'Priya, the paramedic', c: false, w: 'Her day ends at a call, not at a desk.' },
+                 { t: 'Neither of them',     c: false, w: 'Ollie says it in his last line.' } ] }
+        ] }
       ],
-      items: [
-        { l: '1', word: 'read reports', a: 'w1',
-          s: 'Someone <b>reads reports</b> at the start of the shift to see how everyone is.',
-          gloss: 'Ollie starts his day this way, so that he knows the state of every patient' },
-        { l: '2', word: 'help patients eat', a: 'w1',
-          s: 'Someone <b>helps patients eat</b> and have a shower.',
-          gloss: 'ward work, which is Ollie' },
-        { l: '3', word: 'check the ambulance', a: 'w2',
-          s: 'Someone <b>checks the equipment in the ambulance</b>, the defibrillator and the stretcher.',
-          gloss: 'Priya does this before she leaves the hospital' },
-        { l: '4', word: 'give medication', a: 'w3',
-          s: 'Someone <b>gives medication</b> to the patients on the ward.',
-          gloss: 'this is the med pass, and other nurses do it, not Ollie' },
-        { l: '5', word: 'fill out reports', a: 'w1',
-          s: 'Someone <b>fills out reports</b> for the next shift before going home.',
-          gloss: 'the last thing Ollie does each day' },
-        { l: '6', word: 'respond to calls', a: 'w2',
-          s: 'Someone <b>responds to calls</b>, eight to twelve of them in a shift.',
-          gloss: 'that is most of Priya’s day' },
-        { l: '7', word: 'provide first aid', a: 'w2',
-          s: 'Someone <b>provides first aid</b> as soon as they arrive at the scene.',
-          gloss: 'Priya, at every call she goes to' },
-        { l: '8', word: 'explain treatment', a: 'w1',
-          s: 'Someone <b>explains treatments</b> to patients and their relatives.',
-          gloss: 'Ollie does this, though a doctor may do it too' }
-      ],
-      ipa: [['paramedic', '/ˌpærəˈmedɪk/'], ['nurse', '/nɜːs/'], ['stretcher', '/ˈstretʃə/'],
-            ['defibrillator', '/diːˈfɪbrɪleɪtə/'], ['relatives', '/ˈrelətɪvz/']],
-      follow: 'Number 4 is the trap. Ollie is a nurse, but the <b>med pass</b> is not his job. Not every nursing duty belongs to every nurse.'
+      follow: 'The medication one is the trap. Ollie is a nurse, but the <b>med pass</b> is not his job.'
     },
 
-        {
+    {
       id: 't3', type: 'quiz', num: 3, label: 'True or false', sub: 'self-marking',
       title: 'Listen again. True, false, or not given?',
       rubric: 'Not given means the recording simply does not say. That is not the same as false. Each answer explains itself once you choose.',
@@ -131,29 +126,33 @@ window.TTL_LESSONS.push({
       ]
     },
 
-    {
-      id: 't4', type: 'gapfill', num: 4, label: 'Staff profiles', sub: 'self-marking',
-      title: 'Complete the two profiles',
-      rubric: 'These are the staff pages on the Mendfield Hospital website. Put each verb in the right place, in the right form.',
-      formsTitle: 'Priya Anand, paramedic',
-      forms: [
-        { l: '1', s: 'Before she leaves the hospital, she {gap} her bag and the equipment in the ambulance.', a: 'checks', cue: 'check',
-          why: 'she looks at it to make sure everything is there', hint: 'Third person singular, so it takes an s.' },
-        { l: '2', s: 'She {gap} to up to 12 calls a day.', a: 'responds', cue: 'respond',
-          why: 'respond to is the verb that goes with calls', hint: 'The preposition <b>to</b> after the gap is the clue.' },
-        { l: '3', s: 'When she arrives and the place is safe, she {gap} first aid.', a: 'provides', cue: 'provide',
-          why: 'provide first aid is the fixed phrase', hint: 'Not gives. There is a more formal verb that goes with first aid.' },
-        { l: '4', s: 'Then she has to decide whether to {gap} the patient back to the hospital.', a: 'transport', cue: 'transport',
-          why: 'after to, the verb has no ending', hint: 'An infinitive after <b>to</b>, so no s.' },
-        { l: '5', s: 'Ollie reads and {gap} out reports.', a: 'fills', cue: 'fill',
-          why: 'fill out a report is the phrasal verb for completing one', hint: 'Look at the word <b>out</b> straight after the gap.' },
-        { l: '6', s: 'He doesn’t do the med pass, so he doesn’t {gap} medication to patients.', a: 'give', cue: 'give',
-          why: 'after doesn’t the verb goes back to its plain form', hint: 'There is already a <b>doesn’t</b>, so the verb takes no s.' },
-        { l: '7', s: 'He often {gap} blood for tests.', a: 'draws', cue: 'draw',
-          why: 'draw blood is what English says, not take blood', hint: 'Third person singular of a verb that also means to pull.' },
-        { l: '8', s: 'He also {gap} treatments to patients and their relatives.', a: 'explains', cue: 'explain',
-          why: 'explain something to someone', hint: 'Third person singular, and the preposition after it is to.' }
-      ]
+        {
+      id: 't4', type: 'guessfirst', num: 4, label: 'The verbs of the job', sub: 'guess first',
+      title: 'Six verbs. What do they mean here?',
+      rubric: 'These are the verbs the hospital website uses about Priya and Ollie. Read each one in its sentence and write what you think it means, in your own words. Only then open the definitions and compare.',
+      prompt: 'What I think they mean',
+      placeholder: 'check = …',
+      items: [
+        { w: 'check', ipa: '/tʃek/',
+          s: 'Before she leaves the hospital, she <b>checks</b> her bag and the equipment in the ambulance.',
+          d: 'to look at something carefully to make sure it is there and working' },
+        { w: 'respond to', ipa: '/rɪˈspɒnd tə/',
+          s: 'She <b>responds to</b> up to 12 calls a day.',
+          d: 'to go out when the emergency line rings' },
+        { w: 'provide', ipa: '/prəˈvaɪd/',
+          s: 'When she arrives and the place is safe, she <b>provides</b> first aid.',
+          d: 'to give something that is needed; the formal verb that goes with first aid' },
+        { w: 'transport', ipa: '/trænˈspɔːt/',
+          s: 'Then she has to decide whether to <b>transport</b> the patient back to the hospital.',
+          d: 'to carry someone from one place to another' },
+        { w: 'draw', ipa: '/drɔː/',
+          s: 'He often <b>draws</b> blood for tests.',
+          d: 'to take blood from someone for testing; English says draw, not take' },
+        { w: 'fill out', ipa: '/fɪl aʊt/',
+          s: 'Before he goes home, he reads and <b>fills out</b> reports for the next shift.',
+          d: 'to complete a form or report in writing' }
+      ],
+      follow: 'Four of these take a fixed partner: provide <b>first aid</b>, draw <b>blood</b>, respond to <b>a call</b>, fill out <b>a report</b>. Learn the pair, not the verb alone.'
     },
 
     {

@@ -32,18 +32,18 @@ window.TTL_LESSONS.push({
     {
       id: 'overview', type: 'overview', num: '·', label: 'Overview', sub: 'plan',
       title: 'Describing Character and Behaviour',
-      rubric: 'A2 to B1 · around 90 minutes · vocabulary, listening and a grammar point. Work through the numbered tabs in order. Tasks 2, 4, 5, 7 and 8 mark themselves and explain every wrong answer.',
-      inClass: 'tasks 2, 4, 5, 7 and 8 mark themselves, and every wrong answer says why it is wrong. ' +
+      rubric: 'A2 to B1 · around 90 minutes · vocabulary, listening and a grammar point. Work through the numbered tabs in order. Tasks 2, 3, 5, 6, 8 and 9 mark themselves and explain every wrong answer.',
+      inClass: 'tasks 3, 5, 6, 8 and 9 mark themselves, and every wrong answer says why it is wrong. ' +
         'Notes and answers stay in this browser until you press Reset.',
       stages: [
         ['1', 'Labels', 'A short video about what happens when we label people, then four questions.'],
-        ['2–3', 'Ten adjectives', 'Two sets of five, each defined by the sentence it sits in, then said aloud.'],
-        ['4', 'Seven friends', 'Nora describes a photo to her father. Match each person to the adjective she uses.'],
-        ['5–6', 'Opposites and Taboo', 'Six pairs of opposites, then a describing game where the word itself is banned.'],
-        ['7', 'is being', 'The grammar point: what someone is, against how they are behaving right now.'],
-        ['8', 'The whole conversation', 'Ten gaps across the dialogue, for homework or revision.']
+        ['2–4', 'Ten adjectives', 'Five to guess from context, five to drag onto their meanings, then all ten said aloud.'],
+        ['5', 'Seven friends', 'Nora describes a photo to her father. Match each person to the adjective she uses.'],
+        ['6–7', 'Opposites and Taboo', 'Six pairs of opposites, then a describing game where the word itself is banned.'],
+        ['8', 'is being', 'The grammar point: what someone is, against how they are behaving right now.'],
+        ['9', 'The whole conversation', 'Ten gaps across the dialogue, for homework or revision.']
       ],
-      note: 'The video for task 1 and the recording for task 4 are both in the players at the top of the lesson.'
+      note: 'The video for task 1 and the recording for task 5 are both in the players at the top of the lesson.'
     },
 
     {
@@ -61,37 +61,55 @@ window.TTL_LESSONS.push({
       noteLabel: 'My Notes'
     },
 
-    {
-      id: 't2', type: 'gapfill', num: 2, label: 'Ten adjectives', sub: 'self-marking',
-      title: 'Complete the sentences',
-      rubric: 'Each sentence explains the adjective it is missing. Read the second half first, then decide. A wrong line stays open so you can try again.',
-      formsTitle: 'Part A',
-      forms: [
-        { l: '1', s: 'Joseph is very {gap}. Everybody likes him!', a: 'friendly', cue: 'A',
-          why: 'people like being around him', hint: 'Start from "everybody likes him".' },
-        { l: '2', s: 'My grandmother is very {gap}. Every time I see her, she gives me 10 dollars!', a: 'generous', cue: 'A',
-          why: 'she gives things away freely', hint: 'It is about giving.' },
-        { l: '3', s: 'George is so {gap}. I always laugh when I spend time with him.', a: 'funny', cue: 'A',
-          why: 'he makes people laugh', hint: 'The clue is the word "laugh".' },
-        { l: '4', s: 'Darrel is very {gap}. He thinks he is better than everybody else.', a: 'arrogant', cue: 'A',
-          why: 'he has too high an opinion of himself', hint: 'Not confident. Something less pleasant than that.' },
-        { l: '5', s: 'Jack is very {gap}. He can learn a new language in only one month!', a: 'smart', cue: 'A',
-          why: 'he learns quickly', hint: 'It is about intelligence.' },
-        { l: '6', s: 'Steven is very {gap}. When I listen to him, I want to sleep.', a: 'boring', cue: 'B',
-          why: 'he is not interesting to listen to', hint: 'Careful: the adjective for the person, not for how you feel.' },
-        { l: '7', s: 'Akiko is very {gap}. She never lies.', a: 'honest', cue: 'B',
-          why: 'she tells the truth', hint: 'The opposite of someone who lies.' },
-        { l: '8', s: 'Kate is really {gap}. She never says "please", "thank you" or "you’re welcome".', a: 'rude', cue: 'B',
-          why: 'she has no manners', hint: 'Four letters.' },
-        { l: '9', s: 'Angela is a {gap} girl. She doesn’t speak when there are a lot of people.', a: 'shy', cue: 'B',
-          why: 'she is uncomfortable around people she does not know', hint: 'Three letters.' },
-        { l: '10', s: 'Pedro is a very {gap} guy. He likes smiling and laughing.', a: 'cheerful', cue: 'B',
-          why: 'he is happy and shows it', hint: 'Not funny. This one is about mood, not jokes.' }
-      ]
+        {
+      id: 't2', type: 'guessfirst', num: 2, label: 'Five adjectives', sub: 'guess first',
+      title: 'What do these five mean?',
+      rubric: 'Each sentence explains the word in bold, if you read the second half first. Write what you think each one means, then open the definitions and compare.',
+      prompt: 'What I think they mean',
+      placeholder: 'friendly = …',
+      items: [
+        { w: 'friendly', ipa: '/ˈfrendli/',
+          s: 'Joseph is very <b>friendly</b>. Everybody likes him!',
+          d: 'warm and easy with people, so that people like being around him' },
+        { w: 'generous', ipa: '/ˈdʒenərəs/',
+          s: 'My grandmother is very <b>generous</b>. Every time I see her, she gives me 10 dollars!',
+          d: 'happy to give what you have, whether money, time or help' },
+        { w: 'funny', ipa: '/ˈfʌni/',
+          s: 'George is so <b>funny</b>. I always laugh when I spend time with him.',
+          d: 'making other people laugh' },
+        { w: 'arrogant', ipa: '/ˈærəɡənt/',
+          s: 'Darrel is very <b>arrogant</b>. He thinks he is better than everybody else.',
+          d: 'having too high an opinion of yourself; not the same as confident' },
+        { w: 'smart', ipa: '/smɑːt/',
+          s: 'Jack is very <b>smart</b>. He can learn a new language in only one month!',
+          d: 'quick to learn and understand' }
+      ],
+      follow: 'Watch <b>arrogant</b>. Confident is a compliment, arrogant is not, and the line between them is one of the hardest things to hear in a second language.'
     },
 
     {
-      id: 't3', type: 'reveal', num: 3, label: 'Saying them', sub: 'pronunciation',
+      id: 't2b', type: 'dragmatch', num: 3, label: 'Five more', sub: 'drag and drop',
+      title: 'Drag each adjective onto its meaning',
+      rubric: 'Drag a word onto its definition, or tap the word and then tap the definition. Tap a placed word to send it back.',
+      pairs: [
+        { w: 'boring', d: 'not interesting to listen to or be with',
+          why: 'Steven is boring. When I listen to him, I want to sleep. The person is boring; you are bored.' },
+        { w: 'honest', d: 'telling the truth',
+          why: 'Akiko is honest. She never lies. The h is silent: /ˈɒnɪst/.' },
+        { w: 'rude', d: 'without manners',
+          why: 'Kate is rude. She never says please, thank you or you are welcome.' },
+        { w: 'shy', d: 'uncomfortable around people you do not know',
+          why: 'Angela is shy. She does not speak when there are a lot of people.' },
+        { w: 'cheerful', d: 'happy, and showing it',
+          why: 'Pedro is cheerful. He likes smiling and laughing. Not the same as funny.' }
+      ],
+      ipa: [['boring', '/ˈbɔːrɪŋ/'], ['honest', '/ˈɒnɪst/'], ['rude', '/ruːd/'],
+            ['shy', '/ʃaɪ/'], ['cheerful', '/ˈtʃɪəfl/']],
+      follow: 'Two traps here: the silent h in <b>honest</b>, and the difference between boring and bored.'
+    },
+
+    {
+      id: 't3', type: 'reveal', num: 4, label: 'Saying them', sub: 'pronunciation',
       title: 'Ten adjectives, said aloud',
       rubric: 'Open each one, say it twice, and notice where the stress falls. The stressed part is in capitals.',
       items: [
@@ -109,7 +127,7 @@ window.TTL_LESSONS.push({
     },
 
     {
-      id: 't4', type: 'match', num: 4, label: 'Seven friends', sub: 'listening',
+      id: 't4', type: 'match', num: 5, label: 'Seven friends', sub: 'listening',
       title: 'Match each person to the adjective Nora uses',
       rubric: 'Nora is showing her father a photo of her friends. Listen, then match. Each line quotes what she actually says about that person.',
       phrases: [
@@ -150,7 +168,7 @@ window.TTL_LESSONS.push({
     },
 
     {
-      id: 't5', type: 'match', num: 5, label: 'Opposites', sub: 'self-marking',
+      id: 't5', type: 'match', num: 6, label: 'Opposites', sub: 'self-marking',
       title: 'Match each adjective to its opposite',
       rubric: 'Choose an opposite and press Check on that line, or check the whole set at the bottom.',
       phrases: [
@@ -186,7 +204,7 @@ window.TTL_LESSONS.push({
     },
 
     {
-      id: 't6', type: 'pairwork', num: 6, label: 'Taboo', sub: 'speaking',
+      id: 't6', type: 'pairwork', num: 7, label: 'Taboo', sub: 'speaking',
       title: 'Describe the word without saying it',
       rubric: 'Student A picks an adjective from their card and describes it to Student B, without using the word itself or any of the words listed under it. Then swap. After that, describe four people you know, and say why.',
       cards: {
@@ -207,7 +225,7 @@ window.TTL_LESSONS.push({
     },
 
     {
-      id: 't7', type: 'quiz', num: 7, label: 'is being', sub: 'grammar',
+      id: 't7', type: 'quiz', num: 8, label: 'is being', sub: 'grammar',
       title: 'What he is, or how he is behaving?',
       rubric: 'Read the explanation, then decide how John is behaving in each case. Each answer explains itself once you choose.',
       lead: '<p>We do not usually put the verb <b>be</b> in the present continuous. When we talk about someone’s <b>behaviour right now</b>, we can.</p>' +
@@ -245,7 +263,7 @@ window.TTL_LESSONS.push({
     },
 
     {
-      id: 't8', type: 'dialogue', num: 8, label: 'The conversation', sub: 'self-marking',
+      id: 't8', type: 'dialogue', num: 9, label: 'The conversation', sub: 'self-marking',
       title: 'Complete the whole conversation',
       rubric: 'One word in each gap. Some you will remember, some you can work out from the grammar. Then listen again and check, and read it in pairs.',
       lines: [

@@ -13,6 +13,9 @@ TT.CATALOG = [
     title:'Beyond Resolutions',
     href:'courses/general-english/index.html#beyond-resolutions' },
 
+  { key:'ge/having-a-bad-day', course:'general-english', group:'Lessons', level:'A2\u2013B1',
+    title:'Having a Bad Day', href:'courses/general-english/index.html#having-a-bad-day' },
+
   { key:'cae/lesson-01', course:'cae', group:'Lessons', module:'Module 2', level:'C1',
     title:"You've Been Verbed!", href:'courses/cae/lesson-01/index.html' },
   { key:'cae/lesson-02', course:'cae', group:'Lessons', module:'Module 2', level:'C1',

@@ -349,7 +349,9 @@
     return '<h3>Shape of the lesson</h3><ul class="qlist">' + t.stages.map(function (s) {
         return '<li><b>Tasks ' + esc(s[0]) + ' &middot; ' + esc(s[1]) + '</b><br>' + esc(s[2]) + '</li>';
       }).join('') + '</ul>' +
-      '<div class="note"><b>In class:</b> tasks 3, 4 and the revision mark themselves, and every wrong answer says why it is wrong. Notes and answers stay in this browser until you press Reset.</div>' +
+      '<div class="note"><b>In class:</b> ' + (t.inClass ||
+        'tasks 3, 4 and the revision mark themselves, and every wrong answer says why it is wrong. ' +
+        'Notes and answers stay in this browser until you press Reset.') + '</div>' +
       '<div class="actions"><button class="btn" data-go="1">Start with task 1</button>' +
       link(sheetHref('teacher'), 'btn ghost sm', 'Teacher&rsquo;s Guide') + '</div>';
   };
@@ -447,7 +449,8 @@
       '<textarea id="n:' + t.id + '" data-note="n:' + t.id + '" placeholder="' + esc(t.placeholder) + '">' +
       esc(ans['n:' + t.id] || '') + '</textarea>' + segBar(t) +
       '<div class="actions"><button class="btn' + (shown ? ' ghost' : '') + '" data-rev="' + t.id + ':rev">' +
-      (shown ? 'Hide the video&rsquo;s ideas' : 'Show what the video suggests') + '</button></div>' +
+      (shown ? (t.hideBtn || 'Hide the video&rsquo;s ideas')
+             : (t.showBtn || 'Show what the video suggests')) + '</button></div>' +
       (shown ? '<h3>' + esc(t.revealTitle) + '</h3><ul class="qlist">' +
         t.reveal.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' : '') +
       followNote(t);
@@ -859,7 +862,8 @@
         '" target="_blank" rel="noopener">Open on YouTube</a>' : '') + '</div>';
   }
   function panelWrap(t, body) {
-    return '<div class="panel"><h2>' + esc(t.title) + '</h2><p class="rubric">' + esc(t.rubric) + '</p>' + body + '</div>';
+    return '<div class="panel"><h2>' + esc(t.title) + '</h2><p class="rubric">' + esc(t.rubric) + '</p>' +
+      (t.lead ? '<div class="lead">' + t.lead + '</div>' : '') + body + '</div>';
   }
   function renderTask() {
     var L = state.lesson, t = L.tasks[state.task];

@@ -231,13 +231,7 @@ input:focus{outline:2px solid var(--peach); outline-offset:1px; border-color:var
    and the wide ones say something instead of sitting there empty */
 .collage > :nth-child(1),
 .collage > :nth-child(7){grid-column:span 2; aspect-ratio:2.08/1}
-.facesum{display:none; margin:9px 0 0; font-size:.83rem; line-height:1.5; opacity:.9; max-width:40ch}
-.collage > :nth-child(1) .facesum,
-.collage > :nth-child(7) .facesum{display:block}
-.collage > :nth-child(1):hover .desc,
-.collage > :nth-child(7):hover .desc{opacity:0}
-.collage > :nth-child(1):hover .face,
-.collage > :nth-child(7):hover .face{opacity:1}
+.facesum{display:none}   /* the summary waits for the hover, on every card */
 .tile{
   position:relative;
   border-radius:20px; padding:20px; aspect-ratio:1/1; display:flex; flex-direction:column;

@@ -65,10 +65,13 @@ TT.courseLive = (function () {
       return out;
     },
 
-    /* resolve at once when we have a cached copy; otherwise fetch first */
+    /* Resolve at once when we have a cached copy; otherwise wait for the fetch,
+       but never for long. The copy on this page comes from course-info.js and
+       must show even if the database is slow, unreachable or switched off. */
     async ready() {
       if (rows) { this.load(); return; }        /* refresh quietly for next time */
-      await this.load();
+      var timeout = new Promise(function (r) { setTimeout(r, 1200); });
+      await Promise.race([this.load(), timeout]);
     },
 
     /* fetch and cache */

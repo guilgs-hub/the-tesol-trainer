@@ -120,7 +120,7 @@ TT.INFO = {
   },
 
   'general-english': {
-    title: 'General English', kicker: 'Course', tone: 'teal',
+    title: 'General English', kicker: 'English', tone: 'teal',
     status: 'One to one or small groups · price on request',
     lead: 'English lessons built around what you actually need it for, from A2 to C2.',
     body: [
@@ -141,7 +141,7 @@ TT.INFO = {
   },
 
   'medical-english': {
-    title: 'Medical English', kicker: 'Course', tone: 'peach',
+    title: 'Medical English', kicker: 'English', tone: 'peach',
     status: 'One to one or small groups · price on request',
     lead: 'English for health professionals and students, B1 to C1 – the language of the consultation, not a glossary of diseases.',
     body: [

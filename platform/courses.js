@@ -1,12 +1,12 @@
 /* Every course on the platform. The slug must match the courses table. */
 window.TT = window.TT || {};
 TT.COURSES = [
-  { slug:'general-english', kind:'general-english', kindLabel:'Course', tone:'sage',
+  { slug:'general-english', kind:'general-english', kindLabel:'English', tone:'teal',
     title:'General English', range:'A2 to C2',
     summary:'Ready-to-use interactive lessons across the levels, each one built to be taught live.',
     href:'courses/general-english/index.html' },
 
-  { slug:'medical-english', kind:'general-english', kindLabel:'Course', tone:'peach',
+  { slug:'medical-english', kind:'general-english', kindLabel:'English', tone:'peach',
     title:'Medical English', range:'B1 to C1',
     summary:'English for health professionals and students: symptoms, treatment, consultations and the language of describing a case.',
     href:'' },
@@ -26,12 +26,12 @@ TT.COURSES = [
     summary:'Teaching Knowledge Test preparation across all modules, with the terminology and the question types you meet in the paper.',
     href:'' },
 
-  { slug:'delta-m1', kind:'delta', kindLabel:'Teacher Training', tone:'rust',
+  { slug:'delta-m1', kind:'delta', kindLabel:'Teacher Training', tone:'deep',
     title:'DELTA Module 1', range:'',
     summary:'Exam-focused work on language analysis, methodology and assessment, task by task.',
     href:'' },
 
-  { slug:'celta-ready', kind:'celta', kindLabel:'Teacher Training', tone:'aqua',
+  { slug:'celta-ready', kind:'celta', kindLabel:'Teacher Training', tone:'cream',
     title:'Get Ready for the CELTA', range:'',
     summary:'A survival guide for teachers about to start, or already in, their CELTA: from language awareness to written assignments.',
     href:'' }

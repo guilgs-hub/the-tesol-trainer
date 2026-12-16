@@ -121,7 +121,8 @@
   var courses = [], people = [], enrolments = [], overrides = {};
 
   var TONE = { sage: '#878f84', peach: '#e5a88b', terra: '#d16644', deep: '#244743',
-               gold: '#e6b370', rust: '#a55321', aqua: '#82bdc3' };
+               gold: '#e6b370', rust: '#a55321', aqua: '#82bdc3',
+               teal: '#35645e', cream: '#eedac2' };
   function dot(slug) {
     var c = (TT.COURSES || []).filter(function (x) { return x.slug === slug; })[0];
     return TONE[c ? c.tone : 'deep'] || '#244743';

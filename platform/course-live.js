@@ -44,7 +44,8 @@ TT.courseLive = (function () {
       var bits = [];
       if (r.starts_on) bits.push('Starts ' + pretty(r.starts_on));
       if (r.schedule_note) bits.push(r.schedule_note);
-      if (r.price) bits.push(r.price);
+      if (r.price) bits.push(r.price + (r.installments ? ' (or ' + r.installments + ')' : ''));
+      else if (r.installments) bits.push(r.installments);
       return bits.join(' · ');
     },
 
@@ -80,7 +81,7 @@ TT.courseLive = (function () {
       var c = TT.sb(); if (!c) return false;
       try {
         var r = await c.from('courses')
-          .select('slug, status, starts_on, ends_on, schedule_note, price, form_url, whatsapp_url, edition');
+          .select('slug, status, starts_on, ends_on, schedule_note, price, installments, form_url, whatsapp_url, edition');
         if (r.error) return false;
         rows = r.data || [];
         try { sessionStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {}

@@ -21,7 +21,7 @@ TT.resources = (function () {
     async courses() {
       var c = TT.sb(); if (!c) return [];
       var r = await c.from('courses')
-        .select('id, slug, title, kind, summary, href, status, starts_on, ends_on, schedule_note, price, form_url, whatsapp_url, edition, position')
+        .select('id, slug, title, kind, summary, href, status, starts_on, ends_on, schedule_note, price, installments, form_url, whatsapp_url, edition, position')
         .order('position');
       if (r.error) throw r.error;
       return r.data || [];

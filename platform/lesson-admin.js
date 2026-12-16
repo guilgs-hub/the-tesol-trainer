@@ -19,7 +19,7 @@ TT.lessonAdmin = (function () {
       var c = TT.sb && TT.sb();
       if (!c) return (cache = {});
       var r = await c.from('lesson_overrides')
-        .select('lesson_key, course_slug, module_label, title, position, hidden');
+        .select('lesson_key, course_slug, module_label, title, level, position, hidden');
       if (r.error) return (cache = {});
       var out = {};
       (r.data || []).forEach(function (row) { out[row.lesson_key] = row; });
@@ -33,6 +33,7 @@ TT.lessonAdmin = (function () {
         course_slug: fields.course_slug || null,
         module_label: fields.module_label || '',
         title: fields.title || null,
+        level: fields.level || null,
         hidden: !!fields.hidden,
         updated_at: new Date().toISOString()
       };
@@ -50,6 +51,7 @@ TT.lessonAdmin = (function () {
           title: l.title,
           course: l.course,
           module: l.module || '',
+          level: l.level || '',
           group: l.group || ''
         });
       });
@@ -68,6 +70,7 @@ TT.lessonAdmin = (function () {
         if (o.title) copy.title = o.title;
         if (o.course_slug) copy.course = o.course_slug;
         if (o.module_label != null) copy.module = o.module_label;
+        if (o.level) copy.level = o.level;
         return copy;
       });
     }

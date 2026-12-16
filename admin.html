@@ -36,10 +36,36 @@
     border:1px solid var(--line); background:#fff; color:var(--rust); cursor:pointer}
   .mini:hover{border-color:var(--terracotta)}
   .mini.off{color:var(--sage)}
-  .lrow{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); flex-wrap:wrap}
-  .lrow:last-child{border-bottom:0}
-  .lrow .t{flex:1; min-width:180px; font-size:.9rem}
-  .lrow select,.lrow input{padding:6px 9px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:.82rem}
+  /* one lesson to a line; the editor unfolds under the line you click */
+  .lsn{border-bottom:1px solid var(--line)}
+  .lsn:last-child{border-bottom:0}
+  .lsn > summary{display:flex; align-items:center; gap:10px; cursor:pointer; list-style:none;
+    padding:10px 2px; font-size:.92rem}
+  .lsn > summary::-webkit-details-marker{display:none}
+  .lsn > summary::before{content:'\25B8'; color:var(--sage); font-size:.8rem; transition:transform .12s}
+  .lsn[open] > summary::before{transform:rotate(90deg)}
+  .lsn > summary:hover{color:var(--rust)}
+  .lsn .meta{margin-left:auto; display:flex; gap:6px; align-items:center}
+  .lsn .tagq{font-size:.7rem; font-weight:700; letter-spacing:.04em; padding:2px 8px; border-radius:999px;
+    background:var(--mist); color:var(--muted)}
+  .lsn .tagq.off{background:#f6e2dc; color:#8d3b22}
+  .lbody{padding:4px 2px 16px}
+  .lbody .fgrid{margin-bottom:12px}
+  .lbody .foot{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .lbody .foot label{font-size:.82rem; display:flex; align-items:center; gap:6px;
+    text-transform:none; letter-spacing:0; font-weight:500; color:var(--ink-2)}
+  .lkey{font-size:.72rem; color:var(--sage)}
+  .cbody h3.sub{font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);
+    margin:16px 0 8px; font-weight:700}
+  .cbody h3.sub:first-of-type{margin-top:4px}
+  .erow{display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid var(--line);
+    font-size:.88rem; flex-wrap:wrap}
+  .erow:last-child{border-bottom:0}
+  .erow small{color:var(--muted); font-size:.76rem}
+  .erow button{margin-left:auto}
+  .addrow{display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap}
+  .addrow select{flex:1; min-width:190px; padding:8px 10px; border:1px solid var(--line);
+    border-radius:9px; font:inherit; font-size:.86rem; background:#fff}
 </style>
 </head>
 <body>
@@ -88,9 +114,7 @@
         Everyone with an account, the courses they are on, and when they joined each one.
         Email and WhatsApp are your own backup copy; they are not used to send anything.
       </p>
-      <div class="card" style="overflow-x:auto">
-        <table class="tbl" id="peopleTbl"></table>
-      </div>
+      <div id="peopleList"></div>
     </section>
 
     <section class="pane" id="p-lessons">
@@ -109,6 +133,7 @@
 <script src="platform/courses.js"></script>
 <script src="platform/catalog.js"></script>
 <script src="platform/resources.js"></script>
+<script src="platform/students.js"></script>
 <script src="platform/lesson-admin.js"></script>
 <script>
 (function () {
@@ -164,7 +189,8 @@
         .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'No date set';
       return '<details class="crow" data-id="' + c.id + '">' +
         '<summary><span class="dot" style="background:' + dot(c.slug) + '"></span>' +
-          esc(c.title) + '<span class="when">' + esc(when) + (c.price ? ' · ' + esc(c.price) : '') + '</span></summary>' +
+          esc(c.title) + '<span class="when">' + esc(when) + (c.price ? ' \u00B7 ' + esc(c.price) : '') +
+            (c.installments ? ' \u00B7 ' + esc(c.installments) : '') + '</span></summary>' +
         '<div class="cbody"><div class="fgrid">' +
           '<label>Status<select data-f="status">' +
             ['preparing', 'open', 'running', 'closed'].map(function (s) {
@@ -173,7 +199,8 @@
             }).join('') + '</select></label>' +
           '<label>Starts<input type="date" data-f="starts_on" value="' + esc(c.starts_on || '') + '"></label>' +
           '<label>Ends<input type="date" data-f="ends_on" value="' + esc(c.ends_on || '') + '"></label>' +
-          '<label>Price<input type="text" data-f="price" value="' + esc(c.price || '') + '" placeholder="R$ 980 or Price on request"></label>' +
+          '<label>Price in full<input type="text" data-f="price" value="' + esc(c.price || '') + '" placeholder="R$ 980 or Price on request"></label>' +
+          '<label>In instalments<input type="text" data-f="installments" value="' + esc(c.installments || '') + '" placeholder="3x R$ 340"></label>' +
           '<label>Edition<input type="text" data-f="edition" value="' + esc(c.edition || '') + '" placeholder="6th edition"></label>' +
           '<label>When it runs<input type="text" data-f="schedule_note" value="' + esc(c.schedule_note || '') + '" placeholder="Tuesdays, 19:00 to 21:00"></label>' +
           '<label>Registration form<input type="url" data-f="form_url" value="' + esc(c.form_url || '') + '" placeholder="https://docs.google.com/forms/&hellip;"></label>' +
@@ -202,33 +229,122 @@
   }
 
   /* ----------------------------------------------------------- learners */
-  function paintPeople() {
-    var byCourse = {};
-    courses.forEach(function (c) { byCourse[c.id] = c; });
-    var rows = people.map(function (p) {
-      var mine = enrolments.filter(function (e) { return e.user_id === p.id; });
-      var tags = mine.map(function (e) {
-        var c = byCourse[e.course_id];
-        var when = new Date(e.granted_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-        return '<span class="pillv">' + esc(c ? c.title : 'course') + ' · ' + when + '</span>';
-      }).join('') || '<span class="pillv" style="color:var(--sage)">No course yet</span>';
-      return '<tr data-u="' + p.id + '">' +
-        '<td><b>' + esc(p.full_name) + '</b><br><small style="color:var(--muted)">' +
-          (p.role === 'student_teacher' ? 'Student teacher' : 'English learner') + '</small></td>' +
-        '<td>' + tags + '</td>' +
-        '<td><input type="email" data-f="contact_email" value="' + esc(p.contact_email || '') + '" placeholder="email" style="width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:.82rem"></td>' +
-        '<td><input type="text" data-f="whatsapp" value="' + esc(p.whatsapp || '') + '" placeholder="+55 21&hellip;" style="width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:.82rem"></td>' +
-        '<td><button class="mini" data-savep="' + p.id + '">Save</button></td>' +
-        '</tr>';
-    }).join('');
-    $('peopleTbl').innerHTML =
-      '<thead><tr><th>Learner</th><th>Courses and date of entry</th><th>Email</th><th>WhatsApp</th><th></th></tr></thead>' +
-      '<tbody>' + (rows || '<tr><td colspan="5">No learners yet.</td></tr>') + '</tbody>';
+  /* A line each. Open one to see what they have been given, take a course
+     away, or put them on another. */
+  var assignMap = {};          /* user id -> [assignment rows] */
 
-    $('peopleTbl').querySelectorAll('[data-savep]').forEach(function (b) {
+  async function paintPeople() {
+    assignMap = {};
+    (await TT.students.assignments()).forEach(function (a) {
+      (assignMap[a.user_id] = assignMap[a.user_id] || []).push(a);
+    });
+
+    var byId = {};
+    courses.forEach(function (c) { byId[c.id] = c; });
+
+    if (!people.length) {
+      $('peopleList').innerHTML = '<p class="greet-sub">No learners yet.</p>';
+      return;
+    }
+
+    $('peopleList').innerHTML = people.map(function (p) {
+      var mine = enrolments.filter(function (e) { return e.user_id === p.id; });
+      var lessons = assignMap[p.id] || [];
+      var pills = mine.map(function (e) {
+        var c = byId[e.course_id];
+        return '<span class="pillv">' + esc(c ? c.title : 'course') + '</span>';
+      }).join('') || '<span class="pillv" style="color:var(--sage)">No course yet</span>';
+
+      return '<details class="crow" data-u="' + p.id + '">' +
+        '<summary>' + esc(p.full_name) +
+          '<span class="when">' + pills +
+            (lessons.length ? ' <span class="pillv">' + lessons.length + ' lesson' +
+              (lessons.length === 1 ? '' : 's') + '</span>' : '') +
+          '</span>' +
+        '</summary>' +
+        '<div class="cbody">' +
+          '<p class="lkey" style="margin:8px 0 14px">' +
+            (p.role === 'student_teacher' ? 'Student teacher' : 'English learner') + '</p>' +
+
+          '<h3 class="sub">Courses</h3>' +
+          '<div class="enrols">' + enrolRows(p, mine, byId) + '</div>' +
+          '<div class="addrow">' +
+            '<select data-add="' + p.id + '">' +
+              '<option value="">Put them on a course&hellip;</option>' +
+              courses.filter(function (c) {
+                return mine.every(function (e) { return e.course_id !== c.id; });
+              }).map(function (c) {
+                return '<option value="' + c.id + '">' + esc(c.title) + '</option>';
+              }).join('') +
+            '</select>' +
+            '<button class="mini" data-addbtn="' + p.id + '">Add</button>' +
+          '</div>' +
+
+          '<h3 class="sub">Lessons given to them</h3>' +
+          (lessons.length
+            ? '<div class="enrols">' + lessons.map(function (a) {
+                var l = TT.lessonByKey ? TT.lessonByKey(a.lesson_key) : null;
+                var o = overrides[a.lesson_key] || {};
+                return '<div class="erow">' +
+                  '<span>' + esc((o.title || (l && l.title)) || a.lesson_key) + '</span>' +
+                  '<small>' + when(a.assigned_at) + '</small>' +
+                  '<button class="mini off" data-unassign="' + esc(a.lesson_key) +
+                    '" data-u="' + p.id + '">Remove</button>' +
+                  '</div>';
+              }).join('') + '</div>'
+            : '<p class="greet-sub" style="margin:0 0 14px">Nothing yet. Lessons are given out ' +
+              'inside the course, under Resources.</p>') +
+
+          '<h3 class="sub">Your own note of how to reach them</h3>' +
+          '<div class="fgrid">' +
+            '<label>Email<input type="email" data-f="contact_email" value="' +
+              esc(p.contact_email || '') + '" placeholder="email"></label>' +
+            '<label>WhatsApp<input type="text" data-f="whatsapp" value="' +
+              esc(p.whatsapp || '') + '" placeholder="+55 21&hellip;"></label>' +
+          '</div>' +
+          '<p style="margin-top:12px"><button class="mini" data-savep="' + p.id + '">Save</button></p>' +
+        '</div>' +
+        '</details>';
+    }).join('');
+
+    wirePeople();
+  }
+
+  function enrolRows(p, mine, byId) {
+    if (!mine.length) return '<p class="greet-sub" style="margin:0 0 12px">Not on any course yet.</p>';
+    return mine.map(function (e) {
+      var c = byId[e.course_id];
+      return '<div class="erow">' +
+        '<span><b>' + esc(c ? c.title : 'course') + '</b></span>' +
+        '<small>joined ' + when(e.granted_at) + '</small>' +
+        '<button class="mini off" data-unenrol="' + e.course_id + '" data-u="' + p.id + '">Remove</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  function when(iso) {
+    if (!iso) return '';
+    return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  /* redraw the learner list but leave open whichever cards were open */
+  async function repaintPeople() {
+    var open = [].slice.call($('peopleList').querySelectorAll('details[open]'))
+      .map(function (d) { return d.dataset.u; });
+    enrolments = await TT.resources.allEnrolments();
+    await paintPeople();
+    $('peopleList').querySelectorAll('details').forEach(function (d) {
+      if (open.indexOf(d.dataset.u) > -1) d.open = true;
+    });
+  }
+
+  function wirePeople() {
+    var host = $('peopleList');
+
+    host.querySelectorAll('[data-savep]').forEach(function (b) {
       b.addEventListener('click', async function () {
-        var tr = b.closest('tr'), fields = {};
-        tr.querySelectorAll('[data-f]').forEach(function (el) { fields[el.dataset.f] = el.value.trim(); });
+        var box = b.closest('.cbody'), fields = {};
+        box.querySelectorAll('[data-f]').forEach(function (el) { fields[el.dataset.f] = el.value.trim(); });
         b.disabled = true;
         try {
           var r = await TT.sb().from('profiles').update(fields).eq('id', b.dataset.savep);
@@ -238,42 +354,143 @@
         b.disabled = false;
       });
     });
+
+    host.querySelectorAll('[data-unenrol]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        b.disabled = true;
+        try {
+          await TT.resources.unenrol(b.dataset.u, b.dataset.unenrol);
+          say('Taken off the course.');
+          await repaintPeople();
+        } catch (e) { say(e.message, true); b.disabled = false; }
+      });
+    });
+
+    host.querySelectorAll('[data-addbtn]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var sel = host.querySelector('[data-add="' + b.dataset.addbtn + '"]');
+        if (!sel || !sel.value) { say('Pick a course first.', true); return; }
+        b.disabled = true;
+        try {
+          await TT.resources.enrol(b.dataset.addbtn, sel.value);
+          say('Added to the course.');
+          await repaintPeople();
+        } catch (e) { say(e.message, true); b.disabled = false; }
+      });
+    });
+
+    host.querySelectorAll('[data-unassign]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        b.disabled = true;
+        try {
+          await TT.students.unassign(b.dataset.u, b.dataset.unassign);
+          say('Lesson taken back.');
+          await repaintPeople();
+        } catch (e) { say(e.message, true); b.disabled = false; }
+      });
+    });
   }
 
   /* ------------------------------------------------------------ lessons */
+  /* One card per course, shut by default. Inside it, every lesson on one
+     line and nothing else; the line opens to show what can be changed. */
   function paintLessons() {
     var all = TT.lessonAdmin.catalogue();
-    if (!all.length) { $('lessonList').innerHTML = '<p class="greet-sub">No lessons found in the catalogue.</p>'; return; }
-    $('lessonList').innerHTML = all.map(function (l) {
+    if (!all.length) {
+      $('lessonList').innerHTML = '<p class="greet-sub">No lessons found in the catalogue.</p>';
+      return;
+    }
+
+    /* group by the course the lesson sits in now, overrides included */
+    var bySlug = {}, order = [];
+    all.forEach(function (l) {
       var o = overrides[l.key] || {};
-      var course = o.course_slug || l.course;
-      return '<div class="lrow" data-k="' + esc(l.key) + '">' +
-        '<span class="t"><b>' + esc(o.title || l.title) + '</b><br>' +
-          '<small style="color:var(--muted)">' + esc(l.key) + '</small></span>' +
-        '<select data-f="course_slug">' + courses.map(function (c) {
-          return '<option value="' + esc(c.slug) + '"' + (c.slug === course ? ' selected' : '') + '>' + esc(c.title) + '</option>';
-        }).join('') + '</select>' +
-        '<input type="text" data-f="module_label" value="' + esc(o.module_label != null ? o.module_label : (l.module || '')) + '" placeholder="Module 2" size="10">' +
-        '<input type="text" data-f="title" value="' + esc(o.title || '') + '" placeholder="rename (optional)" size="16">' +
-        '<label style="font-size:.8rem;display:flex;align-items:center;gap:6px">' +
-          '<input type="checkbox" data-f="hidden"' + (o.hidden ? ' checked' : '') + '> hide</label>' +
-        '<button class="mini" data-savel="' + esc(l.key) + '">Save</button>' +
-        '</div>';
+      var slug = o.course_slug || l.course || 'unplaced';
+      if (!bySlug[slug]) { bySlug[slug] = []; order.push(slug); }
+      bySlug[slug].push(l);
+    });
+
+    /* courses in the order the site shows them, then anything left over */
+    var shown = (TT.COURSES || []).map(function (c) { return c.slug; })
+      .filter(function (sl) { return bySlug[sl]; })
+      .concat(order.filter(function (sl) { return (TT.COURSES || []).every(function (c) { return c.slug !== sl; }); }));
+
+    $('lessonList').innerHTML = shown.map(function (slug) {
+      var list = bySlug[slug];
+      var row = courses.filter(function (c) { return c.slug === slug; })[0];
+      var title = row ? row.title : (TT.courseTitle ? TT.courseTitle(slug) : slug);
+      var live = list.filter(function (l) { return !(overrides[l.key] || {}).hidden; }).length;
+      return '<details class="crow">' +
+        '<summary>' +
+          '<span class="dot" style="background:' + dot(slug) + '"></span>' +
+          esc(title) +
+          '<span class="when">' + live + ' of ' + list.length + ' showing</span>' +
+        '</summary>' +
+        '<div class="cbody">' + list.map(lessonLine).join('') + '</div>' +
+        '</details>';
     }).join('');
 
+    wireLessons();
+  }
+
+  function lessonLine(l) {
+    var o = overrides[l.key] || {};
+    var name = o.title || l.title;
+    var label = o.module_label != null ? o.module_label : (l.module || '');
+    var level = o.level || l.level || '';
+    var course = o.course_slug || l.course;
+    return '<details class="lsn" data-k="' + esc(l.key) + '">' +
+      '<summary>' + esc(name) +
+        '<span class="meta">' +
+          (label ? '<span class="tagq">' + esc(label) + '</span>' : '') +
+          (level ? '<span class="tagq">' + esc(level) + '</span>' : '') +
+          (o.hidden ? '<span class="tagq off">hidden</span>' : '') +
+        '</span>' +
+      '</summary>' +
+      '<div class="lbody">' +
+        '<p class="lkey">' + esc(l.key) + '</p>' +
+        '<div class="fgrid">' +
+          '<label>Course<select data-f="course_slug">' + courses.map(function (c) {
+            return '<option value="' + esc(c.slug) + '"' + (c.slug === course ? ' selected' : '') +
+                   '>' + esc(c.title) + '</option>';
+          }).join('') + '</select></label>' +
+          '<label>Label<input type="text" data-f="module_label" value="' + esc(label) +
+            '" placeholder="Module 2"></label>' +
+          '<label>Level<input type="text" data-f="level" value="' + esc(level) +
+            '" placeholder="C1"></label>' +
+          '<label>Rename<input type="text" data-f="title" value="' + esc(o.title || '') +
+            '" placeholder="' + esc(l.title) + '"></label>' +
+        '</div>' +
+        '<div class="foot">' +
+          '<button class="mini" data-savel="' + esc(l.key) + '">Save</button>' +
+          '<label><input type="checkbox" data-f="hidden"' + (o.hidden ? ' checked' : '') +
+            '> Hide it from the library</label>' +
+        '</div>' +
+      '</div>' +
+      '</details>';
+  }
+
+  function wireLessons() {
     $('lessonList').querySelectorAll('[data-savel]').forEach(function (b) {
       b.addEventListener('click', async function () {
-        var row = b.closest('.lrow'), fields = { lesson_key: b.dataset.savel };
+        var row = b.closest('.lsn'), fields = { lesson_key: b.dataset.savel };
         row.querySelectorAll('[data-f]').forEach(function (el) {
           fields[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value.trim();
         });
         b.disabled = true;
         try {
           await TT.lessonAdmin.save(fields);
-          overrides = await TT.lessonAdmin.all();
+          overrides = await TT.lessonAdmin.all(true);
           say('Saved. The library shows this now.');
-        } catch (e) { say(e.message, true); }
-        b.disabled = false;
+          /* redraw, and leave open whatever the teacher had open */
+          var open = [].slice.call($('lessonList').querySelectorAll('details[open]'))
+            .map(function (d) { return d.dataset.k || d.querySelector('summary').textContent; });
+          paintLessons();
+          $('lessonList').querySelectorAll('details').forEach(function (d) {
+            var id = d.dataset.k || d.querySelector('summary').textContent;
+            if (open.indexOf(id) > -1) d.open = true;
+          });
+        } catch (e) { say(e.message, true); b.disabled = false; }
       });
     });
   }

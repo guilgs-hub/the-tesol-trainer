@@ -51,9 +51,24 @@
     border:1px solid var(--line); background:#fff; color:var(--rust); cursor:pointer}
   .mini:hover{border-color:var(--terracotta)}
   .mini.off{color:var(--sage)}
+  /* one lesson to a line; the ticks unfold under the line you click */
+  .lsn{border-bottom:1px solid var(--line)}
+  .lsn:last-child{border-bottom:0}
+  .lsn > summary{display:flex; align-items:center; gap:10px; cursor:pointer; list-style:none;
+    padding:10px 2px; font-size:.92rem}
+  .lsn > summary::-webkit-details-marker{display:none}
+  .lsn > summary::before{content:'\25B8'; color:var(--sage); font-size:.8rem; transition:transform .12s}
+  .lsn[open] > summary::before{transform:rotate(90deg)}
+  .lsn > summary:hover{color:var(--rust)}
+  .lsn .meta{margin-left:auto; display:flex; gap:6px; align-items:center}
+  .lsn .tagq{font-size:.7rem; font-weight:700; letter-spacing:.04em; padding:2px 8px; border-radius:999px;
+    background:var(--mist); color:var(--muted)}
+  .lbody{padding:2px 2px 12px 18px}
+
   .checkrow{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line)}
   .checkrow:last-child{border-bottom:0}
-  .checkrow label{flex:1; font-size:.9rem; cursor:pointer}
+  .checkrow label{flex:1; font-size:.9rem; cursor:pointer;
+    text-transform:none; letter-spacing:0; font-weight:500; color:var(--ink)}
   .wa{display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:700;
     font-size:.85rem; padding:9px 16px; border-radius:999px; background:#25d366; color:#06331a}
 </style>
@@ -126,6 +141,13 @@
         <div id="access"></div>
       </section>
 
+      <section class="card" id="lessonBox" hidden style="margin-bottom:18px">
+        <h3 style="margin:0 0 4px">Lessons in this course</h3>
+        <p class="greet-sub" style="margin-bottom:12px">Open a lesson to choose who gets it.
+          Give them out one at a time as the course goes along.</p>
+        <div id="lessonAssign"></div>
+      </section>
+
       <section class="card">
         <h3 style="margin:0 0 4px">On this course</h3>
         <p class="greet-sub" style="margin-bottom:12px" id="classLede"></p>
@@ -140,6 +162,9 @@
 <script src="platform/auth.js"></script>
 <script src="platform/courses.js"></script>
 <script src="platform/resources.js"></script>
+<script src="platform/catalog.js"></script>
+<script src="platform/students.js"></script>
+<script src="platform/lesson-admin.js"></script>
 <script>
 (function () {
   'use strict';
@@ -234,11 +259,89 @@
     history.replaceState(null, '', 'resources.html?c=' + encodeURIComponent(c.slug));
     $('teacherBox').hidden = !isTeacher;
     $('accessBox').hidden = !isTeacher;
+    $('lessonBox').hidden = !isTeacher;
     if (c.whatsapp_url) { $('waBtn').href = c.whatsapp_url; $('waBtn').hidden = false; }
     else { $('waBtn').hidden = true; }
     await paintRows();
     await paintClass();
-    if (isTeacher) await paintAccess();
+    if (isTeacher) { await paintAccess(); await paintLessonAssign(); }
+  }
+
+  /* ---------------------------------- the course's lessons, one per line */
+  /* Being on the course opens the folder; a lesson is given out singly, so
+     the teacher can release them session by session. */
+  async function paintLessonAssign() {
+    var host = $('lessonAssign');
+    host.innerHTML = '<p class="greet-sub">Loading&hellip;</p>';
+
+    var overrides = {};
+    try { overrides = await TT.lessonAdmin.all(true); } catch (e) {}
+
+    var mine = (TT.CATALOG || []).filter(function (l) {
+      var o = overrides[l.key] || {};
+      if (o.hidden) return false;
+      return (o.course_slug || l.course) === current.slug;
+    });
+
+    if (!mine.length) {
+      host.innerHTML = '<p class="greet-sub">No lessons sit in this course yet.</p>';
+      return;
+    }
+
+    var on = await TT.resources.learners(current.id);
+    if (!on.length) {
+      host.innerHTML = '<p class="greet-sub">Put someone on the course first, above, ' +
+        'and they will show up here.</p>';
+      return;
+    }
+
+    var given = {};               /* lesson_key -> { user_id: true } */
+    (await TT.students.assignments()).forEach(function (a) {
+      (given[a.lesson_key] = given[a.lesson_key] || {})[a.user_id] = true;
+    });
+
+    host.innerHTML = mine.map(function (l) {
+      var o = overrides[l.key] || {};
+      var has = given[l.key] || {};
+      var count = on.filter(function (p) { return has[p.id]; }).length;
+      var label = o.module_label != null ? o.module_label : (l.module || '');
+      return '<details class="lsn" data-k="' + esc(l.key) + '">' +
+        '<summary>' + esc(o.title || l.title) +
+          '<span class="meta">' +
+            (label ? '<span class="tagq">' + esc(label) + '</span>' : '') +
+            '<span class="tagq">' + count + ' of ' + on.length + '</span>' +
+          '</span>' +
+        '</summary>' +
+        '<div class="lbody">' + on.map(function (p) {
+          var id = 'as-' + l.key.replace(/[^a-z0-9]/gi, '-') + '-' + p.id;
+          return '<div class="checkrow">' +
+            '<input type="checkbox" id="' + id + '" data-lk="' + esc(l.key) + '" data-u="' + p.id + '"' +
+              (has[p.id] ? ' checked' : '') + '>' +
+            '<label for="' + id + '">' + esc(p.full_name) + '</label>' +
+            '</div>';
+        }).join('') + '</div>' +
+        '</details>';
+    }).join('');
+
+    host.querySelectorAll('[data-lk]').forEach(function (cb) {
+      cb.addEventListener('change', async function () {
+        cb.disabled = true;
+        try {
+          if (cb.checked) await TT.students.assign(cb.dataset.u, cb.dataset.lk);
+          else await TT.students.unassign(cb.dataset.u, cb.dataset.lk);
+          say($('fMsg'), cb.checked ? 'Given out.' : 'Taken back.');
+          /* keep the count on the summary honest without a full redraw */
+          var box = cb.closest('details');
+          var ticked = box.querySelectorAll('[data-lk]:checked').length;
+          var tag = box.querySelectorAll('summary .tagq');
+          tag[tag.length - 1].textContent = ticked + ' of ' + on.length;
+        } catch (e) {
+          say($('fMsg'), e.message, true);
+          cb.checked = !cb.checked;
+        }
+        cb.disabled = false;
+      });
+    });
   }
 
   async function paintRows() {

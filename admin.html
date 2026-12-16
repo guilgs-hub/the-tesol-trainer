@@ -218,8 +218,8 @@
             }).join('') + '</select></label>' +
           '<label>Starts<input type="date" data-f="starts_on" value="' + esc(c.starts_on || '') + '"></label>' +
           '<label>Ends<input type="date" data-f="ends_on" value="' + esc(c.ends_on || '') + '"></label>' +
-          '<label>Price in full<input type="text" data-f="price" value="' + esc(c.price || '') + '" placeholder="R$ 980 or Price on request"></label>' +
-          '<label>In instalments<input type="text" data-f="installments" value="' + esc(c.installments || '') + '" placeholder="3x R$ 340"></label>' +
+          '<label>Price in full<input type="text" data-f="price" value="' + esc(c.price || '') + '" placeholder="980 (R$ is added for you)"></label>' +
+          '<label>In instalments<input type="text" data-f="installments" value="' + esc(c.installments || '') + '" placeholder="6 x 290"></label>' +
           '<label>Edition<input type="text" data-f="edition" value="' + esc(c.edition || '') + '" placeholder="6th edition"></label>' +
           '<label>When it runs<input type="text" data-f="schedule_note" value="' + esc(c.schedule_note || '') + '" placeholder="Tuesdays, 19:00 to 21:00"></label>' +
           '<label>Registration form<input type="url" data-f="form_url" value="' + esc(c.form_url || '') + '" placeholder="https://docs.google.com/forms/&hellip;"></label>' +
@@ -229,11 +229,31 @@
         '</div></details>';
     }).join('');
 
+    wireCourseSaves();
+  }
+
+  /* A bare number typed into a price field comes back with R$ in front of it.
+     Anything that already names a currency, or is words such as "on request",
+     is left exactly as typed. */
+  function money(v) {
+    var t = String(v || '').trim();
+    if (!t) return '';
+    if (/r\$|us\$|\u20AC|\u00A3|\$/i.test(t)) return t;        /* already has a currency */
+    if (/^\d+\s*[x\u00D7]\s*[\d.,]+$/i.test(t)) {              /* 6 x 290  ->  6 x R$ 290 */
+      return t.replace(/^(\d+)\s*[x\u00D7]\s*/i, '$1 x ').replace(/([\d.,]+)$/, 'R$ $1');
+    }
+    if (/^[\d.,]+$/.test(t)) return 'R$ ' + t;                   /* 1.740,00 -> R$ 1.740,00 */
+    return t;                                                    /* words, left alone */
+  }
+
+  function wireCourseSaves() {
     $('courseList').querySelectorAll('[data-save]').forEach(function (b) {
       b.addEventListener('click', async function () {
         var box = b.closest('.crow'), id = b.dataset.save, fields = {};
         box.querySelectorAll('[data-f]').forEach(function (el) {
-          fields[el.dataset.f] = el.value === '' && el.type === 'date' ? null : el.value;
+          var v = el.value === '' && el.type === 'date' ? null : el.value;
+          if (el.dataset.f === 'price' || el.dataset.f === 'installments') v = money(v);
+          fields[el.dataset.f] = v;
         });
         b.disabled = true;
         try {

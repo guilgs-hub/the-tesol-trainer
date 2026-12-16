@@ -93,6 +93,19 @@
       '</div>' +
     '</header>' +
 
+    (c.whenParts
+      ? '<div class="cwrap"><div class="cwhen ' + esc(c.tone || 'teal') + '">' +
+          c.whenParts.map(function (row) {
+            return '<div class="cwhen-row"><span class="cwhen-k">' + esc(row[0]) + '</span>' +
+              '<span class="cwhen-v">' + row[1] + '</span></div>';
+          }).join('') +
+          (c.calendarUrl
+            ? '<a class="cwhen-cal" href="' + esc(c.calendarUrl) + '" target="_blank" rel="noopener">' +
+              'Add to Google Calendar</a>'
+            : '') +
+        '</div></div>'
+      : '') +
+
     '<div class="cwrap cbody">' +
       '<div class="ccol">' +
         c.body.map(function (p) { return '<p>' + p + '</p>'; }).join('') +

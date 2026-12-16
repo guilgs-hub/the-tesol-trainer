@@ -15,9 +15,16 @@ window.TTL_LESSONS.push({
   blurb: 'Ten adjectives for describing people, their opposites, and a photo of seven friends to match them to. Ends on the grammar point that separates a person from their behaviour: John is funny, against John is being funny.',
   source: 'Adapted from Linguahouse.',
 
+  video: {
+    id: 'hNS_D-pw8y4',
+    url: 'https://youtu.be/hNS_D-pw8y4',
+    title: 'Labels',
+    segments: [ { label: 'The whole film', from: 0, to: null } ]
+  },
+
   audio: {
     title: 'Nora and her father look at a photo',
-    note: 'The recording is not on the site yet. Play it from your own copy, or read the transcript in task 8 aloud.'
+    src: 'media/describing-character.mp3'
   },
 
   tasks: [
@@ -36,13 +43,14 @@ window.TTL_LESSONS.push({
         ['7', 'is being', 'The grammar point: what someone is, against how they are behaving right now.'],
         ['8', 'The whole conversation', 'Ten gaps across the dialogue, for homework or revision.']
       ],
-      note: 'Task 1 needs the video and task 4 needs the recording. Without them, read the transcript in task 8 aloud for task 4, and open task 1 as a plain discussion.'
+      note: 'The video for task 1 and the recording for task 4 are both in the players at the top of the lesson.'
     },
 
     {
       id: 't1', type: 'discuss', num: 1, label: 'Labels', sub: 'video & speaking',
       title: 'What happens when we label people',
-      rubric: 'Watch the video, then take the questions in pairs.',
+      rubric: 'Watch the video in the player above, then take the questions in pairs.',
+      seg: 0,
       lead: '<p>A <b>label</b> is the small printed tag on a bottle or a shirt that tells you what it is. We also give labels to people: the quiet one, the funny one, the difficult one.</p>',
       questions: [
         'What labels did the people give the man in the video?',

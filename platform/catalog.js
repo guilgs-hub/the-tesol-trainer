@@ -25,6 +25,9 @@ TT.CATALOG = [
   { key:'ge/chatbots-and-mental-health', course:'general-english', group:'Lessons', level:'C1/C2',
     title:'Chatbots and Mental Health', href:'courses/general-english/index.html#chatbots-and-mental-health' },
 
+  { key:'ge/conversations-we-dread', course:'general-english', group:'Lessons', level:'C1/C2',
+    title:'Conversations We Dread', href:'courses/general-english/index.html#conversations-we-dread' },
+
   { key:'cae/lesson-01', course:'cae', group:'Lessons', module:'Module 2', level:'C1',
     title:"You've Been Verbed!", href:'courses/cae/lesson-01/index.html' },
   { key:'cae/lesson-02', course:'cae', group:'Lessons', module:'Module 2', level:'C1',

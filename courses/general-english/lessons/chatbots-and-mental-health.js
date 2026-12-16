@@ -17,7 +17,7 @@ window.TTL_LESSONS.push({
 
   audio: {
     title: 'News report: research into therapy chatbots',
-    note: 'The recording is not on the site yet. Play it from your own copy, or read the transcript in task 6 aloud.'
+    src: 'media/chatbots-and-mental-health.mp3'
   },
 
   tasks: [

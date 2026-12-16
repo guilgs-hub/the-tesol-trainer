@@ -545,3 +545,6 @@ body.following .navbtns{display:none}
 .adock .dock-body{padding:14px 16px 16px}
 .adock audio{width:100%; display:block}
 .adock .segs{margin-top:12px}
+.adock .trackbar{margin:0 0 12px}
+.adock .trackbar .seg.on{background:var(--accent, #35645e); color:#fff; border-color:transparent}
+.adock #trackNow{margin:8px 0 0; font-size:.82rem; color:var(--muted)}

@@ -17,7 +17,10 @@ window.TTL_LESSONS.push({
 
   audio: {
     title: 'Interview at Mendfield Hospital',
-    note: 'The recording is not on the site yet. Play it from your own copy, or read the transcript in task 8 aloud.'
+    tracks: [
+      { label: 'The interview', src: 'media/a-long-day-1.mp3' },
+      { label: 'Extension: the altered version', src: 'media/a-long-day-2.mp3' }
+    ]
   },
 
   tasks: [
@@ -25,7 +28,7 @@ window.TTL_LESSONS.push({
     {
       id: 'overview', type: 'overview', num: '·', label: 'Overview', sub: 'plan',
       title: 'A Long Day',
-      rubric: 'A2 to B1 · around 90 minutes · medical English, listening and speaking. Work through the numbered tabs in order. Tasks 2, 3, 4 and 5 mark themselves and explain every wrong answer.',
+      rubric: 'A2 to B1 · around 90 minutes · medical English, listening and speaking. Work through the numbered tabs in order. Tasks 2, 3, 4 and 5 mark themselves and explain every wrong answer. Both recordings are in the player at the top.',
       inClass: 'tasks 2, 3, 4 and 5 mark themselves, and every wrong answer says why it is wrong. ' +
         'Notes and answers stay in this browser until you press Reset.',
       stages: [
@@ -35,7 +38,7 @@ window.TTL_LESSONS.push({
         ['6–7', 'Saying it', 'Where the stress falls in those frames, then a list of duties for another profession.'],
         ['8–9', 'Speaking', 'Interview Priya and Ollie in role, then write and perform a conversation at a medical convention.']
       ],
-      note: 'Task 3 and task 6 need the recording. If you do not have it to hand, read the transcript in task 8 aloud instead.'
+      note: 'Tasks 2, 3 and 6 use the first recording in the player above. The second recording is the altered version for the extension activity in task 9: students listen and spot where it differs from what they heard the first time.'
     },
 
     {

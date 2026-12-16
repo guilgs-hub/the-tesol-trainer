@@ -183,22 +183,35 @@
   /* Some lessons listen to a recording instead of watching a video. The dock
      is the same shape, with a plain audio element and buttons that cue it. */
   function audioDockHTML(a) {
-    return '<div class="dock adock" id="dock">' +
+    /* one recording, or several: tracks win when both are given */
+    var tracks = a.tracks || (a.src ? [{ label: a.label || 'Play', src: a.src }] : []);
+    if (!tracks.length) {
+      return '<div class="dock adock" id="adock">' +
+        '<div class="dock-head"><span class="dock-t">Audio</span>' +
+          '<span class="dock-sub">recording not loaded yet</span>' +
+          '<button class="dock-x" data-dock="a">Hide</button></div>' +
+        '<div class="dock-body" id="adockBody"><div class="vnote"><b>' + esc(a.title || 'Lesson recording') +
+          '</b><br>' + esc(a.note || 'The recording is not on the site yet.') + '</div></div></div>';
+    }
+    return '<div class="dock adock" id="adock">' +
       '<div class="dock-head"><span class="dock-t">Audio</span>' +
-        '<span class="dock-sub">' + (a.src ? 'plays in the page' : 'recording not loaded yet') + '</span>' +
-        '<button class="dock-x" data-dock="1">Hide</button></div>' +
-      '<div class="dock-body" id="dockBody">' +
-        (a.src
-          ? '<audio id="lsnAudio" controls preload="none" src="' + esc(a.src) + '"></audio>' +
-            ((a.segments || []).length
-              ? '<div class="segs">' + a.segments.map(function (sg) {
-                  return '<button class="seg" data-aud="' + sg.from + ':' + (sg.to == null ? '' : sg.to) + '">' +
-                    esc(sg.label) + '</button>';
-                }).join('') + '</div>'
-              : '')
-          : '<div class="vnote"><b>' + esc(a.title || 'Lesson recording') + '</b><br>' +
-            esc(a.note || 'The recording is not on the site yet. Play it from your own copy, ' +
-                'or read the transcript aloud.') + '</div>') +
+        '<span class="dock-sub">' + (tracks.length > 1 ? tracks.length + ' recordings' : 'plays in the page') + '</span>' +
+        '<button class="dock-x" data-dock="a">Hide</button></div>' +
+      '<div class="dock-body" id="adockBody">' +
+        (tracks.length > 1
+          ? '<div class="segs trackbar">' + tracks.map(function (tr, i) {
+              return '<button class="seg' + (i === 0 ? ' on' : '') + '" data-track="' + i + '">' +
+                esc(tr.label) + '</button>';
+            }).join('') + '</div>'
+          : '') +
+        '<audio id="lsnAudio" controls preload="none" src="' + esc(tracks[0].src) + '"></audio>' +
+        (tracks.length > 1 ? '<p class="dock-note" id="trackNow">' + esc(tracks[0].label) + '</p>' : '') +
+        ((a.segments || []).length
+          ? '<div class="segs">' + a.segments.map(function (sg) {
+              return '<button class="seg" data-aud="' + sg.from + ':' + (sg.to == null ? '' : sg.to) + '">' +
+                esc(sg.label) + '</button>';
+            }).join('') + '</div>'
+          : '') +
       '</div></div>';
   }
 
@@ -917,7 +930,7 @@
     $('#teacherBtn').href = sheetHref('teacher');
     $('#libCount').textContent = L.level + ' · ' + L.time;
     $('#view').innerHTML = '<div class="wrap">' +
-      (L.video ? dockHTML(L.video) : (L.audio ? audioDockHTML(L.audio) : '')) + '<div id="panel"></div>' +
+      (L.video ? dockHTML(L.video) : '') + (L.audio ? audioDockHTML(L.audio) : '') + '<div id="panel"></div>' +
       '<div class="navbtns"><button class="btn ghost" data-nav="-1">Previous</button>' +
       '<button class="btn ghost" data-nav="1">Next</button></div>' +
       '<p class="foot" style="border:0;text-align:left;padding-left:0">' + esc(L.source) +
@@ -984,11 +997,29 @@
     var el = e.target.closest && e.target.closest('[data-lv],[data-open],[data-task],[data-play],[data-pick],[data-ff],' +
       '[data-check],[data-checkwords],[data-showall],[data-rowcheck],[data-clear],[data-rev],[data-sec],[data-opt],' +
       '[data-show],[data-def],[data-shuffle],[data-nav],[data-reset],[data-go],[data-dock],[data-copy],[data-aud],' +
+      '[data-track],' +
       '[data-lettercheck],[data-lqcheck],[data-formcheck],[data-checkforms],[data-dlgcheck],' +
       '[data-gramcheck],[data-choose],[data-choosecheck],[data-checkall],' +
       '[data-draw],[data-flip]');
     if (!el) return;
     var d = el.dataset, L = state.lesson;
+
+    if (d.track != null) {
+      var trs = (L.audio && (L.audio.tracks || [])) || [];
+      var tr = trs[+d.track];
+      var player = document.getElementById('lsnAudio');
+      if (tr && player) {
+        player.src = tr.src;
+        player.load();
+        var now = document.getElementById('trackNow');
+        if (now) now.textContent = tr.label;
+        var bar = document.querySelector('.trackbar');
+        if (bar) bar.querySelectorAll('.seg').forEach(function (btn, i) {
+          btn.classList.toggle('on', i === +d.track);
+        });
+      }
+      return;
+    }
 
     /* cue the recording to a segment and stop it at the end of that segment */
     if (d.aud) {
@@ -1019,7 +1050,11 @@
       var n = state.task + (+d.nav); if (n >= 0 && n < L.tasks.length) goTask(n); return;
     }
     if (d.go != null) { goTask(1); return; }
-    if (d.dock != null) { var b = $('#dockBody'); if (b) { b.hidden = !b.hidden; el.textContent = b.hidden ? 'Show' : 'Hide'; } return; }
+    if (d.dock != null) {
+      var b = $(d.dock === 'a' ? '#adockBody' : '#dockBody');
+      if (b) { b.hidden = !b.hidden; el.textContent = b.hidden ? 'Show' : 'Hide'; }
+      return;
+    }
     if (d.play) { var pr = d.play.split('-'); play(+pr[0], +pr[1]); return; }
     if (d.copy) { copyText(d.copy, el); return; }
 

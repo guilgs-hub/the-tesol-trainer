@@ -17,7 +17,7 @@ window.TTL_LESSONS.push({
 
   audio: {
     title: 'News report: AI companions',
-    note: 'The recording is not on the site yet. Play it from your own copy, or read the transcript in task 6 aloud.'
+    src: 'media/ai-and-relationships.mp3'
   },
 
   tasks: [
@@ -35,7 +35,7 @@ window.TTL_LESSONS.push({
         ['6', 'Two phrases', 'Creep into and roll back, both worth having.'],
         ['7–8', 'The argument', 'Four positions on AI companions, then a structured debate.']
       ],
-      note: 'Tasks 4 and 5 need the recording. The full transcript is in task 6 if you would rather read it aloud.'
+      note: 'The report is in the player at the top. Tasks 4 and 5 both use it.'
     },
 
     {

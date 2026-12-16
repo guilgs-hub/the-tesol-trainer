@@ -49,6 +49,11 @@
   .lsn .tagq{font-size:.7rem; font-weight:700; letter-spacing:.04em; padding:2px 8px; border-radius:999px;
     background:var(--mist); color:var(--muted)}
   .lsn .tagq.off{background:#f6e2dc; color:#8d3b22}
+  /* the module shows on the shut line, tinted with the course colour, so a
+     glance down the list says which lessons sit together */
+  .lsn .tagq.mod{font-weight:700}
+  .lsn .tagq.nomod{background:transparent; font-weight:500; font-style:italic;
+    color:var(--sage); opacity:.7; padding-left:0; padding-right:0}
   .lbody{padding:4px 2px 16px}
   .lbody .fgrid{margin-bottom:12px}
   .lbody .foot{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
@@ -148,6 +153,20 @@
   var TONE = { sage: '#878f84', peach: '#e5a88b', terra: '#d16644', deep: '#244743',
                gold: '#e6b370', rust: '#a55321', aqua: '#82bdc3',
                teal: '#35645e', cream: '#eedac2' };
+  /* the course colour, faded, for the module chip */
+  function wash(slug, alpha) {
+    var h = dot(slug).replace('#', '');
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
+  }
+  function inkOf(slug) {
+    var h = dot(slug).replace('#', '');
+    var n = parseInt(h, 16);
+    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    /* darken it so the words hold up on the wash behind them */
+    return 'rgb(' + Math.round(r * .45) + ',' + Math.round(g * .45) + ',' + Math.round(b * .45) + ')';
+  }
+
   function dot(slug) {
     var c = (TT.COURSES || []).filter(function (x) { return x.slug === slug; })[0];
     return TONE[c ? c.tone : 'deep'] || '#244743';
@@ -426,14 +445,14 @@
           esc(title) +
           '<span class="when">' + live + ' of ' + list.length + ' showing</span>' +
         '</summary>' +
-        '<div class="cbody">' + list.map(lessonLine).join('') + '</div>' +
+        '<div class="cbody">' + list.map(function (l) { return lessonLine(l, slug); }).join('') + '</div>' +
         '</details>';
     }).join('');
 
     wireLessons();
   }
 
-  function lessonLine(l) {
+  function lessonLine(l, slug) {
     var o = overrides[l.key] || {};
     var name = o.title || l.title;
     var label = o.module_label != null ? o.module_label : (l.module || '');
@@ -442,7 +461,10 @@
     return '<details class="lsn" data-k="' + esc(l.key) + '">' +
       '<summary>' + esc(name) +
         '<span class="meta">' +
-          (label ? '<span class="tagq">' + esc(label) + '</span>' : '') +
+          (label
+            ? '<span class="tagq mod" style="background:' + wash(slug, .22) + ';color:' + inkOf(slug) + '">' +
+              esc(label) + '</span>'
+            : '<span class="tagq nomod">no module</span>') +
           (level ? '<span class="tagq">' + esc(level) + '</span>' : '') +
           (o.hidden ? '<span class="tagq off">hidden</span>' : '') +
         '</span>' +

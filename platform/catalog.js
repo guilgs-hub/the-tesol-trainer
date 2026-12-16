@@ -13,9 +13,9 @@ TT.CATALOG = [
     title:'Beyond Resolutions',
     href:'courses/general-english/index.html#beyond-resolutions' },
 
-  { key:'cae/lesson-01', course:'cae', group:'Lessons', level:'C1',
+  { key:'cae/lesson-01', course:'cae', group:'Lessons', module:'Module 2', level:'C1',
     title:"You've Been Verbed!", href:'courses/cae/lesson-01/index.html' },
-  { key:'cae/lesson-02', course:'cae', group:'Lessons', level:'C1',
+  { key:'cae/lesson-02', course:'cae', group:'Lessons', module:'Module 2', level:'C1',
     title:'Getting the Message Over', href:'courses/cae/lesson-02/index.html' },
   { key:'cae/lesson-03', course:'cae', group:'Lessons', level:'C1',
     title:'Artificial Intelligence', href:'courses/cae/lesson-03/index.html' },
@@ -26,9 +26,9 @@ TT.CATALOG = [
   { key:'cae/lesson-06', course:'cae', group:'Lessons', level:'C1',
     title:'Culture and Traditions', href:'courses/cae/lesson-06/index.html' },
 
-  { key:'cae/lesson-08', course:'cae', group:'Lessons', level:'C1',
+  { key:'cae/lesson-08', course:'cae', group:'Lessons', module:'Module 2', level:'C1',
     title:'Idioms, and Writing With Them', href:'courses/cae/lesson-08/index.html' },
-  { key:'cae/lesson-09', course:'cae', group:'Lessons', level:'C1',
+  { key:'cae/lesson-09', course:'cae', group:'Lessons', module:'Module 2', level:'C1',
     title:'Treasure Caves', href:'courses/cae/lesson-09/index.html' },
 
   { key:'cae/mock-1', course:'cae', group:'Mocks', level:'C1',

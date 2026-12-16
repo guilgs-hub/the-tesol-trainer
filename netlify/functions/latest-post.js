@@ -1,20 +1,39 @@
 /* The newest piece on the Substack, for the card on the home page.
    Substack's RSS sends no CORS headers, so the browser cannot read it
    directly. This fetches it server side and hands back a small JSON.
-   The CDN holds the answer for half an hour, so a busy day still costs
-   only a couple of dozen invocations. */
+   The CDN holds the answer for ten minutes and will serve a stale copy
+   while it refreshes, so a new post appears quickly and a busy day still
+   costs only a few dozen invocations. */
 
 const FEED = 'https://thetesoltrainer.substack.com/feed';
+
+/* Substack sends curly quotes, dashes and the rest as numeric entities, so a
+   handful of named ones is not enough: a title with an apostrophe would reach
+   the card as "You&#8217;ve". Numbers first, then names, and &amp; last of all,
+   or an encoded entity would be decoded twice. */
+const NAMED = {
+  lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201D', ldquo: '\u201C',
+  hellip: '\u2026', mdash: '\u2014', ndash: '\u2013', middot: '\u00B7', eacute: '\u00E9'
+};
+
+function decode(s) {
+  return String(s)
+    .replace(/&#x([0-9a-f]+);/gi, function (_, h) { return String.fromCodePoint(parseInt(h, 16)); })
+    .replace(/&#(\d+);/g, function (_, d) { return String.fromCodePoint(parseInt(d, 10)); })
+    .replace(/&([a-z]+);/gi, function (whole, name) {
+      const hit = NAMED[name.toLowerCase()];
+      return hit === undefined ? whole : hit;
+    })
+    .replace(/&amp;/g, '&');
+}
 
 function firstTag(xml, tag) {
   const m = xml.match(new RegExp('<' + tag + '[^>]*>([\\s\\S]*?)</' + tag + '>'));
   if (!m) return '';
-  return m[1]
-    .replace(/^\s*<!\[CDATA\[/, '').replace(/\]\]>\s*$/, '')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-    .replace(/&amp;/g, '&')
-    .trim();
+  return decode(
+    m[1].replace(/^\s*<!\[CDATA\[/, '').replace(/\]\]>\s*$/, '')
+  ).trim();
 }
 
 function strip(html, max) {
@@ -25,7 +44,7 @@ function strip(html, max) {
 exports.handler = async function () {
   const headers = {
     'Content-Type': 'application/json',
-    'Cache-Control': 'public, max-age=0, s-maxage=1800',
+    'Cache-Control': 'public, max-age=0, s-maxage=600, stale-while-revalidate=1800',
     'Access-Control-Allow-Origin': '*'
   };
   try {

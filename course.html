@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Course – The TESOL Trainer</title>
+<title>Courses – The TESOL Trainer</title>
+<meta name="description" content="Interactive English lessons, Cambridge exam practice and teacher training with Gustavo Fróes: C1 Advanced, C2 Proficiency, TKT, DELTA Module 1, CELTA preparation, General and Medical English.">
+<link rel="canonical" id="canon" href="https://thetesoltrainer.com/course.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The TESOL Trainer">
+<meta property="og:image" content="https://thetesoltrainer.com/logo.png">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="platform/platform.css">
@@ -54,7 +59,17 @@
       '<p class="clead">Pick one from <a href="index.html">the front page</a>.</p></div>';
     return;
   }
-  document.title = c.title + ' – The TESOL Trainer';
+  document.title = c.title + ' \u2013 The TESOL Trainer';
+  var canon = document.getElementById('canon');
+  if (canon) canon.href = 'https://thetesoltrainer.com/course.html?c=' + slug;
+  var md = document.querySelector('meta[name="description"]');
+  if (md && c.lead) md.content = c.title + ', with The TESOL Trainer. ' + c.lead;
+  var ogt = document.createElement('meta'); ogt.setAttribute('property', 'og:title');
+  ogt.content = c.title + ' \u2013 The TESOL Trainer'; document.head.appendChild(ogt);
+  var ogd = document.createElement('meta'); ogd.setAttribute('property', 'og:description');
+  ogd.content = c.lead || ''; document.head.appendChild(ogd);
+  var ogu = document.createElement('meta'); ogu.setAttribute('property', 'og:url');
+  ogu.content = 'https://thetesoltrainer.com/course.html?c=' + slug; document.head.appendChild(ogu);
 
   function list(items, cls) {
     return '<ul class="' + cls + '">' + items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul>';

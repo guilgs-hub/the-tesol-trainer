@@ -1,5 +1,8 @@
-# Crawling is allowed on purpose: a crawler must be able to fetch a page to
-# read its noindex header. "Disallow: /" would hide the pages without ever
-# telling search engines not to list them.
+# The public pages (home, who am I, the course pages) are open to search engines.
+# Everything behind the log-in carries its own noindex tag. Crawling stays
+# allowed on purpose: a crawler has to fetch a page to read that tag.
+# "Disallow: /" would hide those pages without ever telling anyone not to list them.
 User-agent: *
 Allow: /
+
+Sitemap: https://thetesoltrainer.com/sitemap.xml

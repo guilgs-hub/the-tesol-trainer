@@ -1,9 +1,9 @@
-/* CAE Prep · Module 2 · Sessions 09–10 – Idioms, and Writing With Them */
+/* CAE Prep · Module 2 · Sessions 05–06 – Idioms, and Writing With Them */
 
 const LESSON = {
-  id: 'cae-m02-s0910',
+  id: 'cae-m02-s0506',
   title: 'Idioms, and Writing With Them',
-  series: 'CAE Prep · Module 2 · Sessions 09–10',
+  series: 'CAE Prep · Module 2 · Sessions 05–06',
   papers: ['Writing Part 2', 'Reading & Use of English Part 4', 'Speaking'],
   types: ['Vocabulary', 'Writing', 'Speaking'],
   length: '2 × 90 minutes',

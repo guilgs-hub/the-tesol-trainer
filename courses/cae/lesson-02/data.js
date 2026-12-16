@@ -1,9 +1,9 @@
-/* CAE Prep · Module 2 · Sessions 05–06 – Getting the Message Over */
+/* CAE Prep · Module 2 · Sessions 03–04 – Getting the Message Over */
 
 const LESSON = {
-  id: 'cae-m02-s0506',
+  id: 'cae-m02-s0304',
   title: 'Getting the Message Over',
-  series: 'CAE Prep · Module 2 · Sessions 05–06',
+  series: 'CAE Prep · Module 2 · Sessions 03–04',
   papers: ['Speaking Parts 3–4', 'Use of English – lexis'],
   types: ['Speaking', 'Vocabulary'],
   length: '90 minutes',

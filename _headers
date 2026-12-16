@@ -1,2 +1,20 @@
-/*
+# Only the pages behind the log-in, and the lessons, are kept out of search.
+# The public pages (home, who am I, the course pages) carry no such header.
+# Netlify merges this file with netlify.toml, so the two must agree: a "/*"
+# rule here would override every meta tag on the site and hide all of it.
+/admin.html
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+/resources.html
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+/students.html
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+/profile.html
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+/live.html
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+/join.html
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+/set-password.html
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+/courses/*
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex

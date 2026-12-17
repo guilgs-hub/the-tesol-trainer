@@ -21,14 +21,12 @@
   }
 
   TT.theme = {
+    /* Light is the site. Dark happens only when somebody asks for it with
+       the toggle, never because their computer is set that way. */
     start: function () {
       var saved = null;
       try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
-      if (!saved) {
-        saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark' : 'light';
-      }
-      document.documentElement.setAttribute('data-theme', saved);
+      document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
     },
     toggle: function () {
       var now = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';

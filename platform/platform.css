@@ -621,22 +621,19 @@ ul.ticks li::before{content:"\2713"; position:absolute; left:0; color:var(--terr
 }
 
 html[data-theme="dark"]{
+  /* only the neutrals move. terracotta, teal, cream, gold, peach, sage and
+     rust stay exactly as they are, because they are the brand. */
   --paper:#15181a; --mist:#1d2225; --surface:#1d2225; --surface-2:#232a2d;
   --ink:#e9e3dc; --muted:#9ba29f; --line:#2d3539; --line-2:#3a444a;
-  --cream:#2a2722; --peach:#5c4036; --gold:#5c4a2d; --sage:#3b423f;
 }
 html[data-theme="dark"] body{background:var(--paper); color:var(--ink)}
 html[data-theme="dark"] .card,
 html[data-theme="dark"] .crow,
-html[data-theme="dark"] .bk.cream,
 html[data-theme="dark"] input,
 html[data-theme="dark"] select,
 html[data-theme="dark"] textarea{background:var(--surface); color:var(--ink); border-color:var(--line)}
 html[data-theme="dark"] .greet-sub,
 html[data-theme="dark"] .rubric{color:var(--muted)}
-html[data-theme="dark"] .tile.cream,
-html[data-theme="dark"] .tile.gold,
-html[data-theme="dark"] .tile.peach{color:#f2ece4}
 
 /* ------------------------------------------------------- icon buttons */
 .iconbtn{
@@ -739,20 +736,13 @@ html.rail-tight .rail .nav a:hover::after{opacity:1}
 }
 .acct-btn #chip span{font-weight:600}
 @media (max-width:620px){ .acct-btn #chip span{display:none} }
-
-/* the warm tiles need their own ink in the dark, or the text sinks into them */
-html[data-theme="dark"] .bk.gold,
-html[data-theme="dark"] .bk.cream,
-html[data-theme="dark"] .bk.peach{color:#f0e9e0}
-html[data-theme="dark"] .bk.gold .lab,
-html[data-theme="dark"] .bk.cream .lab,
-html[data-theme="dark"] .bk.peach .lab{color:#d9c49f}
-html[data-theme="dark"] .bk.gold .go,
-html[data-theme="dark"] .bk.cream .go,
-html[data-theme="dark"] .bk.peach .go{color:#f0e9e0}
-html[data-theme="dark"] .bk.gold{background:#4a3a22}
-html[data-theme="dark"] .bk.cream{background:#332d25}
 html[data-theme="dark"] .bk.paper{background:var(--surface); border-color:var(--line); color:var(--ink)}
 html[data-theme="dark"] .bk.paper .lab{color:var(--peach)}
-html[data-theme="dark"] .bk.terra{color:#fff}
-html[data-theme="dark"] .bk.terra .lab{color:rgba(255,255,255,.82)}
+
+/* The front page is the brand's shop window: it stays light, whatever the
+   toggle is set to. Dark is for the signed-in area, where people work. */
+html[data-theme="dark"] #gate{
+  --paper:#faf6f0; --mist:#f1f4f5; --surface:#fff; --surface-2:#f7f2ea;
+  --ink:#2b2320; --muted:#6b625d; --line:#e2d6c8; --line-2:#d9cbba;
+  background:var(--paper); color:var(--ink);
+}

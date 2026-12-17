@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Badges – The TESOL Trainer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="platform/platform.css">
+<style>
+  .bwrap{max-width:900px}
+  .bsum{display:flex; gap:28px; flex-wrap:wrap; align-items:baseline;
+    background:var(--surface); border:1px solid var(--line); border-radius:16px;
+    padding:22px 26px; margin-bottom:30px}
+  .bsum .big{font-family:"Zilla Slab",Georgia,serif; font-size:2.6rem; line-height:1; color:var(--rust)}
+  .bsum .k{font-size:.7rem; letter-spacing:.13em; text-transform:uppercase;
+    color:var(--muted); font-weight:700; display:block; margin-bottom:4px}
+  .bsum div{min-width:88px}
+  .bsum .n{font-family:"Zilla Slab",Georgia,serif; font-size:1.5rem; line-height:1}
+
+  .fam{margin:0 0 10px; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); font-weight:700}
+  .bgrid{display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(188px,1fr));
+    margin-bottom:34px}
+  .badge{background:var(--surface); border:1px solid var(--line); border-radius:15px;
+    padding:17px 18px 16px; position:relative; overflow:hidden}
+  .badge .ico{display:flex; width:42px; height:42px; border-radius:50%; align-items:center;
+    justify-content:center; font-size:1.25rem; margin-bottom:11px;
+    background:var(--surface-2); color:var(--muted)}
+  .badge b{display:block; font-size:.95rem; line-height:1.3; margin-bottom:5px}
+  .badge p{margin:0; font-size:.8rem; line-height:1.45; color:var(--muted)}
+  .badge .when{display:block; margin-top:9px; font-size:.7rem; color:var(--muted)}
+  .badge .bar{height:4px; border-radius:3px; background:var(--line); margin-top:11px; overflow:hidden}
+  .badge .bar i{display:block; height:100%; background:var(--sage)}
+  .badge.got{border-color:var(--terracotta)}
+  .badge.got .ico{background:var(--terracotta); color:#fff}
+  .badge.got b{color:var(--rust)}
+  .badge.got .bar i{background:var(--terracotta)}
+  .badge.soon{opacity:.55}
+  .locked{font-size:.72rem; color:var(--muted); margin-top:9px; display:block}
+</style>
+</head>
+<body>
+<script src="platform/shell.js"></script>
+
+<header class="topbar">
+  <a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>
+  <span class="sp"></span>
+  <a class="wabtn" target="_blank" rel="noopener" href="https://wa.me/5521976418611">
+    <span class="wa-ico" aria-hidden="true"></span><span class="wa-t">WhatsApp the teacher</span>
+  </a>
+  <button class="iconbtn" id="themeBtn" type="button" aria-label="Light or dark">
+    <span class="ic-theme" aria-hidden="true"></span>
+  </button>
+  <a class="pill" href="index.html">Back</a>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="me" id="me"></div>
+    <hr>
+    <nav class="nav">
+      <a href="index.html" data-t="Home"><span class="ico"></span><span class="lbl">Home</span></a>
+      <a href="index.html#courses" data-t="My courses"><span class="ico"></span><span class="lbl">My courses</span></a>
+      <a href="resources.html" data-t="Resources"><span class="ico"></span><span class="lbl">Resources</span></a>
+      <a class="on" href="badges.html" data-t="Badges"><span class="ico"></span><span class="lbl">Badges</span></a>
+      <a href="notes.html" data-t="Notes"><span class="ico"></span><span class="lbl">Notes</span></a>
+      <a href="profile.html" data-t="My profile"><span class="ico"></span><span class="lbl">My profile</span></a>
+    </nav>
+  </aside>
+
+  <main class="main bwrap">
+    <h1 class="greet">Badges</h1>
+    <p class="greet-sub" id="sub">Earned by doing the work. Nothing here is given out by hand.</p>
+    <div id="body"></div>
+  </main>
+</div>
+
+<script src="platform/vendor/supabase.js"></script>
+<script src="platform/config.js"></script>
+<script src="platform/auth.js"></script>
+<script src="platform/courses.js"></script>
+<script src="platform/catalog.js"></script>
+<script src="platform/badges.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g,
+    function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+
+  var FAMILIES = [
+    ['lessons',   'Lessons finished'],
+    ['mocks',     'Mock papers'],
+    ['downloads', 'Downloads'],
+    ['courses',   'Courses completed'],
+    ['workshops', 'Workshops']
+  ];
+
+  function when(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleDateString('en-GB',
+      { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function card(b) {
+    var pct = b.need ? Math.min(100, Math.round((b.have / b.need) * 100)) : 0;
+    return '<div class="badge' + (b.got ? ' got' : '') + '">' +
+      '<span class="ico">' + esc(b.icon) + '</span>' +
+      '<b>' + esc(b.name) + '</b>' +
+      '<p>' + esc(b.blurb) + '</p>' +
+      (b.got
+        ? '<span class="when">Earned ' + esc(when(b.earned_at) || 'already') + '</span>'
+        : '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+          '<span class="locked">' + b.have + ' of ' + b.need + '</span>') +
+      '</div>';
+  }
+
+  async function start() {
+    if (!await TT.auth.guard()) return;
+    var me = await TT.auth.profile();
+    if (!me) { location.href = 'index.html'; return; }
+
+    TT.shell.start(me);
+
+    $('me').innerHTML = (me.avatar_url
+      ? '<img class="avatar" src="' + esc(me.avatar_url) + '" alt="">'
+      : '<span class="avatar ph">' + esc((me.full_name || '?').slice(0, 1)) + '</span>') +
+      '<div><b>' + esc(me.full_name) + '</b><span>' +
+      (me.role === 'teacher' ? 'Teacher' : 'Learner') + '</span></div>';
+
+    var snap;
+    try { snap = await TT.badges.forUser(me.id); }
+    catch (e) {
+      $('body').innerHTML = '<p class="greet-sub">Badges are not switched on yet. ' +
+        'Run <b>upgrade-badges-and-signups.sql</b> in Supabase and this page will fill itself.</p>';
+      return;
+    }
+
+    var c = snap.counts;
+    $('body').innerHTML =
+      '<div class="bsum">' +
+        '<div><span class="k">Badges</span><span class="big">' + snap.total + '</span></div>' +
+        '<div><span class="k">Lessons</span><span class="n">' + c.lessons + '</span></div>' +
+        '<div><span class="k">Mocks</span><span class="n">' + c.mocks + '</span></div>' +
+        '<div><span class="k">Downloads</span><span class="n">' + c.downloads + '</span></div>' +
+      '</div>' +
+      FAMILIES.map(function (f) {
+        var mine = snap.badges.filter(function (b) { return b.family === f[0]; });
+        if (f[0] === 'workshops') {
+          return '<h2 class="fam">' + esc(f[1]) + '</h2>' +
+            '<div class="bgrid">' + TT.badges.LADDERS
+              .filter(function (l) { return l.family === 'workshops'; })[0].steps
+              .map(function (st) {
+                return '<div class="badge soon"><span class="ico">\u25C7</span>' +
+                  '<b>' + esc(st.name) + '</b><p>' + esc(st.blurb) + '</p>' +
+                  '<span class="locked">Workshops are not running yet.</span></div>';
+              }).join('') + '</div>';
+        }
+        if (!mine.length) return '';
+        return '<h2 class="fam">' + esc(f[1]) + '</h2>' +
+          '<div class="bgrid">' + mine.map(card).join('') + '</div>';
+      }).join('');
+
+    $('sub').textContent = snap.total
+      ? 'Earned by doing the work. ' + snap.total + ' so far.'
+      : 'Nothing earned yet. Finish a lesson and press Mark this lesson completed.';
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>

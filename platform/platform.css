@@ -610,3 +610,149 @@ ul.ticks li::before{content:"\2713"; position:absolute; left:0; color:var(--terr
 .sublatest.insub{max-width:none; margin:0; padding:22px 26px 20px}
 .sublatest.insub .sl-t{font-size:1.32rem}
 @media (max-width:700px){ .sublatest.insub{padding:18px 20px 17px} }
+
+/* =====================================================================
+   The student area: a collapsible rail, a search, light and dark.
+   ===================================================================== */
+
+:root{
+  --surface:#fff; --surface-2:#f7f2ea; --line-2:#d9cbba;
+  --accent:var(--deep); --accent-deep:var(--deepest);
+}
+
+html[data-theme="dark"]{
+  --paper:#15181a; --mist:#1d2225; --surface:#1d2225; --surface-2:#232a2d;
+  --ink:#e9e3dc; --muted:#9ba29f; --line:#2d3539; --line-2:#3a444a;
+  --cream:#2a2722; --peach:#5c4036; --gold:#5c4a2d; --sage:#3b423f;
+}
+html[data-theme="dark"] body{background:var(--paper); color:var(--ink)}
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .crow,
+html[data-theme="dark"] .bk.cream,
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea{background:var(--surface); color:var(--ink); border-color:var(--line)}
+html[data-theme="dark"] .greet-sub,
+html[data-theme="dark"] .rubric{color:var(--muted)}
+html[data-theme="dark"] .tile.cream,
+html[data-theme="dark"] .tile.gold,
+html[data-theme="dark"] .tile.peach{color:#f2ece4}
+
+/* ------------------------------------------------------- icon buttons */
+.iconbtn{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:38px; height:38px; border-radius:50%; cursor:pointer; flex:none;
+  background:transparent; border:1px solid rgba(255,255,255,.3); color:#fff;
+  font-size:1.1rem; line-height:1; padding:0;
+}
+.iconbtn:hover{background:rgba(255,255,255,.16)}
+.bars{display:block; width:16px}
+.bars i{display:block; height:2px; background:currentColor; border-radius:2px; margin:3px 0}
+.ic-search{display:block; width:15px; height:15px; border:2px solid currentColor;
+  border-radius:50%; position:relative}
+.ic-search::after{content:''; position:absolute; right:-5px; bottom:-4px; width:7px; height:2px;
+  background:currentColor; transform:rotate(45deg); border-radius:2px}
+.ic-theme{display:block; width:15px; height:15px; border-radius:50%;
+  background:linear-gradient(90deg,currentColor 50%,transparent 50%);
+  border:2px solid currentColor}
+
+/* --------------------------------------------------- WhatsApp the teacher */
+.wabtn{
+  display:inline-flex; align-items:center; gap:8px; margin-right:4px;
+  padding:8px 15px; border-radius:999px; text-decoration:none; white-space:nowrap;
+  background:#25d366; color:#06331a; font-size:.82rem; font-weight:700;
+}
+.wabtn:hover{background:#1fb356}
+.wa-ico{width:15px; height:15px; border-radius:50%; background:currentColor;
+  position:relative; flex:none}
+.wa-ico::after{content:''; position:absolute; left:3px; bottom:-2px; width:0; height:0;
+  border:4px solid transparent; border-top-color:currentColor}
+@media (max-width:760px){ .wabtn .wa-t{display:none} .wabtn{padding:9px 11px} }
+
+/* ------------------------------------------------------- account menu */
+.acct{position:relative}
+.acct-btn{display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+  background:rgba(255,255,255,.12); border:0; border-radius:999px; padding:5px 12px 5px 6px;
+  color:#fff; font:inherit; font-size:.85rem}
+.acct-btn:hover{background:rgba(255,255,255,.22)}
+.acct-btn .caret{width:0;height:0;border:4px solid transparent;border-top-color:currentColor;margin-top:3px}
+.acct-menu{
+  position:absolute; right:0; top:calc(100% + 10px); min-width:216px; z-index:120;
+  background:var(--surface); color:var(--ink); border:1px solid var(--line);
+  border-radius:14px; padding:7px; box-shadow:0 18px 44px rgba(20,16,14,.26);
+}
+.acct-head{padding:9px 12px 11px; border-bottom:1px solid var(--line); margin-bottom:6px}
+.acct-head b{display:block; font-size:.92rem}
+.acct-head span{display:block; font-size:.76rem; color:var(--muted); margin-top:1px}
+.acct-menu a,.acct-menu button{
+  display:block; width:100%; text-align:left; padding:9px 12px; border-radius:9px;
+  font:inherit; font-size:.88rem; color:var(--ink); background:none; border:0; cursor:pointer;
+  text-decoration:none;
+}
+.acct-menu a:hover,.acct-menu button:hover{background:var(--surface-2); color:var(--rust)}
+
+/* ------------------------------------------------------ the icon rail */
+.rail .nav a .lbl{transition:opacity .12s}
+html.rail-tight .rail{width:70px; padding-left:10px; padding-right:10px}
+html.rail-tight .rail .me{justify-content:center; padding-left:0; padding-right:0}
+html.rail-tight .rail .me div{display:none}
+html.rail-tight .rail .nav a{justify-content:center; padding-left:0; padding-right:0}
+html.rail-tight .rail .nav a .lbl{display:none}
+html.rail-tight .main{max-width:none}
+.rail .nav a{position:relative}
+html.rail-tight .rail .nav a::after{
+  content:attr(data-t); position:absolute; left:calc(100% + 10px); top:50%;
+  transform:translateY(-50%); background:var(--deepest); color:#fff; font-size:.76rem;
+  padding:6px 10px; border-radius:7px; white-space:nowrap; opacity:0; pointer-events:none;
+  transition:opacity .12s; z-index:90;
+}
+html.rail-tight .rail .nav a:hover::after{opacity:1}
+
+/* ----------------------------------------------------------- search */
+.seek{position:fixed; inset:0; z-index:200; background:rgba(18,14,12,.55);
+  display:flex; align-items:flex-start; justify-content:center; padding:11vh 18px 18px}
+.seek-box{width:100%; max-width:640px; background:var(--surface); color:var(--ink);
+  border-radius:18px; box-shadow:0 30px 70px rgba(18,14,12,.4); overflow:hidden}
+.seek-top{display:flex; align-items:center; gap:12px; padding:16px 18px;
+  border-bottom:1px solid var(--line); color:var(--muted)}
+.seek-top input{flex:1; border:0; background:none; font:inherit; font-size:1.02rem;
+  color:var(--ink); outline:none}
+.seek-top .iconbtn{border-color:var(--line); color:var(--muted); width:32px; height:32px}
+.seek-top .iconbtn:hover{background:var(--surface-2)}
+.seek-out{max-height:58vh; overflow-y:auto; padding:8px}
+.seek-hint{padding:22px 14px; margin:0; color:var(--muted); font-size:.9rem; text-align:center}
+.seek-g{padding:12px 14px 5px; font-size:.68rem; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--muted); font-weight:700}
+.seek-r{display:flex; align-items:baseline; gap:11px; padding:10px 14px; border-radius:10px;
+  text-decoration:none; color:var(--ink)}
+.seek-r:hover,.seek-r.on{background:var(--surface-2)}
+.seek-r b{font-size:.94rem; font-weight:600}
+.seek-r small{color:var(--muted); font-size:.77rem; margin-left:auto; white-space:nowrap}
+.seek-r mark{background:var(--gold); color:inherit; border-radius:3px; padding:0 2px}
+
+/* the avatar and name inside the account button */
+.acct-btn #chip{display:inline-flex; align-items:center; gap:8px}
+.acct-btn #chip img,.acct-btn #chip .ph{
+  width:26px; height:26px; border-radius:50%; object-fit:cover; flex:none;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,.26); color:#fff; font-size:.72rem; font-weight:700;
+}
+.acct-btn #chip span{font-weight:600}
+@media (max-width:620px){ .acct-btn #chip span{display:none} }
+
+/* the warm tiles need their own ink in the dark, or the text sinks into them */
+html[data-theme="dark"] .bk.gold,
+html[data-theme="dark"] .bk.cream,
+html[data-theme="dark"] .bk.peach{color:#f0e9e0}
+html[data-theme="dark"] .bk.gold .lab,
+html[data-theme="dark"] .bk.cream .lab,
+html[data-theme="dark"] .bk.peach .lab{color:#d9c49f}
+html[data-theme="dark"] .bk.gold .go,
+html[data-theme="dark"] .bk.cream .go,
+html[data-theme="dark"] .bk.peach .go{color:#f0e9e0}
+html[data-theme="dark"] .bk.gold{background:#4a3a22}
+html[data-theme="dark"] .bk.cream{background:#332d25}
+html[data-theme="dark"] .bk.paper{background:var(--surface); border-color:var(--line); color:var(--ink)}
+html[data-theme="dark"] .bk.paper .lab{color:var(--peach)}
+html[data-theme="dark"] .bk.terra{color:#fff}
+html[data-theme="dark"] .bk.terra .lab{color:rgba(255,255,255,.82)}

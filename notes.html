@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>My notes – The TESOL Trainer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="platform/platform.css">
+<style>
+  .nwrap{max-width:860px}
+  .nlesson{background:var(--surface); border:1px solid var(--line); border-radius:15px;
+    padding:18px 22px 16px; margin-bottom:16px}
+  .nlesson h2{font-size:1.06rem; margin-bottom:3px}
+  .nlesson .src{font-size:.74rem; color:var(--muted); display:block; margin-bottom:13px}
+  .nnote{border-left:3px solid var(--line-2); padding:2px 0 2px 14px; margin:0 0 13px}
+  .nnote:last-child{margin-bottom:0}
+  .nnote .q{font-size:.73rem; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--muted); font-weight:700; display:block; margin-bottom:4px}
+  .nnote p{margin:0; font-size:.93rem; line-height:1.6; white-space:pre-wrap}
+  .ntools{display:flex; gap:10px; flex-wrap:wrap; margin:0 0 26px}
+</style>
+</head>
+<body>
+<script src="platform/shell.js"></script>
+
+<header class="topbar">
+  <a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>
+  <span class="sp"></span>
+  <a class="wabtn" target="_blank" rel="noopener" href="https://wa.me/5521976418611">
+    <span class="wa-ico" aria-hidden="true"></span><span class="wa-t">WhatsApp the teacher</span>
+  </a>
+  <button class="iconbtn" id="themeBtn" type="button" aria-label="Light or dark">
+    <span class="ic-theme" aria-hidden="true"></span>
+  </button>
+  <a class="pill" href="index.html">Back</a>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="me" id="me"></div>
+    <hr>
+    <nav class="nav">
+      <a href="index.html" data-t="Home"><span class="ico"></span><span class="lbl">Home</span></a>
+      <a href="index.html#courses" data-t="My courses"><span class="ico"></span><span class="lbl">My courses</span></a>
+      <a href="resources.html" data-t="Resources"><span class="ico"></span><span class="lbl">Resources</span></a>
+      <a href="badges.html" data-t="Badges"><span class="ico"></span><span class="lbl">Badges</span></a>
+      <a class="on" href="notes.html" data-t="Notes"><span class="ico"></span><span class="lbl">Notes</span></a>
+      <a href="profile.html" data-t="My profile"><span class="ico"></span><span class="lbl">My profile</span></a>
+    </nav>
+  </aside>
+
+  <main class="main nwrap">
+    <h1 class="greet">My notes</h1>
+    <p class="greet-sub" id="sub">Everything you have typed into a lesson on this device.</p>
+    <div class="ntools">
+      <button class="btn" id="copyAll" type="button">Copy all</button>
+      <button class="btn ghost" id="printAll" type="button">Print or save as PDF</button>
+    </div>
+    <div id="body"></div>
+  </main>
+</div>
+
+<script src="platform/vendor/supabase.js"></script>
+<script src="platform/config.js"></script>
+<script src="platform/auth.js"></script>
+<script src="platform/courses.js"></script>
+<script src="platform/catalog.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g,
+    function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+
+  /* Notes live in this browser, where the lessons put them. Two shapes:
+     the General English engine writes ttl:<lesson-id> with n:<task> keys,
+     and a CAE lesson writes tt-lesson-<id> with its own note fields. */
+  function gather() {
+    var out = [];
+    var titleOf = {};
+    (window.TT && TT.CATALOG || []).forEach(function (l) {
+      titleOf[l.key.split('/').pop()] = l.title;
+      titleOf[l.key] = l.title;
+    });
+
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (!k) continue;
+      var isGE = k.indexOf('ttl:') === 0;
+      var isCAE = k.indexOf('tt-lesson-') === 0;
+      if (!isGE && !isCAE) continue;
+
+      var raw;
+      try { raw = JSON.parse(localStorage.getItem(k)); } catch (e) { continue; }
+      if (!raw || typeof raw !== 'object') continue;
+
+      var id = isGE ? k.slice(4) : k.slice(10);
+      var notes = [];
+
+      Object.keys(raw).forEach(function (field) {
+        var v = raw[field];
+        if (typeof v !== 'string') return;
+        if (!v.trim()) return;
+        var looksLikeNote = /^n:/.test(field) || /note/i.test(field);
+        if (!looksLikeNote) return;
+        notes.push({ q: field.replace(/^n:/, '').replace(/[-_]/g, ' '), t: v });
+      });
+
+      if (notes.length) {
+        out.push({ id: id, title: titleOf[id] || id.replace(/[-_]/g, ' '),
+                   where: isGE ? 'General English' : 'C1 Advanced', notes: notes });
+      }
+    }
+    return out.sort(function (a, b) { return a.title.localeCompare(b.title); });
+  }
+
+  function paint(list) {
+    if (!list.length) {
+      $('body').innerHTML = '<p class="greet-sub">No notes yet. Anything you type into a ' +
+        'lesson\u2019s notes box shows up here.</p>';
+      $('copyAll').hidden = true; $('printAll').hidden = true;
+      return;
+    }
+    $('body').innerHTML = list.map(function (L) {
+      return '<section class="nlesson"><h2>' + esc(L.title) + '</h2>' +
+        '<span class="src">' + esc(L.where) + '</span>' +
+        L.notes.map(function (n) {
+          return '<div class="nnote"><span class="q">' + esc(n.q) + '</span>' +
+            '<p>' + esc(n.t) + '</p></div>';
+        }).join('') + '</section>';
+    }).join('');
+    $('sub').textContent = list.length + ' lesson' + (list.length === 1 ? '' : 's') +
+      ' with notes, kept in this browser.';
+  }
+
+  function asText(list) {
+    return list.map(function (L) {
+      return L.title + '\n' + L.where + '\n\n' +
+        L.notes.map(function (n) { return n.q + ':\n' + n.t; }).join('\n\n');
+    }).join('\n\n----------------\n\n');
+  }
+
+  async function start() {
+    if (!await TT.auth.guard()) return;
+    var me = await TT.auth.profile();
+    TT.shell.start(me);
+    if (me) {
+      $('me').innerHTML = (me.avatar_url
+        ? '<img class="avatar" src="' + esc(me.avatar_url) + '" alt="">'
+        : '<span class="avatar ph">' + esc((me.full_name || '?').slice(0, 1)) + '</span>') +
+        '<div><b>' + esc(me.full_name) + '</b><span>' +
+        (me.role === 'teacher' ? 'Teacher' : 'Learner') + '</span></div>';
+    }
+
+    var list = gather();
+    paint(list);
+
+    $('copyAll').addEventListener('click', function () {
+      try {
+        navigator.clipboard.writeText(asText(list));
+        $('copyAll').textContent = 'Copied';
+        setTimeout(function () { $('copyAll').textContent = 'Copy all'; }, 1500);
+      } catch (e) {}
+    });
+    $('printAll').addEventListener('click', function () { window.print(); });
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>

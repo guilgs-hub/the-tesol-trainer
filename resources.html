@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Resources &ndash; The TESOL Trainer</title>
-<link rel="icon" href="logo.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="platform/platform.css">
 <style>
@@ -164,6 +165,7 @@
 <script src="platform/auth.js"></script>
 <script src="platform/courses.js"></script>
 <script src="platform/resources.js"></script>
+<script src="platform/badges.js"></script>
 <script src="platform/catalog.js"></script>
 <script src="platform/students.js"></script>
 <script src="platform/lesson-admin.js"></script>
@@ -272,6 +274,15 @@
   /* ---------------------------------- the course's lessons, one per line */
   /* Being on the course opens the folder; a lesson is given out singly, so
      the teacher can release them session by session. */
+  /* every file a learner takes is counted towards their download badges */
+  function noteTaken(r) {
+    if (!me || !me.id || isTeacher) return;
+    try { if (sessionStorage.getItem('tt:viewAs')) return; } catch (e) {}
+    if (window.TT && TT.badges) {
+      TT.badges.noteDownload(me.id, current && current.slug, r.title || r.name || r.path || '');
+    }
+  }
+
   async function paintLessonAssign() {
     var host = $('lessonAssign');
     host.innerHTML = '<p class="greet-sub">Loading&hellip;</p>';
@@ -374,9 +385,17 @@
     host.querySelectorAll('[data-open]').forEach(function (b) {
       b.addEventListener('click', async function () {
         var r = items.filter(function (x) { return x.id === b.dataset.open; })[0];
-        if (r.kind === 'link') { window.open(r.url, '_blank', 'noopener'); return; }
+        if (r.kind === 'link') {
+          noteTaken(r);
+          window.open(r.url, '_blank', 'noopener');
+          return;
+        }
         b.disabled = true; b.textContent = 'Opening…';
-        try { window.location.href = await TT.resources.downloadUrl(r.path); }
+        try {
+          var url = await TT.resources.downloadUrl(r.path);
+          noteTaken(r);
+          window.location.href = url;
+        }
         catch (e) { say($('fMsg'), 'Could not open that file: ' + e.message, true); }
         b.disabled = false; b.textContent = 'Download';
       });

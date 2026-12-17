@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The TESOL Trainer | English Lessons, Cambridge Exams and Teacher Training</title>
-<meta name="description" content="Interactive English lessons, Cambridge exam practice and teacher training with Gustavo Fróes: C1 Advanced, C2 Proficiency, TKT, DELTA Module 1, CELTA preparation, General and Medical English.">
+<title>The TESOL Trainer | Gustavo Fróes &ndash; English Lessons, Cambridge Exams, Teacher Training</title>
+<meta name="description" content="The TESOL Trainer is Gustavo Fróes: English teacher, DELTA tutor and teacher trainer in Rio de Janeiro. Interactive lessons and live classes in C1 Advanced, C2 Proficiency, TKT, DELTA Module 1, CELTA preparation, General and Medical English.">
 <link rel="canonical" href="https://thetesoltrainer.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The TESOL Trainer">
-<meta property="og:title" content="The TESOL Trainer | English Lessons, Cambridge Exams and Teacher Training">
-<meta property="og:description" content="Interactive English lessons, Cambridge exam practice and teacher training with Gustavo Fróes: C1 Advanced, C2 Proficiency, TKT, DELTA Module 1, CELTA preparation, General and Medical English.">
+<meta property="og:title" content="The TESOL Trainer | Gustavo Fróes">
+<meta property="og:description" content="The TESOL Trainer is Gustavo Fróes: English teacher, DELTA tutor and teacher trainer in Rio de Janeiro. Interactive lessons and live classes in C1 Advanced, C2 Proficiency, TKT, DELTA Module 1, CELTA preparation, General and Medical English.">
 <meta property="og:url" content="https://thetesoltrainer.com/">
 <meta property="og:image" content="https://thetesoltrainer.com/logo.png">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="The TESOL Trainer | English Lessons, Cambridge Exams and Teacher Training">
-<meta name="twitter:description" content="Interactive English lessons, Cambridge exam practice and teacher training with Gustavo Fróes: C1 Advanced, C2 Proficiency, TKT, DELTA Module 1, CELTA preparation, General and Medical English.">
+<meta name="twitter:title" content="The TESOL Trainer | Gustavo Fróes">
+<meta name="twitter:description" content="The TESOL Trainer is Gustavo Fróes: English teacher, DELTA tutor and teacher trainer in Rio de Janeiro. Interactive lessons and live classes in C1 Advanced, C2 Proficiency, TKT, DELTA Module 1, CELTA preparation, General and Medical English.">
 <meta name="twitter:image" content="https://thetesoltrainer.com/logo.png">
 <script type="application/ld+json">
 {
@@ -38,7 +38,8 @@
   }
 }
 </script>
-<link rel="icon" href="logo.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
@@ -182,24 +183,69 @@
     <button id="asLeave">Back to my own view</button>
   </div>
   <header class="topbar">
+    <button class="iconbtn railtog" id="railTog" type="button" aria-label="Show or hide the menu">
+      <span class="bars"><i></i><i></i><i></i></span>
+    </button>
     <a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>
     <span class="sp"></span>
-    <a class="chip-user" href="profile.html" id="chip"></a>
-    <button class="pill" id="signout">Log out</button>
+
+    <a class="wabtn" id="waBtn" target="_blank" rel="noopener"
+       href="https://wa.me/5521976418611">
+      <span class="wa-ico" aria-hidden="true"></span><span class="wa-t">WhatsApp the teacher</span>
+    </a>
+
+    <button class="iconbtn" id="searchBtn" type="button" aria-label="Search">
+      <span class="ic-search" aria-hidden="true"></span>
+    </button>
+
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Light or dark">
+      <span class="ic-theme" aria-hidden="true"></span>
+    </button>
+
+    <div class="acct">
+      <button class="acct-btn" id="acctBtn" type="button" aria-expanded="false" aria-haspopup="true">
+        <span id="chip"></span><span class="caret" aria-hidden="true"></span>
+      </button>
+      <div class="acct-menu" id="acctMenu" hidden>
+        <div class="acct-head"><b id="acctName"></b><span id="acctRole"></span></div>
+        <a href="profile.html">My account</a>
+        <a href="#courses" data-close>Courses</a>
+        <a href="#ongoing" data-close>Ongoing</a>
+        <a href="notes.html">Notes</a>
+        <a href="badges.html">Badges</a>
+        <button type="button" id="signout">Log out</button>
+      </div>
+    </div>
   </header>
+
+  <!-- ------------------------------------------------------------ search -->
+  <div class="seek" id="seek" hidden>
+    <div class="seek-box" role="dialog" aria-label="Search">
+      <div class="seek-top">
+        <span class="ic-search" aria-hidden="true"></span>
+        <input id="seekIn" type="search" autocomplete="off" placeholder="Search lessons, resources, workshops&hellip;">
+        <button class="iconbtn" id="seekX" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="seek-out" id="seekOut">
+        <p class="seek-hint">Type a lesson title, a file name or a label.</p>
+      </div>
+    </div>
+  </div>
 
   <div class="shell">
     <aside class="rail">
       <div class="me" id="me"></div>
       <hr>
       <nav class="nav">
-        <a class="on" href="index.html"><span class="ico"></span>Home</a>
-        <a href="#courses"><span class="ico"></span>My courses</a>
-        <a href="resources.html"><span class="ico"></span>Resources</a>
-        <a href="students.html" id="navStudents" hidden><span class="ico"></span>Students</a>
-        <a href="admin.html" id="navAdmin" hidden><span class="ico"></span>Admin</a>
-        <a href="profile.html"><span class="ico"></span>My profile</a>
-        <a href="#" id="navLive"><span class="ico"></span>Live class</a>
+        <a class="on" href="index.html" data-t="Home"><span class="ico"></span><span class="lbl">Home</span></a>
+        <a href="#courses" data-t="My courses"><span class="ico"></span><span class="lbl">My courses</span></a>
+        <a href="resources.html" data-t="Resources"><span class="ico"></span><span class="lbl">Resources</span></a>
+        <a href="badges.html" data-t="Badges"><span class="ico"></span><span class="lbl">Badges</span></a>
+        <a href="notes.html" data-t="Notes"><span class="ico"></span><span class="lbl">Notes</span></a>
+        <a href="students.html" id="navStudents" hidden data-t="Students"><span class="ico"></span><span class="lbl">Students</span></a>
+        <a href="admin.html" id="navAdmin" hidden data-t="Admin"><span class="ico"></span><span class="lbl">Admin</span></a>
+        <a href="profile.html" data-t="My profile"><span class="ico"></span><span class="lbl">My profile</span></a>
+        <a href="#" id="navLive" data-t="Live class"><span class="ico"></span><span class="lbl">Live class</span></a>
       </nav>
     </aside>
 
@@ -207,6 +253,8 @@
       <h1 class="greet" id="greet"></h1>
       <p class="greet-sub" id="greetSub">Everything that's going on, on one screen.</p>
       <div class="blocks" id="top"></div>
+      <h2 style="font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:34px 0 16px" id="ongoing">Ongoing</h2>
+      <div id="ongoingBox"></div>
       <h2 style="font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:34px 0 16px" id="courses">Your courses</h2>
       <div class="blocks" id="shelf"></div>
 
@@ -221,12 +269,15 @@
   </div>
 </div>
 
+<script src="platform/shell.js"></script>
 <script src="platform/vendor/supabase.js"></script>
 <script src="platform/config.js"></script>
 <script src="platform/auth.js"></script>
 <script src="platform/courses.js"></script>
 <script src="platform/catalog.js"></script>
 <script src="platform/students.js"></script>
+<script src="platform/resources.js"></script>
+<script src="platform/badges.js"></script>
 <script>
 (function () {
   'use strict';
@@ -339,6 +390,49 @@
   /* The same card sits on the front page and inside the portal, so everyone
      signed in sees the latest post. Fills whichever of the two is present. */
   var latestCache = null;
+
+  /* What this learner has started but not finished, plus their badge count.
+     A teacher sees the same shape, counted across their own completions. */
+  async function paintOngoing(profile, teacher, list) {
+    var box = $('ongoingBox');
+    if (!box) return;
+    var uid = profile && profile.id;
+    if (!uid || !TT.badges) { box.innerHTML = ''; return; }
+
+    var snap = null;
+    try { snap = await TT.badges.forUser(uid); } catch (e) {}
+    if (!snap) { box.innerHTML = ''; return; }
+
+    var rows = list.map(function (c) {
+      var all = (TT.CATALOG || []).filter(function (l) { return l.course === c.slug; });
+      if (!all.length) return null;
+      var done = all.filter(function (l) { return snap.counts.done[l.key]; }).length;
+      return { title: c.title, href: c.href, done: done, all: all.length,
+               pct: Math.round(done / all.length * 100) };
+    }).filter(Boolean).filter(function (r) { return r.done > 0 && r.done < r.all; });
+
+    box.innerHTML =
+      '<div class="blocks">' +
+        '<div class="bk w6 teal"><span class="lab">Badges earned</span>' +
+          '<div class="num">' + snap.total + '</div>' +
+          '<p style="font-size:.82rem">' + snap.counts.lessons + ' lesson' +
+          (snap.counts.lessons === 1 ? '' : 's') + ' finished, ' + snap.counts.downloads +
+          ' download' + (snap.counts.downloads === 1 ? '' : 's') + '</p>' +
+          '<a class="go" href="badges.html">See them <span class="arrow">&rarr;</span></a></div>' +
+        (rows.length
+          ? rows.slice(0, 2).map(function (r) {
+              return '<div class="bk w3 cream"><span class="lab">In progress</span>' +
+                '<h3 style="font-size:1.02rem">' + esc(r.title) + '</h3>' +
+                '<div class="meter"><i style="width:' + r.pct + '%"></i></div>' +
+                '<p style="font-size:.82rem">' + r.done + ' of ' + r.all + ' lessons</p>' +
+                (r.href ? '<a class="go" href="' + esc(r.href) + '">Carry on <span class="arrow">&rarr;</span></a>' : '') +
+                '</div>';
+            }).join('')
+          : '<div class="bk w6 cream"><span class="lab">In progress</span>' +
+            '<p style="font-size:.9rem;margin-top:8px">Nothing on the go. Open a lesson and ' +
+            'press <b>Mark this lesson completed</b> when you finish it.</p></div>') +
+      '</div>';
+  }
 
   async function paintLatest() {
     try {
@@ -463,6 +557,8 @@
       paint(list, $('shelf'));
     }
 
+    TT.shell.start(profile);       /* rail, theme, search and the account menu */
+    await paintOngoing(profile, teacher, list);
     paintLatest();                 /* the Substack card, for the teacher and every learner */
 
     if (teacher) {

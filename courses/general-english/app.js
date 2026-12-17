@@ -1014,8 +1014,12 @@
       '<button class="btn ghost" data-nav="1">Next</button></div>' +
       '<p class="foot" style="border:0;text-align:left;padding-left:0">' + esc(L.source) +
       ' Converted for classroom use by The TESOL Trainer. ' +
-      '<button class="btn ghost sm" data-reset="1" style="margin-left:8px">Reset this lesson</button></p></div>';
+      '<button class="btn ghost sm" data-reset="1" style="margin-left:8px">Reset this lesson</button></p>' +
+      '<div id="doneHost"></div></div>';
     renderTask();
+    if (window.TT && TT.lessonDone) {
+      TT.lessonDone.mount({ host: $('#doneHost'), key: 'ge/' + L.id, slug: 'general-english' });
+    }
   }
   function renderLibrary() {
     state.lesson = null;

@@ -590,6 +590,16 @@ function init() {
   renderReview();
   updateHeader();
   buildTabs();
+
+  /* the Lesson completed button, for whoever is signed in. The catalogue key
+     comes from the folder this lesson lives in, not from LESSON.id, so the
+     two can be relabelled without breaking the count. */
+  if (window.TT && TT.lessonDone) {
+    const bits = location.pathname.split('/').filter(Boolean);
+    const folder = bits[bits.length - 1] === 'index.html' ? bits[bits.length - 2] : bits[bits.length - 1];
+    const host = document.getElementById('doneHost');
+    if (host && folder) TT.lessonDone.mount({ host: host, key: 'cae/' + folder, slug: 'cae' });
+  }
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

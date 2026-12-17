@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin &ndash; The TESOL Trainer</title>
-<link rel="icon" href="logo.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="platform/platform.css">
 <style>
@@ -13,6 +14,15 @@
   .atab{background:none; border:0; border-bottom:3px solid transparent; padding:10px 14px;
     font:inherit; font-weight:600; color:var(--ink-3); white-space:nowrap; cursor:pointer}
   .atab[aria-selected="true"]{color:var(--rust); border-bottom-color:var(--terracotta)}
+  .tally{display:inline-block; min-width:18px; padding:1px 6px; margin-left:5px; border-radius:999px;
+    background:var(--terracotta); color:#fff; font-size:.68rem; font-weight:700; line-height:1.5}
+  .req{display:flex; gap:14px; align-items:baseline; padding:12px 0; border-bottom:1px solid var(--line); flex-wrap:wrap}
+  .req:last-child{border-bottom:0}
+  .req.done{opacity:.45}
+  .req b{font-size:.95rem}
+  .req .em{font-size:.88rem; color:var(--rust)}
+  .req small{color:var(--muted); font-size:.76rem}
+  .req .acts{margin-left:auto; display:flex; gap:8px}
   .pane{display:none} .pane.on{display:block}
   .crow{border:1px solid var(--line); border-radius:14px; background:#fff; margin-bottom:10px; overflow:hidden}
   .crow > summary{display:flex; align-items:center; gap:12px; cursor:pointer; list-style:none;
@@ -104,6 +114,7 @@
       <button class="atab" role="tab" data-p="courses" aria-selected="true">Courses</button>
       <button class="atab" role="tab" data-p="people" aria-selected="false">Learners</button>
       <button class="atab" role="tab" data-p="lessons" aria-selected="false">Lessons</button>
+      <button class="atab" role="tab" data-p="requests" aria-selected="false">Requests <span class="tally" id="reqTally" hidden></span></button>
     </div>
 
     <section class="pane on" id="p-courses">
@@ -128,6 +139,15 @@
         rename it or hide it. The change takes effect in the library straight away.
       </p>
       <div class="card" id="lessonList"></div>
+    </section>
+
+    <section class="pane" id="p-requests">
+      <p class="greet-sub" style="margin-bottom:14px">
+        People who tried to create an account and were turned away, because the email had no
+        invitation. No account was made for any of them. Invite the ones who belong here,
+        and tick off the rest.
+      </p>
+      <div class="card" id="reqList"></div>
     </section>
   </main>
 </div>
@@ -189,7 +209,8 @@
       overrides = await TT.lessonAdmin.all();
     } catch (e) { say('Could not load: ' + e.message, true); return; }
 
-    paintCourses(); paintPeople(); paintLessons();
+    requests = await loadRequests();
+    paintCourses(); paintPeople(); paintLessons(); paintRequests();
   }
 
   async function loadPeople() {
@@ -533,6 +554,69 @@
             if (open.indexOf(id) > -1) d.open = true;
           });
         } catch (e) { say(e.message, true); b.disabled = false; }
+      });
+    });
+  }
+
+  /* --------------------------------------------------------- requests */
+  var requests = [];
+
+  async function loadRequests() {
+    try {
+      var r = await TT.sb().from('signup_requests')
+        .select('id, full_name, email, reason, handled, created_at')
+        .order('created_at', { ascending: false });
+      if (r.error) throw r.error;
+      return r.data || [];
+    } catch (e) { return []; }
+  }
+
+  function paintRequests() {
+    var open = requests.filter(function (r) { return !r.handled; });
+    var tally = $('reqTally');
+    tally.hidden = !open.length;
+    tally.textContent = open.length;
+
+    if (!requests.length) {
+      $('reqList').innerHTML = '<p class="greet-sub">Nobody has been turned away yet.</p>';
+      return;
+    }
+
+    $('reqList').innerHTML = requests.map(function (r) {
+      return '<div class="req' + (r.handled ? ' done' : '') + '">' +
+        '<div><b>' + esc(r.full_name || 'No name given') + '</b><br>' +
+          '<span class="em">' + esc(r.email) + '</span><br>' +
+          '<small>' + esc(r.reason) + ' &middot; ' + when(r.created_at) + '</small></div>' +
+        '<div class="acts">' +
+          (r.handled
+            ? '<button class="mini" data-reopen="' + r.id + '">Reopen</button>'
+            : '<button class="mini" data-invite="' + esc(r.email) + '">Copy email</button>' +
+              '<button class="mini off" data-handled="' + r.id + '">Tick off</button>') +
+        '</div></div>';
+    }).join('');
+
+    $('reqList').querySelectorAll('[data-invite]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        try {
+          navigator.clipboard.writeText(b.dataset.invite);
+          b.textContent = 'Copied';
+          setTimeout(function () { b.textContent = 'Copy email'; }, 1400);
+        } catch (e) { say('Could not copy that.', true); }
+      });
+    });
+
+    [['data-handled', true], ['data-reopen', false]].forEach(function (pair) {
+      $('reqList').querySelectorAll('[' + pair[0] + ']').forEach(function (b) {
+        b.addEventListener('click', async function () {
+          b.disabled = true;
+          var id = b.getAttribute(pair[0]);
+          try {
+            var r = await TT.sb().from('signup_requests').update({ handled: pair[1] }).eq('id', id);
+            if (r.error) throw r.error;
+            requests.forEach(function (x) { if (String(x.id) === String(id)) x.handled = pair[1]; });
+            paintRequests();
+          } catch (e) { say(e.message, true); b.disabled = false; }
+        });
       });
     });
   }

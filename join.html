@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Join – The TESOL Trainer</title>
-<link rel="icon" href="logo.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="platform/platform.css">
 </head>
@@ -69,15 +70,31 @@
       setTimeout(function () { location.href = 'index.html'; }, 900);
     } catch (err) {
       var m = err && err.message ? err.message : 'Could not create the account.';
+
+      /* The gate refused them, so nothing of this attempt survives in the
+         database. Write the request down here instead, so the teacher can
+         see who tried and invite them if they should be in. */
+      if (/not been invited|not valid any more/i.test(m)) {
+        try {
+          await TT.sb().from('signup_requests').insert({
+            full_name: $('name').value.trim(),
+            email: $('email').value.trim().toLowerCase(),
+            reason: /not valid any more/i.test(m) ? 'invitation link expired or used up'
+                                                  : 'no invitation for this email'
+          });
+        } catch (e) { /* the message below still tells them what to do */ }
+      }
+
       if (/rate limit/i.test(m)) {
         m = 'The email service is rate-limited. Ask your teacher to turn off ' +
             '"Confirm email" in Supabase, then try again \u2013 no email is needed to join.';
       } else if (/not valid any more/i.test(m)) {
         m = 'That invitation link has expired or has been used as many times as it allows. ' +
-            'Ask your teacher for a new one.';
+            'Your name and email have been passed to the teacher, who can send a new one.';
       } else if (/not been invited/i.test(m)) {
-        m = 'That email has not been invited, or the invitation has already been used. ' +
-            'Check the address, or ask your teacher for a new invitation.';
+        m = 'That email has not been invited, so no account was created. ' +
+            'Your name and email have been passed to the teacher, who will be in touch ' +
+            'if you should be here. If this is a mistake, check the address and try again.';
       }
       say(m, 'err');
       $('submit').disabled = false;

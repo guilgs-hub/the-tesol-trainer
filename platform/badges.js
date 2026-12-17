@@ -102,7 +102,7 @@
     /* everything a learner has done, counted */
     async counts(userId) {
       var out = { lessons: 0, downloads: 0, mocks: 0, workshops: 0,
-                  byCourse: {}, done: {} };
+                  byCourse: {}, done: {}, gate: { all: true, keys: {} } };
       if (!TT.auth || !TT.auth.configured) return out;
       var c = TT.sb();
 
@@ -120,6 +120,14 @@
 
       var dl = await c.from('download_log').select('id').eq('user_id', userId);
       if (!dl.error && dl.data) out.downloads = dl.data.length;
+
+      /* which lessons this learner has been given, so a course badge is
+         measured against those and not against the whole catalogue */
+      var ass = await c.from('assignments').select('lesson_key').eq('user_id', userId);
+      if (!ass.error && ass.data && ass.data.length) {
+        out.gate = { all: false, keys: {} };
+        ass.data.forEach(function (row) { out.gate.keys[row.lesson_key] = true; });
+      }
 
       return out;
     },
@@ -140,12 +148,18 @@
         });
       });
 
-      /* one per course, when every lesson in it is done */
+      /* One per course. The target is the lessons the learner has actually
+         been given, so a course badge means "finished everything opened to
+         me". It is held back until the teacher has opened a fair few, so
+         nobody conquers a course in their first week; for anything short of
+         that the teacher awards it by hand in the admin area. */
+      var gate = counts.gate || { all: true, keys: {} };
       (window.TT.COURSES || []).forEach(function (course) {
         var all = (window.TT.CATALOG || []).filter(function (l) {
-          return l.course === course.slug && !isMock(l.key);
+          return l.course === course.slug && !isMock(l.key) &&
+                 (gate.all || gate.keys[l.key]);
         });
-        if (!all.length) return;
+        if (all.length < 5) return;
         var done = all.filter(function (l) { return counts.done[l.key]; }).length;
         var b = courseBadge(course.slug, course.title);
         list.push(TT.badges.dressed({

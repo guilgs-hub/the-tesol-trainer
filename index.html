@@ -271,6 +271,7 @@
 </div>
 
 <script src="platform/icons.js"></script>
+<script src="platform/assigned.js"></script>
 <script src="platform/shell.js"></script>
 <script src="platform/vendor/supabase.js"></script>
 <script src="platform/config.js"></script>
@@ -406,13 +407,24 @@
     try { snap = await TT.badges.forUser(uid); } catch (e) {}
     if (!snap) { box.innerHTML = ''; return; }
 
+    /* A learner is measured against the lessons their teacher has actually
+       opened, not against everything in the course, so the bar means "how
+       far through what I have been given" rather than a number that only
+       moves when a new lesson is handed out. */
+    var gate = { all: true, keys: {} };
+    try { if (TT.assigned) gate = await TT.assigned.mine(); } catch (e) {}
+
     var rows = list.map(function (c) {
-      var all = (TT.CATALOG || []).filter(function (l) { return l.course === c.slug; });
-      if (!all.length) return null;
+      var all = (TT.CATALOG || []).filter(function (l) {
+        return l.course === c.slug && (gate.all || gate.keys[l.key]);
+      });
       var done = all.filter(function (l) { return snap.counts.done[l.key]; }).length;
       return { title: c.title, href: c.href, done: done, all: all.length,
-               pct: Math.round(done / all.length * 100) };
-    }).filter(Boolean).filter(function (r) { return r.done > 0 && r.done < r.all; });
+               pct: all.length ? Math.round(done / all.length * 100) : 0 };
+    }).filter(function (r) {
+      /* every course they are in shows, including one just opened to them */
+      return gate.all ? (r.all && r.done > 0 && r.done < r.all) : true;
+    });
 
     box.innerHTML =
       '<div class="blocks">' +
@@ -427,13 +439,18 @@
               return '<div class="bk w3 cream"><span class="lab">In progress</span>' +
                 '<h3 style="font-size:1.02rem">' + esc(r.title) + '</h3>' +
                 '<div class="meter"><i style="width:' + r.pct + '%"></i></div>' +
-                '<p style="font-size:.82rem">' + r.done + ' of ' + r.all + ' lessons</p>' +
+                '<p style="font-size:.82rem">' + (r.all
+                  ? r.done + ' of ' + r.all + ' lesson' + (r.all === 1 ? '' : 's') + ' open to you'
+                  : 'No lessons opened yet') + '</p>' +
                 (r.href ? '<a class="go" href="' + esc(r.href) + '">Carry on <span class="arrow">&rarr;</span></a>' : '') +
                 '</div>';
             }).join('')
           : '<div class="bk w6 cream"><span class="lab">In progress</span>' +
-            '<p style="font-size:.9rem;margin-top:8px">Nothing on the go. Open a lesson and ' +
-            'press <b>Mark this lesson completed</b> when you finish it.</p></div>') +
+            '<p style="font-size:.9rem;margin-top:8px">' +
+            (gate.all
+              ? 'Nothing on the go. Open a lesson and press <b>Mark this lesson completed</b> when you finish it.'
+              : 'You are not in a course yet. Your teacher will add you to one.') +
+            '</p></div>') +
       '</div>';
   }
 

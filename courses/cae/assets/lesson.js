@@ -594,11 +594,35 @@ function init() {
   /* the Lesson completed button, for whoever is signed in. The catalogue key
      comes from the folder this lesson lives in, not from LESSON.id, so the
      two can be relabelled without breaking the count. */
+  const bits = location.pathname.split('/').filter(Boolean);
+  const folder = bits[bits.length - 1] === 'index.html' ? bits[bits.length - 2] : bits[bits.length - 1];
+  const myKey = folder ? 'cae/' + folder : null;
+
   if (window.TT && TT.lessonDone) {
-    const bits = location.pathname.split('/').filter(Boolean);
-    const folder = bits[bits.length - 1] === 'index.html' ? bits[bits.length - 2] : bits[bits.length - 1];
     const host = document.getElementById('doneHost');
-    if (host && folder) TT.lessonDone.mount({ host: host, key: 'cae/' + folder, slug: 'cae' });
+    if (host && folder) TT.lessonDone.mount({ host: host, key: myKey, slug: 'cae' });
+  }
+
+  /* A lesson the teacher has not opened yet stays shut, even to somebody
+     who has the address. The page is drawn first so nothing flashes, then
+     covered once the answer comes back. */
+  if (myKey && window.TT && TT.assigned) {
+    (async function () {
+      for (var i = 0; i < 40 && !TT.auth; i++) await new Promise(r => setTimeout(r, 100));
+      var ok = true;
+      try { ok = await TT.assigned.allows(myKey); } catch (e) {}
+      if (ok) return;
+      document.body.innerHTML =
+        '<div class="tt-shut"><h1>Not open yet</h1><p>' +
+        (TT.assigned.emptyNote) +
+        '</p><p><a href="../index.html">Back to the course</a></p></div>';
+      var st = document.createElement('style');
+      st.textContent = '.tt-shut{max-width:520px;margin:16vh auto;padding:0 24px;' +
+        'font-family:Inter,system-ui,sans-serif;text-align:center;line-height:1.65}' +
+        '.tt-shut h1{font-family:"Zilla Slab",Georgia,serif;margin:0 0 12px}' +
+        '.tt-shut a{color:#a55321}';
+      document.head.appendChild(st);
+    })();
   }
 }
 

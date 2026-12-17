@@ -2,7 +2,12 @@
 (function () {
   'use strict';
 
-  var LESSONS = window.TTL_LESSONS || [];
+  var ALL_LESSONS = window.TTL_LESSONS || [];
+  var LESSONS = ALL_LESSONS;      /* narrowed to what this learner may open */
+  var GATE = { all: true, keys: {} };
+
+  /* the catalogue key for one of these lessons */
+  function keyOf(l) { return 'ge/' + l.id; }
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -1047,11 +1052,19 @@
               '<div class="tags"><span class="tag">' + esc(l.time) + '</span>' +
               l.tags.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div></button>';
           }).join('') + '</div>'
-        : '<div class="empty"><h3>Nothing at ' + state.level + ' yet</h3><p>Send me the lesson plan and it will appear in this tab.</p></div>') +
+        : '<div class="empty"><h3>' +
+          (GATE.all ? 'Nothing at ' + state.level + ' yet' : 'Nothing open at ' + state.level + ' yet') +
+          '</h3><p>' +
+          (GATE.all
+            ? 'Send me the lesson plan and it will appear in this tab.'
+            : esc(TT.assigned ? TT.assigned.emptyNote : '')) +
+          '</p></div>') +
       '</div>';
     window.scrollTo(0, 0);
   }
   function openLesson(id) {
+    if (!GATE.all && !GATE.keys['ge/' + id]) return notYours();
+
     var L = LESSONS.filter(function (x) { return x.id === id; })[0]; if (!L) return;
     state.lesson = L; state.task = 0;
     ans = store.get('a:' + L.id, {}) || {};
@@ -1535,9 +1548,25 @@
   }
 
   /* -------------------------------------------------------------- boot */
-  document.addEventListener('DOMContentLoaded', function () {
+  /* the shelf when a lesson is not open to this learner */
+  function notYours() {
+    $('#backBtn').hidden = false;
+    $('#view').innerHTML = '<div class="wrap"><div class="empty">' +
+      '<h3>Not open yet</h3><p>' +
+      esc(TT.assigned ? TT.assigned.emptyNote : '') +
+      '</p></div></div>';
+    window.scrollTo(0, 0);
+  }
+
+  document.addEventListener('DOMContentLoaded', async function () {
     $('#backBtn').addEventListener('click', renderLibrary);
     $('#homeLink').addEventListener('click', function (e) { e.preventDefault(); renderLibrary(); });
+
+    /* only the lessons this learner has been given. A teacher sees them all. */
+    try { if (TT.assigned) GATE = await TT.assigned.mine(); } catch (e) {}
+    LESSONS = GATE.all ? ALL_LESSONS
+      : ALL_LESSONS.filter(function (l) { return GATE.keys[keyOf(l)]; });
+
     if (LESSONS[0]) state.level = levelsOf(LESSONS[0])[0];
     /* a link that names a lesson opens straight into it */
     var want = (location.hash || '').replace(/^#/, '');

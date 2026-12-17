@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="platform/platform.css">
 <script src="platform/icons.js"></script>
+<script src="platform/assigned.js"></script>
 <script src="platform/shell.js"></script>
 <style>
   .atabs{display:flex; gap:4px; overflow-x:auto; border-bottom:1px solid var(--line); margin-bottom:20px}
@@ -25,6 +26,9 @@
   .req .em{font-size:.88rem; color:var(--rust)}
   .req small{color:var(--muted); font-size:.76rem}
   .req .acts{margin-left:auto; display:flex; gap:8px}
+  .erow-c{flex-wrap:wrap}
+  .erow-c .given{display:block; font-size:.74rem; color:var(--muted); margin-top:2px;
+    font-weight:600; letter-spacing:.02em}
   .bwall{display:grid; gap:9px; grid-template-columns:repeat(auto-fill,minmax(188px,1fr)); margin-top:12px}
   .bchip{display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:11px;
     border:1px solid var(--line); background:var(--surface); font-size:.84rem; cursor:pointer;
@@ -380,6 +384,8 @@
     $('peopleList').innerHTML = people.map(function (p) {
       var mine = enrolments.filter(function (e) { return e.user_id === p.id; });
       var lessons = assignMap[p.id] || [];
+      var givenKeys = {};
+      lessons.forEach(function (a) { givenKeys[a.lesson_key] = true; });
       var pills = mine.map(function (e) {
         var c = byId[e.course_id];
         return '<span class="pillv">' + esc(c ? c.title : 'course') + '</span>';
@@ -397,7 +403,7 @@
             (p.role === 'student_teacher' ? 'Student teacher' : 'English learner') + '</p>' +
 
           '<h3 class="sub">Courses</h3>' +
-          '<div class="enrols">' + enrolRows(p, mine, byId) + '</div>' +
+          '<div class="enrols">' + enrolRows(p, mine, byId, givenKeys) + '</div>' +
           '<div class="addrow">' +
             '<select data-add="' + p.id + '">' +
               '<option value="">Put them on a course&hellip;</option>' +
@@ -422,8 +428,9 @@
                     '" data-u="' + p.id + '">Remove</button>' +
                   '</div>';
               }).join('') + '</div>'
-            : '<p class="greet-sub" style="margin:0 0 14px">Nothing yet. Lessons are given out ' +
-              'inside the course, under Resources.</p>') +
+            : '<p class="greet-sub" style="margin:0 0 14px">Nothing yet, so they see the ' +
+              'course but none of its lessons. Give them out one at a time under ' +
+              '<b>Students</b>, or open a whole course at once above.</p>') +
 
           '<h3 class="sub">Your own note of how to reach them</h3>' +
           '<div class="fgrid">' +
@@ -440,13 +447,27 @@
     wirePeople();
   }
 
-  function enrolRows(p, mine, byId) {
-    if (!mine.length) return '<p class="greet-sub" style="margin:0 0 12px">Not on any course yet.</p>';
+  function enrolRows(p, mine, byId, given) {
+    if (!mine.length) {
+      return '<p class="greet-sub" style="margin:0 0 12px">Not on any course yet. ' +
+             'Adding them to one opens its resources folder and puts the course on ' +
+             'their home page; the lessons inside stay shut until you give them out.</p>';
+    }
     return mine.map(function (e) {
       var c = byId[e.course_id];
-      return '<div class="erow">' +
-        '<span><b>' + esc(c ? c.title : 'course') + '</b></span>' +
+      var slug = c && c.slug;
+      var all = (TT.CATALOG || []).filter(function (l) { return l.course === slug; });
+      var open = all.filter(function (l) { return given[l.key]; }).length;
+      return '<div class="erow erow-c">' +
+        '<span><b>' + esc(c ? c.title : 'course') + '</b>' +
+          '<small class="given">' + open + ' of ' + all.length + ' lesson' +
+          (all.length === 1 ? '' : 's') + ' open</small></span>' +
         '<small>joined ' + when(e.granted_at) + '</small>' +
+        (all.length
+          ? '<button class="mini" data-openall="' + esc(slug) + '" data-u="' + p.id + '">Open all</button>' +
+            (open ? '<button class="mini off" data-shutall="' + esc(slug) +
+                    '" data-u="' + p.id + '">Close all</button>' : '')
+          : '') +
         '<button class="mini off" data-unenrol="' + e.course_id + '" data-u="' + p.id + '">Remove</button>' +
         '</div>';
     }).join('');
@@ -482,6 +503,34 @@
           say('Saved.');
         } catch (e) { say(e.message, true); }
         b.disabled = false;
+      });
+    });
+
+    host.querySelectorAll('[data-openall]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var slug = b.dataset.openall, uid = b.dataset.u;
+        var keys = (TT.CATALOG || []).filter(function (l) { return l.course === slug; })
+          .map(function (l) { return l.key; });
+        b.disabled = true;
+        try {
+          for (var i = 0; i < keys.length; i++) await TT.students.assign(uid, keys[i]);
+          say('Every lesson in that course is open to them now.');
+          await repaintPeople();
+        } catch (e) { say(e.message, true); b.disabled = false; }
+      });
+    });
+
+    host.querySelectorAll('[data-shutall]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var slug = b.dataset.shutall, uid = b.dataset.u;
+        var keys = (TT.CATALOG || []).filter(function (l) { return l.course === slug; })
+          .map(function (l) { return l.key; });
+        b.disabled = true;
+        try {
+          for (var i = 0; i < keys.length; i++) await TT.students.unassign(uid, keys[i]);
+          say('Those lessons are shut again. They keep the course and its resources.');
+          await repaintPeople();
+        } catch (e) { say(e.message, true); b.disabled = false; }
       });
     });
 

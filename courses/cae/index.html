@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <script>
 /* Add a new mock or lesson by adding one object here. */
-const ITEMS = [
+let ITEMS = [
   {
     kind: 'mock', title: 'C1 Advanced \u2013 Mock Test 1', level: 'C1 \u00B7 CAE',
     href: 'mock-cae-1/index.html',
@@ -213,6 +213,18 @@ const LEDE = {
 let active = 'all';
 let chip = null;
 
+/* Only the lessons this learner has been given. A teacher sees them all.
+   The list is narrowed before anything is drawn, so the tab counts and the
+   filters below agree with what is actually on the shelf. */
+let ALL_ITEMS = ITEMS.slice();
+let GATE = { all: true, keys: {} };
+
+function keyOf(i) {
+  if (!i.href) return null;
+  const folder = String(i.href).split('/')[0];
+  return 'cae/' + folder;
+}
+
 function inKind(i) {
   if (active === 'all') return true;
   if (active === 'mock') return i.kind === 'mock';
@@ -276,7 +288,10 @@ function drawGrid() {
   grid.innerHTML = '';
   const list = ITEMS.filter(i => inKind(i) && (!chip || tagsOf(i).indexOf(chip) >= 0));
   if (!list.length) {
-    grid.innerHTML = '<p class="lede">Nothing here yet.</p>';
+    grid.innerHTML = '<p class="lede">' +
+      (GATE.all ? 'Nothing here yet.'
+        : (window.TT && TT.assigned ? TT.assigned.emptyNote : 'Nothing open yet.')) +
+      '</p>';
     return;
   }
   list.forEach(i => {
@@ -314,8 +329,24 @@ function drawGrid() {
   el.addEventListener('click', e => { if (moved > 4) { e.preventDefault(); e.stopPropagation(); } }, true);
 });
 
+/* Draw the shelf at once so the page is never blank, then narrow it to the
+   lessons this learner has been given and draw it again. chrome.js brings
+   the platform's own scripts in, so the gate is asked for once they land. */
 drawTabs(); drawChips(); drawGrid();
+
+(async function gate() {
+  for (var i = 0; i < 40 && !(window.TT && TT.assigned && TT.auth); i++) {
+    await new Promise(r => setTimeout(r, 100));
+  }
+  if (!(window.TT && TT.assigned)) return;
+  try { GATE = await TT.assigned.mine(); } catch (e) { return; }
+  if (GATE.all) return;
+  ITEMS = ALL_ITEMS.filter(i => { const k = keyOf(i); return !k || GATE.keys[k]; });
+  drawTabs(); drawChips(); drawGrid();
+})();
 </script>
+<script src="../../platform/catalog.js"></script>
+<script src="../../platform/assigned.js"></script>
 <script src="../../platform/chrome.js"></script>
 </body>
 </html>

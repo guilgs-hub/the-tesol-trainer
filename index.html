@@ -572,7 +572,7 @@
       if (e) e.preventDefault();
       if (open.length) location.href = open[0].href;
     }
-    $('navLive').onclick = goLive;
+    /* the rail's own Live class link is wired in shell.js, for every page */
     var liveCard = $('liveCard');
     if (liveCard && open.length) {
       liveCard.style.cursor = 'pointer';

@@ -31,6 +31,7 @@
   .badge .disc svg{display:block}
   /* an unearned badge is the same art, kept quiet until it is won */
   .badge .disc .locked{filter:grayscale(1); opacity:.42}
+  .badge .disc .bimg{object-fit:contain}
   .badge b{display:block; font-family:"Zilla Slab",Georgia,serif; font-size:1.12rem;
     line-height:1.25; margin-bottom:7px; color:var(--ink)}
   .badge p{margin:0; font-size:.86rem; line-height:1.5; color:var(--ink); opacity:.78}
@@ -56,6 +57,7 @@
 </style>
 </head>
 <body>
+<script src="platform/students.js"></script>
 <script src="platform/shell.js"></script>
 
 <header class="topbar">
@@ -125,7 +127,9 @@
     var pct = b.need ? Math.min(100, Math.round((b.have / b.need) * 100)) : 0;
     return '<div class="badge ' + esc(b.tone || 'teal') + (b.got ? ' got' : '') + '" data-code="' + esc(b.code) + '">' +
       '<span class="disc">' +
-        TT.badgeArt(Object.assign({}, b.art, { locked: !b.got }), 76) + '</span>' +
+        TT.badgeFace(Object.assign({}, b, {
+          art: Object.assign({}, b.art, { locked: !b.got }), locked: !b.got }), 76) +
+        '</span>' +
       '<b>' + esc(b.name) + '</b>' +
       '<p>' + esc(b.blurb) + '</p>' +
       (b.got

@@ -47,8 +47,16 @@ a{color:var(--rust); text-decoration:none}
 .shell{display:flex; padding-top:var(--bar); min-height:100vh}
 .rail{
   width:var(--rail); flex:none; background:var(--deepest); color:#fff;
-  padding:24px 16px; min-height:calc(100vh - var(--bar));
+  padding:24px 16px;
+  /* the menu stays put while the page moves under it. It keeps its own
+     scrollbar in case the list is ever taller than a short window. */
+  position:sticky; top:var(--bar); align-self:flex-start;
+  height:calc(100vh - var(--bar)); overflow-y:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.22) transparent;
 }
+.rail::-webkit-scrollbar{width:7px}
+.rail::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22); border-radius:4px}
+.rail::-webkit-scrollbar-track{background:transparent}
 .rail .me{display:flex; align-items:center; gap:11px; padding:0 6px 18px}
 .rail .me img,.rail .me .ph{width:42px; height:42px; border-radius:50%; object-fit:cover; flex:none}
 .rail .me b{display:block; font-size:.92rem; line-height:1.25}
@@ -462,8 +470,11 @@ ul.ticks li::before{content:"\2713"; position:absolute; left:0; color:var(--terr
   /* --- signed-in shell: the rail becomes a strip, not a column --- */
   .shell{flex-direction:column; min-height:0}
   .rail{
-    width:auto; min-height:0; padding:9px 0 9px 12px;
-    position:sticky; top:var(--bar); z-index:30;
+    /* on a phone the menu is a strip across the top, not a column, so the
+       full-height rule from the desktop layout is undone here */
+    width:auto; min-height:0; height:auto; overflow:visible;
+    padding:9px 0 9px 12px;
+    position:sticky; top:var(--bar); align-self:auto; z-index:30;
   }
   .rail .me,.rail hr{display:none}
   .nav{display:flex; gap:7px; overflow-x:auto; padding-right:12px;

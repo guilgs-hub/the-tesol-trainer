@@ -187,6 +187,84 @@
     return out.join('');
   };
 
+  /* ------------------------------------------------- uploaded artwork */
+  /* What a picture has to be to work everywhere it is shown. The wall
+     draws it at 76 across, the admin shelf at 68 and the shareable picture
+     at 380, so 512 square is sharp on every screen without being heavy. */
+  TT.badgeFile = {
+    types: ['image/png', 'image/svg+xml', 'image/jpeg', 'image/webp'],
+    exts:  { 'image/png': 'png', 'image/svg+xml': 'svg',
+             'image/jpeg': 'jpg', 'image/webp': 'webp' },
+    maxBytes: 1024 * 1024,
+    ideal: 512,
+    least: 256,
+
+    /* plain words for the admin area, kept in one place so the rules and
+       what the screen says can never drift apart */
+    rules: 'PNG with a transparent background works best. SVG, JPG and WebP ' +
+           'are fine too. Square, 512 by 512 pixels; anything from 256 up is ' +
+           'accepted and larger is scaled down. Up to 1 MB.',
+
+    /* is this file usable? returns null, or a sentence saying why not */
+    check: function (file) {
+      if (!file) return 'No file chosen.';
+      if (this.types.indexOf(file.type) < 0) {
+        return 'That is a ' + (file.type || 'kind of file') +
+          '. Badge art has to be PNG, SVG, JPG or WebP.';
+      }
+      if (file.size > this.maxBytes) {
+        return 'That file is ' + Math.round(file.size / 1024) +
+          ' KB. The limit is 1 MB, so save it smaller.';
+      }
+      return null;
+    },
+
+    /* how big the picture actually is, so a too-small or oblong one can be
+       pointed out before it goes up. SVG has no fixed size, so it passes. */
+    measure: function (file) {
+      return new Promise(function (done) {
+        if (file.type === 'image/svg+xml') return done(null);
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          done({ w: img.naturalWidth, h: img.naturalHeight });
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); done(null); };
+        img.src = url;
+      });
+    },
+
+    /* a note about the shape, when there is something worth saying */
+    note: function (size) {
+      if (!size) return '';
+      if (size.w !== size.h) {
+        return 'It is ' + size.w + ' by ' + size.h + ', not square, so it will ' +
+               'be squashed to fit. A square picture looks better.';
+      }
+      if (size.w < this.least) {
+        return 'It is only ' + size.w + ' across, so it will look soft. ' +
+               '512 is the size to aim for.';
+      }
+      return '';
+    }
+  };
+
+  /* The face of a badge: your own picture when there is one, otherwise the
+     art drawn above. Everything that shows a badge goes through here, so a
+     picture you upload turns up on the wall, in the admin area and in the
+     shareable picture without anything else having to know about it. */
+  TT.badgeFace = function (b, size) {
+    var s = size || 96;
+    var url = b && (b.image_url || (b.art && b.art.image_url));
+    if (url) {
+      return '<img class="bart bimg' + (b.locked || (b.art && b.art.locked) ? ' locked' : '') +
+        '" src="' + String(url).replace(/"/g, '&quot;') + '" alt="" width="' + s +
+        '" height="' + s + '" loading="lazy">';
+    }
+    return TT.badgeArt(b && b.art ? b.art : b, s);
+  };
+
   /* work out the art for a badge that carries no art of its own */
   TT.badgeArtFor = function (b) {
     return {
@@ -195,7 +273,8 @@
       enamel: b.enamel || b.tone || 'teal',
       icon:   b.icon   || 'trophy',
       pips:   b.pips == null ? (b.step || 0) : b.pips,
-      ribbon: b.ribbon == null ? b.family === 'courses' : !!b.ribbon
+      ribbon: b.ribbon == null ? b.family === 'courses' : !!b.ribbon,
+      image_url: b.image_url || null
     };
   };
 })();

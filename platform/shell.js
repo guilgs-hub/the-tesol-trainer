@@ -222,6 +222,42 @@
       .map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
   }
 
+
+  /* ----------------------------------------------- the Live class link
+     It used to be wired up on the home page alone, so from anywhere else
+     it went nowhere. It works out the same thing here: the courses this
+     person is in that have a page to open, and goes to the first one. */
+
+  async function myOpenCourses(profile) {
+    var all = window.TT.COURSES || [];
+    if (profile && profile.role === 'teacher') {
+      return all.filter(function (c) { return c.href; });
+    }
+    var slugs = {};
+    var viewAs = null;
+    try { viewAs = sessionStorage.getItem('tt:viewAs'); } catch (e) {}
+    try {
+      if (viewAs && viewAs !== 'generic' && TT.students) {
+        (await TT.students.enrolments(profile.id)).forEach(function (sl) { slugs[sl] = true; });
+      } else if (!viewAs) {
+        ((await TT.auth.courses()) || []).forEach(function (c) { if (c) slugs[c.slug] = true; });
+      }
+    } catch (e) {}
+    return all.filter(function (c) { return c.href && slugs[c.slug]; });
+  }
+
+  function wireLive(profile) {
+    var link = $('navLive');
+    if (!link) return;
+    link.addEventListener('click', async function (e) {
+      e.preventDefault();
+      var up = here() === 'index.html' ? '' : '';
+      var open = await myOpenCourses(profile);
+      if (open.length) { location.href = up + open[0].href; return; }
+      location.href = 'index.html#courses';
+    });
+  }
+
   function chrome(profile) {
     var bar = document.querySelector('header.topbar');
     if (bar && !bar.hasAttribute('data-plain')) bar.innerHTML = barHTML();
@@ -255,6 +291,7 @@
     }
 
     if (TT.paintIcons) TT.paintIcons(document);
+    wireLive(profile);
   }
 
   TT.shell_chrome = chrome;

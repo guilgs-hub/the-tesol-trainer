@@ -79,6 +79,7 @@
         if (d.metal)  b.metal = d.metal;
         if (d.enamel) b.enamel = d.enamel;
         if (d.pips != null) b.pips = d.pips;
+        if (d.image_url) b.image_url = d.image_url;
         b.edited = true;
       }
       b.art = TT.badgeArtFor ? TT.badgeArtFor(b) : null;
@@ -90,7 +91,7 @@
       if (!TT.auth || !TT.auth.configured) return DEFS;
       try {
         var r = await TT.sb().from('badge_defs')
-          .select('code, name, blurb, icon, shape, metal, enamel, pips');
+          .select('code, name, blurb, icon, shape, metal, enamel, pips, image_url');
         if (!r.error && r.data) {
           r.data.forEach(function (row) { DEFS[row.code] = row; });
         }
@@ -313,18 +314,29 @@
     async withIcon(badge, who) {
       var made = this.draw(badge, who);
       var art = badge.art || (TT.badgeArtFor ? TT.badgeArtFor(badge) : null);
-      var svg = art && TT.badgeArt ? TT.badgeArt(art, 380) : TT.icon(badge.icon, 24);
-      if (!svg) return made.canvas;
-      var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
+      var own = badge.image_url || (art && art.image_url);
+
+      var url, revoke = false;
+      if (own) {
+        url = own;
+      } else {
+        var svg = art && TT.badgeArt ? TT.badgeArt(art, 380) : TT.icon(badge.icon, 24);
+        if (!svg) return made.canvas;
+        url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+        revoke = true;
+      }
+
       await new Promise(function (done) {
         var img = new Image();
+        /* an uploaded picture comes from the file store, so it has to be
+           fetched in a way that still lets the canvas be saved */
+        if (own) img.crossOrigin = 'anonymous';
         img.onload = function () {
           made.canvas.getContext('2d').drawImage(img, 1080 / 2 - 190, 400 - 190, 380, 380);
-          URL.revokeObjectURL(url);
+          if (revoke) URL.revokeObjectURL(url);
           done();
         };
-        img.onerror = function () { URL.revokeObjectURL(url); done(); };
+        img.onerror = function () { if (revoke) URL.revokeObjectURL(url); done(); };
         img.src = url;
       });
       return made.canvas;
@@ -400,12 +412,60 @@
         row[k] = fields[k] == null ? null : String(fields[k]);
       });
       row.pips = fields.pips == null || fields.pips === '' ? null : Number(fields.pips);
+      /* the artwork is uploaded on its own and is not touched here */
+      var had = TT.badges.DEFS[code];
+      if (had && had.image_url) row.image_url = had.image_url;
       var r = await TT.sb().from('badge_defs').upsert(row, { onConflict: 'code' });
       if (r.error) throw r.error;
       TT.badges.DEFS[code] = row;
     },
 
+    /* ------------------------------------------------- your own artwork */
+    /* The file goes in the public badge-art bucket under the badge's own
+       code, so uploading again replaces what was there. The address is
+       stamped so a browser that has the old one does not keep showing it. */
+    async setImage(code, file) {
+      var spec = TT.badgeFile;
+      var wrong = spec.check(file);
+      if (wrong) throw new Error(wrong);
+
+      var c = TT.sb();
+      var ext = spec.exts[file.type] || 'png';
+      var path = code + '.' + ext;
+
+      /* a badge can only have one picture, so clear any in another format */
+      var others = Object.keys(spec.exts).map(function (t) { return code + '.' + spec.exts[t]; })
+        .filter(function (n) { return n !== path; });
+      try { await c.storage.from('badge-art').remove(others); } catch (e) {}
+
+      var up = await c.storage.from('badge-art')
+        .upload(path, file, { upsert: true, contentType: file.type, cacheControl: '3600' });
+      if (up.error) throw up.error;
+
+      var url = c.storage.from('badge-art').getPublicUrl(path).data.publicUrl +
+        '?v=' + Date.now();
+
+      var r = await c.from('badge_defs').upsert({ code: code, image_url: url },
+        { onConflict: 'code' });
+      if (r.error) throw r.error;
+
+      TT.badges.DEFS[code] = Object.assign({}, TT.badges.DEFS[code], { code: code, image_url: url });
+      return url;
+    },
+
+    async clearImage(code) {
+      var c = TT.sb();
+      var names = Object.keys(TT.badgeFile.exts)
+        .map(function (t) { return code + '.' + TT.badgeFile.exts[t]; });
+      try { await c.storage.from('badge-art').remove(names); } catch (e) {}
+
+      var r = await c.from('badge_defs').update({ image_url: null }).eq('code', code);
+      if (r.error) throw r.error;
+      if (TT.badges.DEFS[code]) TT.badges.DEFS[code].image_url = null;
+    },
+
     async reset(code) {
+      try { await TT.badgeAdmin.clearImage(code); } catch (e) {}
       var r = await TT.sb().from('badge_defs').delete().eq('code', code);
       if (r.error) throw r.error;
       delete TT.badges.DEFS[code];

@@ -58,6 +58,12 @@
     text-transform:uppercase; color:var(--muted); margin-bottom:5px}
   .bedit .fr{margin-bottom:12px}
   .bedit .arts{display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:10px}
+  .bup{margin-top:18px; padding-top:15px; border-top:1px solid var(--line)}
+  .bup .spec{margin:0 0 9px; font-size:.79rem; line-height:1.5; color:var(--ink); opacity:.76}
+  .bup #bUpSay{margin:9px 0 0}
+  .bup input[type=file]{font:inherit; font-size:.8rem; max-width:100%}
+  .bedit .prev .bimg{border-radius:12px; object-fit:contain; background:transparent}
+  .btile .bimg,.bchip .bimg{object-fit:contain}
   .bacts{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:16px}
   .bacts .btn{width:auto; flex:none}
   .bacts .ghost{width:auto; flex:none}
@@ -183,9 +189,10 @@
 
     <section class="pane" id="p-badges">
       <p class="greet-sub" style="margin-bottom:6px">
-        Click any badge to change its name, the line underneath and its art. Everything you
-        change here is what learners see. Press <b>Put it back</b> to return a badge to the
-        wording and art it was built with.
+        Click any badge to change its name, the line underneath and its art, or to upload
+        artwork of your own in place of the drawn badge. Everything you change here is what
+        learners see. Press <b>Put it back</b> to return a badge to the wording and art it
+        was built with.
       </p>
       <div id="badgeShop"></div>
 
@@ -641,7 +648,7 @@
         inFam.map(function (b) {
           return '<button type="button" class="btile' +
             (openBadge === b.code ? ' open' : '') + '" data-edit="' + esc(b.code) + '">' +
-            TT.badgeArt(b.art, 68) +
+            TT.badgeFace(b, 68) +
             '<span class="nm">' + esc(b.name) + '</span>' +
             (b.edited ? '<span class="ed">EDITED</span>' : '') + '</button>';
         }).join('') + '</div>' +
@@ -669,7 +676,7 @@
   function editorHTML(b) {
     var art = b.art;
     return '<div class="bedit" data-code="' + esc(b.code) + '">' +
-      '<div class="prev"><span id="bPrev">' + TT.badgeArt(art, 124) + '</span>' +
+      '<div class="prev"><span id="bPrev">' + TT.badgeFace(b, 124) + '</span>' +
         '<b id="bPrevN">' + esc(b.name) + '</b>' +
         '<small id="bPrevB">' + esc(b.blurb) + '</small></div>' +
       '<div>' +
@@ -683,6 +690,24 @@
           pickRow('bEnamel', 'Colour', TT.badgeEnamels, art.enamel) +
           pickRow('bIcon', 'Middle', TT.iconNames, art.icon) +
           pickRow('bPips', 'Pips', ['0','1','2','3','4','5','6'], String(art.pips || 0)) +
+        '</div>' +
+
+        '<div class="bup">' +
+          '<label for="bFile">Your own artwork</label>' +
+          '<p class="spec">' + esc(TT.badgeFile.rules) + '</p>' +
+          '<div class="bacts">' +
+            '<input type="file" id="bFile" accept=".png,.svg,.jpg,.jpeg,.webp,' +
+              esc(TT.badgeFile.types.join(',')) + '">' +
+            (b.image_url
+              ? '<button class="ghost" type="button" id="bDrop">Remove the image</button>'
+              : '') +
+          '</div>' +
+          '<p class="spec" id="bUpSay">' +
+            (b.image_url
+              ? 'Your own artwork is in use. The shape, metal and colour above are ' +
+                'kept, and come back if you remove it.'
+              : 'Nothing uploaded, so the drawn badge is used.') +
+          '</p>' +
         '</div>' +
         '<div class="bacts">' +
           '<button class="btn" type="button" id="bSave">Save this badge</button>' +
@@ -709,9 +734,13 @@
       };
     }
 
+    var own = (TT.badges.DEFS[code] || {}).image_url || null;
+
     function preview() {
       var f = read();
-      $('bPrev').innerHTML = TT.badgeArt(f, 124);
+      $('bPrev').innerHTML = own
+        ? TT.badgeFace({ image_url: own }, 124)
+        : TT.badgeArt(f, 124);
       $('bPrevN').textContent = f.name;
       $('bPrevB').textContent = f.blurb;
     }
@@ -720,6 +749,44 @@
       var el = $(id);
       if (el) el.addEventListener('input', preview);
     });
+
+    var file = $('bFile'), upSay = $('bUpSay');
+    if (file) {
+      file.addEventListener('change', async function () {
+        var f = this.files && this.files[0];
+        if (!f) return;
+
+        var wrong = TT.badgeFile.check(f);
+        if (wrong) { upSay.textContent = wrong; this.value = ''; return; }
+
+        var size = await TT.badgeFile.measure(f);
+        var note = TT.badgeFile.note(size);
+        upSay.textContent = note ? note + ' Uploading anyway\u2026' : 'Uploading\u2026';
+        this.disabled = true;
+
+        try {
+          await TT.badgeAdmin.setImage(code, f);
+          say('Artwork uploaded.');
+          paintShelf();
+        } catch (e) {
+          upSay.textContent = e.message || 'That could not be uploaded.';
+          this.disabled = false;
+          this.value = '';
+        }
+      });
+    }
+
+    var drop = $('bDrop');
+    if (drop) {
+      drop.addEventListener('click', async function () {
+        this.disabled = true;
+        try {
+          await TT.badgeAdmin.clearImage(code);
+          say('Artwork removed. The drawn badge is back.');
+          paintShelf();
+        } catch (e) { upSay.textContent = e.message; this.disabled = false; }
+      });
+    }
 
     $('bSave').addEventListener('click', async function () {
       this.disabled = true;
@@ -781,7 +848,7 @@
                 var got = has[b.code];
                 return '<button type="button" class="bchip' + (got ? ' has' : '') + '" ' +
                   'data-b="' + p.id + '|' + esc(b.code) + '|' + (got ? '1' : '0') + '">' +
-                  '<span class="d">' + TT.badgeArt(b.art, 26) + '</span>' +
+                  '<span class="d">' + TT.badgeFace(b, 26) + '</span>' +
                   '<span class="nm">' + esc(b.name) +
                     (got ? '<span class="by">' + (got.manual ? 'given by you' : 'earned') +
                            ' \u00B7 ' + when(got.earned_at) + '</span>' : '') +

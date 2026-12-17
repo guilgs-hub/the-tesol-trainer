@@ -129,8 +129,12 @@ create table if not exists public.badge_defs (
   metal      text,
   enamel     text,
   pips       int,
+  image_url  text,                                 -- artwork you uploaded
   updated_at timestamptz not null default now()
 );
+
+-- for a store that already has the table
+alter table public.badge_defs add column if not exists image_url text;
 
 alter table public.badge_defs enable row level security;
 
@@ -153,3 +157,29 @@ delete from public.badges b
 
 delete from public.lesson_completions lc
   using public.profiles p where p.id = lc.user_id and p.role = 'teacher';
+
+-- ========================================================= badge artwork
+-- Where your own badge pictures live. Public, because every learner has to
+-- be able to see them and because the shareable picture draws them onto a
+-- canvas, which a private file would not allow. Only a teacher may put a
+-- file here or take one away.
+insert into storage.buckets (id, name, public)
+values ('badge-art', 'badge-art', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "badge art is readable" on storage.objects;
+create policy "badge art is readable" on storage.objects for select
+  using (bucket_id = 'badge-art');
+
+drop policy if exists "teacher writes badge art" on storage.objects;
+create policy "teacher writes badge art" on storage.objects for insert to authenticated
+  with check (bucket_id = 'badge-art' and public.is_teacher());
+
+drop policy if exists "teacher updates badge art" on storage.objects;
+create policy "teacher updates badge art" on storage.objects for update to authenticated
+  using (bucket_id = 'badge-art' and public.is_teacher())
+  with check (bucket_id = 'badge-art' and public.is_teacher());
+
+drop policy if exists "teacher removes badge art" on storage.objects;
+create policy "teacher removes badge art" on storage.objects for delete to authenticated
+  using (bucket_id = 'badge-art' and public.is_teacher());

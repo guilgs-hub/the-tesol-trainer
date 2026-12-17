@@ -409,7 +409,9 @@
         so.dataset.wired = '1';
         so.addEventListener('click', async function () {
           try { await TT.auth.signOut(); } catch (e) {}
-          location.href = 'join.html';
+          /* the front page, which shows the public welcome when nobody is
+             signed in, rather than straight back to the sign-in form */
+          location.href = 'index.html';
         });
       }
 

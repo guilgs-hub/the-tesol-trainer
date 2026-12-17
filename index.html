@@ -647,9 +647,7 @@
     try { await TT.auth.resetPassword(email); say('Check your email for a link to set a new password.', 'ok'); }
     catch (err) { say(err && err.message ? err.message : 'Could not send the email.', 'err'); }
   });
-  $('signout').addEventListener('click', async function () {
-    await TT.auth.signOut(); location.href = 'index.html';
-  });
+  /* logging out is wired once, in shell.js, for every page */
 
   start();
 })();

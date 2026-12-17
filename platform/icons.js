@@ -41,7 +41,11 @@
 
     /* ------------------------------------------------------- other */
     chevron:   '<path d="M14.5 6.5 9 12l5.5 5.5"/>',
-    chat:      '<path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.6-4A8 8 0 1 1 20 11.5z"/>'
+    chat:      '<path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.6-4A8 8 0 1 1 20 11.5z"/>',
+    download:  '<path d="M12 3v12"/><path d="M7.5 10.5 12 15l4.5-4.5"/>' +
+               '<path d="M4 17v2.5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V17"/>',
+    share:     '<path d="M12 3v12"/><path d="M8 6.5 12 2.5l4 4"/>' +
+               '<path d="M5 12v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V12"/>'
   };
 
   /* Marks that are filled rather than drawn in line: the WhatsApp one is

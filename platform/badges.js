@@ -356,13 +356,63 @@
       return made.canvas;
     },
 
+    /* the picture as a file, which is what both saving and sharing need */
+    async file(badge, who) {
+      var cv = await this.withIcon(badge, who);
+      var blob = await new Promise(function (done) {
+        if (cv.toBlob) cv.toBlob(done, 'image/png');
+        else done(null);
+      });
+      var name = 'badge-' + String(badge.code).replace(/[^a-z0-9-]/gi, '-') + '.png';
+      if (!blob) return { canvas: cv, blob: null, name: name };
+      return { canvas: cv, blob: blob, name: name,
+               file: (typeof File === 'function')
+                 ? new File([blob], name, { type: 'image/png' }) : null };
+    },
+
     /* save it to the learner's machine */
     async download(badge, who) {
-      var cv = await this.withIcon(badge, who);
+      var made = await this.file(badge, who);
       var a = document.createElement('a');
-      a.download = 'badge-' + badge.code + '.png';
-      a.href = cv.toDataURL('image/png');
-      a.click();
+      a.download = made.name;
+      if (made.blob) {
+        var url = URL.createObjectURL(made.blob);
+        a.href = url;
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      } else {
+        a.href = made.canvas.toDataURL('image/png');
+        a.click();
+      }
+    },
+
+    /* Can this device hand the picture straight to another app? On a phone
+       that means Instagram, WhatsApp and the rest in one tap. */
+    canShare: function () {
+      try {
+        return !!(navigator.share && navigator.canShare &&
+          typeof File === 'function' &&
+          navigator.canShare({ files: [new File([new Blob()], 'a.png', { type: 'image/png' })] }));
+      } catch (e) { return false; }
+    },
+
+    /* Pass it to whatever the person picks. Returns false when they close
+       the sheet without choosing, so nothing is reported as shared. */
+    async share(badge, who) {
+      var made = await this.file(badge, who);
+      if (!made.file) return false;
+      try {
+        await navigator.share({
+          files: [made.file],
+          title: badge.name,
+          text: badge.name + ' \u2014 earned at The TESOL Trainer. ' +
+                'https://thetesoltrainer.com/'
+        });
+        return true;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return false;
+        throw e;
+      }
     },
 
     /* LinkedIn takes a link and writes the post around it */

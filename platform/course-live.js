@@ -87,6 +87,7 @@ TT.courseLive = (function () {
       if (!r) return '';
       var bits = [];
       if (r.starts_on) bits.push('Starts ' + pretty(r.starts_on));
+      if (r.ends_on) bits.push('until ' + pretty(r.ends_on));
       if (r.schedule_note) bits.push(r.schedule_note);
       if (r.price) bits.push(r.price + (r.installments ? ' (or ' + r.installments + ')' : ''));
       else if (r.installments) bits.push(r.installments);
@@ -118,6 +119,7 @@ TT.courseLive = (function () {
       }
 
       var detail = [];
+      if (r.ends_on) detail.push('Runs until ' + pretty(r.ends_on) + '.');
       if (r.schedule_note) detail.push(r.schedule_note);
       if (r.price) detail.push(r.price + (r.installments ? ' (or ' + r.installments + ')' : ''));
       detail.push('https://thetesoltrainer.com/course.html?c=' + slug);
@@ -129,7 +131,18 @@ TT.courseLive = (function () {
         'details=' + encodeURIComponent(detail.join('\n')),
         'location=' + encodeURIComponent('Online')
       ];
-      if (sch && sch.day != null) q.push('recur=' + encodeURIComponent('RRULE:FREQ=WEEKLY;BYDAY=' + BYDAY[sch.day]));
+      if (sch && sch.day != null) {
+        /* A repeat with no end fills somebody's calendar for ever. UNTIL
+           closes it on the last day of the course, and the rule requires
+           that moment in UTC, so it is built from the date in UTC rather
+           than from the reader's own clock. */
+        var rule = 'RRULE:FREQ=WEEKLY;BYDAY=' + BYDAY[sch.day];
+        var last = r.ends_on ? new Date(r.ends_on + 'T12:00:00Z') : null;
+        if (last && !isNaN(last)) {
+          rule += ';UNTIL=' + r.ends_on.replace(/-/g, '') + 'T235959Z';
+        }
+        q.push('recur=' + encodeURIComponent(rule));
+      }
       return 'https://calendar.google.com/calendar/render?' + q.join('&');
     },
 
@@ -139,6 +152,7 @@ TT.courseLive = (function () {
       if (!r) return null;
       var out = [];
       if (r.starts_on) out.push(['Starts', pretty(r.starts_on)]);
+      if (r.ends_on) out.push(['Ends', pretty(r.ends_on)]);
       if (r.schedule_note) out.push(['When', r.schedule_note]);
       if (r.price || r.installments) {
         out.push(['Price', r.price

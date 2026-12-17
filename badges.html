@@ -50,10 +50,15 @@
   .badge.soon{opacity:.6}
 
   .shr{display:flex; gap:7px; margin-top:14px; flex-wrap:wrap}
-  .shr button,.shr a{font:inherit; font-size:.76rem; font-weight:600; padding:6px 12px;
+  .shr button,.shr a{display:inline-flex; align-items:center; gap:6px;
+    font:inherit; font-size:.76rem; font-weight:600; padding:6px 12px;
     border-radius:999px; border:1px solid var(--line-2); background:none; color:var(--ink);
     cursor:pointer; text-decoration:none}
   .shr button:hover,.shr a:hover{background:var(--surface-2); border-color:var(--rust); color:var(--rust)}
+  .shr .dl{background:var(--rust); border-color:var(--rust); color:#fff}
+  .shr .dl:hover{background:var(--terracotta); border-color:var(--terracotta); color:#fff}
+  .shr .dl[disabled]{opacity:.65}
+  .shr svg{flex:none}
 </style>
 </head>
 <body>
@@ -136,8 +141,14 @@
       (b.got
         ? '<span class="when">Earned ' + esc(when(b.earned_at) || 'already') + '</span>' +
           '<div class="shr">' +
-            '<button type="button" data-png="' + esc(b.code) + '">Save image</button>' +
-            '<a href="' + esc(TT.badgeImage.linkedInUrl(b)) + '" target="_blank" rel="noopener">LinkedIn</a>' +
+            '<button type="button" class="dl" data-png="' + esc(b.code) + '">' +
+              TT.icon('download', 15) + 'Download' +
+            '</button>' +
+            (TT.badgeImage.canShare()
+              ? '<button type="button" class="sh" data-share="' + esc(b.code) + '">' +
+                  TT.icon('share', 15) + 'Share' +
+                '</button>'
+              : '<a href="' + esc(TT.badgeImage.linkedInUrl(b)) + '" target="_blank" rel="noopener">LinkedIn</a>') +
           '</div>'
         : '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
           '<span class="locked">' + b.have + ' of ' + b.need + '</span>') +
@@ -197,14 +208,33 @@
 
     TT.paintIcons();
 
+    function tell(btn, word, icon) {
+      btn.innerHTML = (icon ? TT.icon(icon, 15) : '') + word;
+    }
+
     $('body').querySelectorAll('[data-png]').forEach(function (b) {
       b.addEventListener('click', async function () {
         var badge = snap.badges.filter(function (x) { return x.code === b.dataset.png; })[0];
         if (!badge) return;
-        b.disabled = true; b.textContent = 'Making\u2026';
-        try { await TT.badgeImage.download(badge, me.full_name); b.textContent = 'Saved'; }
-        catch (e) { b.textContent = 'Could not save'; }
-        setTimeout(function () { b.disabled = false; b.textContent = 'Save image'; }, 1600);
+        b.disabled = true; tell(b, 'Making\u2026');
+        try { await TT.badgeImage.download(badge, me.full_name); tell(b, 'Saved', 'download'); }
+        catch (e) { tell(b, 'Could not save'); }
+        setTimeout(function () { b.disabled = false; tell(b, 'Download', 'download'); }, 1800);
+      });
+    });
+
+    /* on a phone this hands the picture to Instagram, WhatsApp or whatever
+       else the person has, without saving it first */
+    $('body').querySelectorAll('[data-share]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var badge = snap.badges.filter(function (x) { return x.code === b.dataset.share; })[0];
+        if (!badge) return;
+        b.disabled = true; tell(b, 'Making\u2026');
+        try {
+          var went = await TT.badgeImage.share(badge, me.full_name);
+          tell(b, went ? 'Shared' : 'Share', 'share');
+        } catch (e) { tell(b, 'Could not share'); }
+        setTimeout(function () { b.disabled = false; tell(b, 'Share', 'share'); }, 1800);
       });
     });
 

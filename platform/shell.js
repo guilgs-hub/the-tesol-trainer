@@ -141,10 +141,129 @@
   }
   function closeSeek() { if ($('seek')) $('seek').hidden = true; }
 
+
+  /* ------------------------------------------------- the same chrome
+     The rail and the top bar are written here and nowhere else, so every
+     page in the student area carries exactly the same menu in the same
+     order. A page only has to hold an empty <header class="topbar"> and
+     an empty <nav class="nav">; this fills both in. */
+
+  var RAIL = [
+    { href: 'index.html',          i: 'home',      t: 'Home' },
+    { href: 'index.html#courses',  i: 'courses',   t: 'My courses' },
+    { href: 'resources.html',      i: 'resources', t: 'Resources' },
+    { href: 'badges.html',         i: 'badges',    t: 'Badges' },
+    { href: 'notes.html',          i: 'notes',     t: 'Notes' },
+    { href: 'students.html',       i: 'students',  t: 'Students', teacher: true },
+    { href: 'admin.html',          i: 'admin',     t: 'Admin',    teacher: true },
+    { href: 'profile.html',        i: 'profile',   t: 'My profile' },
+    { href: '#',                   i: 'live',      t: 'Live class', id: 'navLive' }
+  ];
+
+  function here() {
+    var bit = (location.pathname || '').split('/').pop();
+    return bit && bit !== '' ? bit : 'index.html';
+  }
+
+  var WA = 'https://wa.me/5521976418611';
+
+  function railHTML(profile) {
+    var page = here();
+    var teacher = profile && (profile.role === 'teacher');
+    return RAIL.map(function (r) {
+      if (r.teacher && !teacher) return '';
+      var target = r.href.split('#')[0];
+      var on = target === page && !(page === 'index.html' && r.href.indexOf('#') > -1);
+      return '<a' + (on ? ' class="on"' : '') + ' href="' + r.href + '"' +
+        (r.id ? ' id="' + r.id + '"' : '') + ' data-t="' + r.t + '">' +
+        '<span class="ico" data-i="' + r.i + '"></span>' +
+        '<span class="lbl">' + r.t + '</span></a>';
+    }).join('');
+  }
+
+  function barHTML() {
+    var home = here() === 'index.html' ? '' : 'index.html';
+    return '' +
+      '<button class="iconbtn railtog" id="railTog" type="button" ' +
+        'aria-label="Show or hide the menu"><span class="bars"><i></i><i></i><i></i></span></button>' +
+      '<a class="brandmark" href="index.html"><img src="logo.png" alt="The TESOL Trainer"></a>' +
+      '<span class="sp"></span>' +
+      '<a class="wabtn" id="waBtn" target="_blank" rel="noopener" href="' + WA + '">' +
+        '<span class="wa-ico" data-i="whatsapp" aria-hidden="true"></span>' +
+        '<span class="wa-t">WhatsApp the teacher</span></a>' +
+      '<button class="iconbtn" id="searchBtn" type="button" aria-label="Search">' +
+        '<span class="ic-search" aria-hidden="true"></span></button>' +
+      '<button class="iconbtn" id="themeBtn" type="button" aria-label="Light or dark">' +
+        '<span class="ic-theme" aria-hidden="true"></span></button>' +
+      '<div class="acct">' +
+        '<button class="acct-btn" id="acctBtn" type="button" aria-expanded="false" aria-haspopup="true">' +
+          '<span id="chip"></span><span class="caret" aria-hidden="true"></span></button>' +
+        '<div class="acct-menu" id="acctMenu" hidden>' +
+          '<div class="acct-head"><b id="acctName"></b><span id="acctRole"></span></div>' +
+          '<a href="profile.html">My account</a>' +
+          '<a href="' + home + '#courses" data-close>Courses</a>' +
+          '<a href="' + home + '#ongoing" data-close>Ongoing</a>' +
+          '<a href="notes.html">Notes</a>' +
+          '<a href="badges.html">Badges</a>' +
+          '<button type="button" id="signout">Log out</button>' +
+        '</div></div>';
+  }
+
+  var SEEK = '<div class="seek" id="seek" hidden><div class="seek-box" role="dialog" ' +
+    'aria-label="Search"><div class="seek-top"><span class="ic-search" aria-hidden="true"></span>' +
+    '<input id="seekIn" type="search" autocomplete="off" ' +
+    'placeholder="Search lessons, resources, workshops&hellip;">' +
+    '<button class="iconbtn" id="seekX" type="button" aria-label="Close">&times;</button></div>' +
+    '<div class="seek-out" id="seekOut"><p class="seek-hint">' +
+    'Type a lesson title, a file name or a label.</p></div></div></div>';
+
+  function initials(name) {
+    return String(name || '?').trim().split(/\s+/).slice(0, 2)
+      .map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
+  }
+
+  function chrome(profile) {
+    var bar = document.querySelector('header.topbar');
+    if (bar && !bar.hasAttribute('data-plain')) bar.innerHTML = barHTML();
+
+    var nav = document.querySelector('nav.nav');
+    if (nav) nav.innerHTML = railHTML(profile);
+
+    if (!$('seek')) {
+      var box = document.createElement('div');
+      box.innerHTML = SEEK;
+      document.body.appendChild(box.firstChild);
+    }
+
+    if (profile) {
+      var face = profile.avatar_url
+        ? '<img src="' + esc(profile.avatar_url) + '" alt="">'
+        : '<span class="ph">' + esc(initials(profile.full_name)) + '</span>';
+      var role = profile.role === 'teacher' ? 'Teacher'
+        : profile.role === 'student_teacher' ? 'Student teacher' : 'English learner';
+
+      var chip = $('chip');
+      if (chip) {
+        chip.innerHTML = face + '<span>' +
+          esc(String(profile.full_name || '').split(' ')[0]) + '</span>';
+      }
+      var me = $('me');
+      if (me) {
+        me.innerHTML = face + '<div><b>' + esc(profile.full_name || '') +
+          '</b><span>' + role + '</span></div>';
+      }
+    }
+
+    if (TT.paintIcons) TT.paintIcons(document);
+  }
+
+  TT.shell_chrome = chrome;
+
   /* ------------------------------------------------------------- wire */
   TT.shell = {
     start: function (profile) {
       railStart();
+      chrome(profile);
 
       var rt = $('railTog');
       if (rt) rt.addEventListener('click', railToggle);
@@ -191,6 +310,15 @@
         });
         am.querySelectorAll('[data-close]').forEach(function (a) {
           a.addEventListener('click', closeMenu);
+        });
+      }
+
+      var so = $('signout');
+      if (so && !so.dataset.wired) {
+        so.dataset.wired = '1';
+        so.addEventListener('click', async function () {
+          try { await TT.auth.signOut(); } catch (e) {}
+          location.href = 'join.html';
         });
       }
 

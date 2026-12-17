@@ -18,9 +18,12 @@ drop policy if exists lc_own on public.lesson_completions;
 create policy lc_own on public.lesson_completions for all
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+-- The teacher marks the lesson at the end of a live class, for everybody who
+-- was in it, so this policy has to cover writing a row that belongs to
+-- somebody else. Only a teacher can do it.
 drop policy if exists lc_teacher on public.lesson_completions;
-create policy lc_teacher on public.lesson_completions for select
-  using (public.is_teacher());
+create policy lc_teacher on public.lesson_completions for all
+  using (public.is_teacher()) with check (public.is_teacher());
 
 grant select, insert, update, delete on public.lesson_completions to authenticated;
 
@@ -110,3 +113,43 @@ grant usage, select on sequence public.signup_requests_id_seq to anon, authentic
 
 -- A refused sign-up leaves no trace of its own, because the whole insert is
 -- rolled back. The join page writes the request instead, from the browser.
+
+
+-- ============================================================ badge wording
+-- Everything about how a badge looks and reads. A row here overrides what
+-- the badge was built with; delete the row and it goes back to the original.
+-- Only the teacher may write; everybody reads, or nobody would see the
+-- names you chose.
+create table if not exists public.badge_defs (
+  code       text primary key,
+  name       text,
+  blurb      text,
+  icon       text,
+  shape      text,
+  metal      text,
+  enamel     text,
+  pips       int,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.badge_defs enable row level security;
+
+drop policy if exists bd_read on public.badge_defs;
+create policy bd_read on public.badge_defs for select using (true);
+
+drop policy if exists bd_teacher on public.badge_defs;
+create policy bd_teacher on public.badge_defs for all
+  using (public.is_teacher()) with check (public.is_teacher());
+
+grant select on public.badge_defs to anon, authenticated;
+grant insert, update, delete on public.badge_defs to authenticated;
+
+-- ===================================================== the teacher's own
+-- A teacher collects no badges. The button on a lesson page now opens the
+-- class register instead, so nothing new is written against a teacher; this
+-- clears anything picked up before that change.
+delete from public.badges b
+  using public.profiles p where p.id = b.user_id and p.role = 'teacher';
+
+delete from public.lesson_completions lc
+  using public.profiles p where p.id = lc.user_id and p.role = 'teacher';

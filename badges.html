@@ -27,8 +27,10 @@
 
   .badge{background:var(--surface); border:1px solid var(--line); border-radius:16px;
     padding:20px 20px 18px; display:flex; flex-direction:column}
-  .badge .disc{display:flex; width:54px; height:54px; border-radius:50%; align-items:center;
-    justify-content:center; margin-bottom:14px; background:var(--mist); color:var(--muted)}
+  .badge .disc{display:block; margin-bottom:13px; line-height:0}
+  .badge .disc svg{display:block}
+  /* an unearned badge is the same art, kept quiet until it is won */
+  .badge .disc .locked{filter:grayscale(1); opacity:.42}
   .badge b{display:block; font-family:"Zilla Slab",Georgia,serif; font-size:1.12rem;
     line-height:1.25; margin-bottom:7px; color:var(--ink)}
   .badge p{margin:0; font-size:.86rem; line-height:1.5; color:var(--ink); opacity:.78}
@@ -44,11 +46,6 @@
   .badge.got.terra{border-color:var(--terracotta)}
   .badge.got.peach{border-color:var(--peach)}
   .badge.got.deep {border-color:var(--deepest)}
-  .badge.got.teal  .disc{background:var(--deep);       color:#fff}
-  .badge.got.gold  .disc{background:var(--gold);       color:#4a3414}
-  .badge.got.terra .disc{background:var(--terracotta); color:#fff}
-  .badge.got.peach .disc{background:var(--peach);      color:#42281c}
-  .badge.got.deep  .disc{background:var(--deepest);    color:#fff}
   .badge.soon{opacity:.6}
 
   .shr{display:flex; gap:7px; margin-top:14px; flex-wrap:wrap}
@@ -100,6 +97,7 @@
 <script src="platform/courses.js"></script>
 <script src="platform/catalog.js"></script>
 <script src="platform/icons.js"></script>
+<script src="platform/badge-art.js"></script>
 <script src="platform/badges.js"></script>
 <script>
 (function () {
@@ -126,7 +124,8 @@
   function card(b) {
     var pct = b.need ? Math.min(100, Math.round((b.have / b.need) * 100)) : 0;
     return '<div class="badge ' + esc(b.tone || 'teal') + (b.got ? ' got' : '') + '" data-code="' + esc(b.code) + '">' +
-      '<span class="disc">' + TT.icon(b.icon, 26) + '</span>' +
+      '<span class="disc">' +
+        TT.badgeArt(Object.assign({}, b.art, { locked: !b.got }), 76) + '</span>' +
       '<b>' + esc(b.name) + '</b>' +
       '<p>' + esc(b.blurb) + '</p>' +
       (b.got
@@ -176,8 +175,12 @@
           return '<h2 class="fam">' + esc(f[1]) + '</h2>' +
             '<div class="bgrid">' + TT.badges.LADDERS
               .filter(function (l) { return l.family === 'workshops'; })[0].steps
-              .map(function (st) {
-                return '<div class="badge peach soon"><span class="disc">' + TT.icon('people', 26) + '</span>' +
+              .map(function (st, i) {
+                var art = TT.badgeArtFor({ family: 'workshops', icon: 'people', tone: 'peach',
+                  step: i + 1, of: 3 });
+                art.locked = true;
+                return '<div class="badge peach soon"><span class="disc">' +
+                  TT.badgeArt(art, 76) + '</span>' +
                   '<b>' + esc(st.name) + '</b><p>' + esc(st.blurb) + '</p>' +
                   '<span class="locked">Workshops are not running yet.</span></div>';
               }).join('') + '</div>';
@@ -199,6 +202,14 @@
         setTimeout(function () { b.disabled = false; b.textContent = 'Save image'; }, 1600);
       });
     });
+
+    /* a teacher collects none of these: this page is the learners' */
+    if (me && me.role === 'teacher') {
+      $('sub').innerHTML = 'Badges belong to learners, so you collect none yourself. ' +
+        'This is the full set as they see it \u2014 rename one, change its art or give ' +
+        'one by hand in the <a href="admin.html">admin area</a>.';
+      return;
+    }
 
     $('sub').textContent = snap.total
       ? 'Earned by doing the work, never handed out. ' + snap.total + ' so far.'

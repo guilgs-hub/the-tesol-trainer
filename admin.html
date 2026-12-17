@@ -9,7 +9,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="platform/platform.css">
-<script src="platform/icons.js" defer></script>
+<script src="platform/icons.js"></script>
+<script src="platform/shell.js"></script>
 <style>
   .atabs{display:flex; gap:4px; overflow-x:auto; border-bottom:1px solid var(--line); margin-bottom:20px}
   .atab{background:none; border:0; border-bottom:3px solid transparent; padding:10px 14px;
@@ -28,13 +29,39 @@
   .bchip{display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:11px;
     border:1px solid var(--line); background:var(--surface); font-size:.84rem; cursor:pointer;
     text-align:left; font:inherit; width:100%}
-  .bchip .d{display:flex; width:28px; height:28px; border-radius:50%; align-items:center;
-    justify-content:center; background:var(--mist); color:var(--muted); flex:none}
+  .bchip .d{display:flex; align-items:center; flex:none; line-height:0}
+  .bchip .d svg{filter:grayscale(1); opacity:.4}
   .bchip.has{border-color:var(--terracotta)}
-  .bchip.has .d{background:var(--terracotta); color:#fff}
+  .bchip.has .d svg{filter:none; opacity:1}
   .bchip .nm{flex:1; line-height:1.25}
   .bchip .by{display:block; font-size:.68rem; color:var(--muted); margin-top:1px}
   .bchip:hover{background:var(--surface-2)}
+  .bshelf{display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(132px,1fr));
+    margin:14px 0 4px}
+  .btile{display:flex; flex-direction:column; align-items:center; gap:7px; padding:13px 9px 11px;
+    border:1px solid var(--line); border-radius:14px; background:var(--surface);
+    cursor:pointer; font:inherit; text-align:center}
+  .btile:hover{border-color:var(--rust); background:var(--surface-2)}
+  .btile.open{border-color:var(--rust); border-width:2px; padding:12px 8px 10px}
+  .btile .nm{font-size:.79rem; line-height:1.25; font-weight:600; color:var(--ink)}
+  .btile .ed{font-size:.66rem; color:var(--rust); font-weight:700; letter-spacing:.06em}
+  .bedit{border:1px solid var(--line); border-radius:16px; background:var(--surface);
+    padding:18px 20px; margin:14px 0 6px; display:grid; gap:16px;
+    grid-template-columns:200px minmax(0,1fr)}
+  .bedit .prev{display:flex; flex-direction:column; align-items:center; gap:10px;
+    padding:14px; border-radius:13px; background:var(--mist)}
+  .bedit .prev b{font-family:"Zilla Slab",Georgia,serif; font-size:1rem; text-align:center;
+    line-height:1.25}
+  .bedit .prev small{font-size:.76rem; color:var(--ink); opacity:.76; text-align:center;
+    line-height:1.45}
+  .bedit label{display:block; font-size:.76rem; font-weight:700; letter-spacing:.05em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:5px}
+  .bedit .fr{margin-bottom:12px}
+  .bedit .arts{display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:10px}
+  .bacts{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:16px}
+  .bacts .btn{width:auto; flex:none}
+  .bacts .ghost{width:auto; flex:none}
+  @media (max-width:720px){ .bedit{grid-template-columns:1fr} }
   .pane{display:none} .pane.on{display:block}
   .crow{border:1px solid var(--line); border-radius:14px; background:#fff; margin-bottom:10px; overflow:hidden}
   .crow > summary{display:flex; align-items:center; gap:12px; cursor:pointer; list-style:none;
@@ -155,10 +182,18 @@
     </section>
 
     <section class="pane" id="p-badges">
+      <p class="greet-sub" style="margin-bottom:6px">
+        Click any badge to change its name, the line underneath and its art. Everything you
+        change here is what learners see. Press <b>Put it back</b> to return a badge to the
+        wording and art it was built with.
+      </p>
+      <div id="badgeShop"></div>
+
+      <h3 class="sub" style="margin-top:30px">Who has what</h3>
       <p class="greet-sub" style="margin-bottom:14px">
         Badges count themselves from lessons marked completed and files downloaded, so most of
-        this list fills in on its own. Award one by hand for anything the platform cannot see,
-        a workshop or a piece of work. A hand-awarded badge is marked as such.
+        this fills in on its own. Award one by hand for anything the platform cannot see, a
+        workshop or a piece of work. A hand-awarded badge is marked as such.
       </p>
       <div id="badgeList"></div>
     </section>
@@ -182,6 +217,7 @@
 <script src="platform/resources.js"></script>
 <script src="platform/students.js"></script>
 <script src="platform/icons.js"></script>
+<script src="platform/badge-art.js"></script>
 <script src="platform/badges.js"></script>
 <script src="platform/lesson-admin.js"></script>
 <script>
@@ -220,6 +256,7 @@
     if (!TT.auth.configured) { location.href = 'index.html'; return; }
     var ok = await TT.auth.guard(); if (!ok) return;
     var me = await TT.auth.profile();
+    TT.shell.start(me);
     if (!me || me.role !== 'teacher') { location.href = 'index.html'; return; }
     $('me').innerHTML = (me.avatar_url
       ? '<img class="avatar" src="' + esc(me.avatar_url) + '" alt="">'
@@ -587,7 +624,132 @@
   /* ----------------------------------------------------------- badges */
   var badgeRows = {};
 
+  var FAM_NAME = { lessons: 'Lessons', downloads: 'Downloads', mocks: 'Mock exams',
+                   workshops: 'Workshops', courses: 'Whole courses' };
+
+  /* ---- the shelf: every badge, and the editor that opens under it ---- */
+  var openBadge = null;
+
+  function paintShelf() {
+    var cat = TT.badgeAdmin.catalogue();
+    var fams = ['lessons', 'downloads', 'mocks', 'workshops', 'courses'];
+
+    $('badgeShop').innerHTML = fams.map(function (fam) {
+      var inFam = cat.filter(function (b) { return b.family === fam; });
+      if (!inFam.length) return '';
+      return '<h3 class="sub">' + esc(FAM_NAME[fam] || fam) + '</h3><div class="bshelf">' +
+        inFam.map(function (b) {
+          return '<button type="button" class="btile' +
+            (openBadge === b.code ? ' open' : '') + '" data-edit="' + esc(b.code) + '">' +
+            TT.badgeArt(b.art, 68) +
+            '<span class="nm">' + esc(b.name) + '</span>' +
+            (b.edited ? '<span class="ed">EDITED</span>' : '') + '</button>';
+        }).join('') + '</div>' +
+        (openBadge && inFam.some(function (b) { return b.code === openBadge; })
+          ? editorHTML(inFam.filter(function (b) { return b.code === openBadge; })[0]) : '');
+    }).join('');
+
+    $('badgeShop').querySelectorAll('[data-edit]').forEach(function (t) {
+      t.addEventListener('click', function () {
+        openBadge = openBadge === t.dataset.edit ? null : t.dataset.edit;
+        paintShelf();
+      });
+    });
+    if (openBadge) wireEditor();
+  }
+
+  function pickRow(id, label, options, value) {
+    return '<div class="fr"><label for="' + id + '">' + label + '</label>' +
+      '<select id="' + id + '">' + options.map(function (o) {
+        return '<option value="' + esc(o) + '"' + (o === value ? ' selected' : '') +
+          '>' + esc(o) + '</option>';
+      }).join('') + '</select></div>';
+  }
+
+  function editorHTML(b) {
+    var art = b.art;
+    return '<div class="bedit" data-code="' + esc(b.code) + '">' +
+      '<div class="prev"><span id="bPrev">' + TT.badgeArt(art, 124) + '</span>' +
+        '<b id="bPrevN">' + esc(b.name) + '</b>' +
+        '<small id="bPrevB">' + esc(b.blurb) + '</small></div>' +
+      '<div>' +
+        '<div class="fr"><label for="bName">Name</label>' +
+          '<input id="bName" type="text" value="' + esc(b.name) + '"></div>' +
+        '<div class="fr"><label for="bBlurb">The line underneath</label>' +
+          '<input id="bBlurb" type="text" value="' + esc(b.blurb) + '"></div>' +
+        '<div class="arts">' +
+          pickRow('bShape', 'Shape', TT.badgeShapes, art.shape) +
+          pickRow('bMetal', 'Metal', TT.badgeMetals, art.metal) +
+          pickRow('bEnamel', 'Colour', TT.badgeEnamels, art.enamel) +
+          pickRow('bIcon', 'Middle', TT.iconNames, art.icon) +
+          pickRow('bPips', 'Pips', ['0','1','2','3','4','5','6'], String(art.pips || 0)) +
+        '</div>' +
+        '<div class="bacts">' +
+          '<button class="btn" type="button" id="bSave">Save this badge</button>' +
+          '<button class="ghost" type="button" id="bReset">Put it back</button>' +
+          '<span class="greet-sub" id="bSay"></span>' +
+        '</div>' +
+      '</div></div>';
+  }
+
+  function wireEditor() {
+    var box = $('badgeShop').querySelector('.bedit');
+    if (!box) return;
+    var code = box.dataset.code;
+
+    function read() {
+      return {
+        name:   $('bName').value.trim(),
+        blurb:  $('bBlurb').value.trim(),
+        shape:  $('bShape').value,
+        metal:  $('bMetal').value,
+        enamel: $('bEnamel').value,
+        icon:   $('bIcon').value,
+        pips:   Number($('bPips').value)
+      };
+    }
+
+    function preview() {
+      var f = read();
+      $('bPrev').innerHTML = TT.badgeArt(f, 124);
+      $('bPrevN').textContent = f.name;
+      $('bPrevB').textContent = f.blurb;
+    }
+
+    ['bName','bBlurb','bShape','bMetal','bEnamel','bIcon','bPips'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener('input', preview);
+    });
+
+    $('bSave').addEventListener('click', async function () {
+      this.disabled = true;
+      try {
+        await TT.badgeAdmin.save(code, read());
+        say('Badge saved. Learners see it from their next visit.');
+        paintShelf();
+      } catch (e) {
+        $('bSay').textContent = e.message;
+        this.disabled = false;
+      }
+    });
+
+    $('bReset').addEventListener('click', async function () {
+      this.disabled = true;
+      try {
+        await TT.badgeAdmin.reset(code);
+        say('Put back how it was built.');
+        paintShelf();
+      } catch (e) {
+        $('bSay').textContent = e.message;
+        this.disabled = false;
+      }
+    });
+  }
+
   async function paintBadges() {
+    try { await TT.badges.loadDefs(); } catch (e) {}
+    try { paintShelf(); } catch (e) { $('badgeShop').innerHTML = ''; }
+
     try { badgeRows = await TT.badgeAdmin.all(); }
     catch (e) {
       $('badgeList').innerHTML = '<p class="greet-sub">Badges are not switched on yet. ' +
@@ -614,12 +776,12 @@
           ['lessons', 'mocks', 'downloads', 'courses', 'workshops'].map(function (fam) {
             var inFam = cat.filter(function (b) { return b.family === fam; });
             if (!inFam.length) return '';
-            return '<h3 class="sub">' + esc(fam) + '</h3><div class="bwall">' +
+            return '<h3 class="sub">' + esc(FAM_NAME[fam] || fam) + '</h3><div class="bwall">' +
               inFam.map(function (b) {
                 var got = has[b.code];
                 return '<button type="button" class="bchip' + (got ? ' has' : '') + '" ' +
                   'data-b="' + p.id + '|' + esc(b.code) + '|' + (got ? '1' : '0') + '">' +
-                  '<span class="d">' + TT.icon(b.icon, 16) + '</span>' +
+                  '<span class="d">' + TT.badgeArt(b.art, 26) + '</span>' +
                   '<span class="nm">' + esc(b.name) +
                     (got ? '<span class="by">' + (got.manual ? 'given by you' : 'earned') +
                            ' \u00B7 ' + when(got.earned_at) + '</span>' : '') +

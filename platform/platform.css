@@ -671,13 +671,11 @@ html.rail-tight .railtog::after{transform:translateY(-50%) rotate(-45deg)}
 .wabtn{
   display:inline-flex; align-items:center; gap:8px; margin-right:4px;
   padding:8px 15px; border-radius:999px; text-decoration:none; white-space:nowrap;
-  background:#25d366; color:#06331a; font-size:.82rem; font-weight:700;
+  background:#25d366; color:#fff; font-size:.82rem; font-weight:700;
 }
-.wabtn:hover{background:#1fb356}
-.wa-ico{width:15px; height:15px; border-radius:50%; background:currentColor;
-  position:relative; flex:none}
-.wa-ico::after{content:''; position:absolute; left:3px; bottom:-2px; width:0; height:0;
-  border:4px solid transparent; border-top-color:currentColor}
+.wabtn:hover{background:#1da851}
+.wa-ico{display:inline-flex; width:17px; height:17px; flex:none; align-items:center}
+.wa-ico svg{width:17px; height:17px; display:block}
 @media (max-width:760px){ .wabtn .wa-t{display:none} .wabtn{padding:9px 11px} }
 
 /* ------------------------------------------------------- account menu */

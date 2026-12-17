@@ -41,15 +41,37 @@
 
     /* ------------------------------------------------------- other */
     chevron:   '<path d="M14.5 6.5 9 12l5.5 5.5"/>',
-    whatsapp:  '<path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.6-4A8 8 0 1 1 20 11.5z"/>' +
-               '<path d="M9 9.2c.3 2.5 2.4 4.6 4.9 4.9l1-1.4 1.9.8-.4 1.6c-3.6.6-7.4-3.2-6.8-6.8l1.6-.4.8 1.9z"/>'
+    chat:      '<path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.6-4A8 8 0 1 1 20 11.5z"/>'
+  };
+
+  /* Marks that are filled rather than drawn in line: the WhatsApp one is
+     the service's own, so it is the glyph people look for, not a drawing of
+     a telephone. The handset is a hole in the bubble, which is why both
+     parts sit in one path with the even-odd rule: it needs no background
+     colour and works on any button. */
+  var SOLID = {
+    whatsapp:
+      'M12 2.3a9.7 9.7 0 0 0-8.3 14.8L2.4 21.6l4.7-1.2A9.7 9.7 0 1 0 12 2.3z' +
+      'M9.3 7.4c-.2-.4-.3-.4-.5-.4h-.5c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3' +
+      'c.1.2 2 3.1 4.9 4.2 2.4.9 2.9.8 3.4.7.5 0 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3' +
+      '-.1-.1-.3-.2-.5-.3l-1.9-.9c-.3-.1-.5-.2-.7.1l-.7.9c-.1.2-.3.2-.5.1' +
+      '-.3-.1-1.2-.4-2.2-1.3-.8-.7-1.4-1.6-1.5-1.9-.1-.2 0-.4.1-.5l.4-.5' +
+      'c.1-.2.2-.3.3-.5.1-.2 0-.3 0-.5l-.9-2z'
   };
 
   /* name -> svg markup. size is in pixels; stroke width scales with it. */
   TT.icon = function (name, size) {
+    var s = size || 20;
+
+    if (SOLID[name]) {
+      return '<svg xmlns="http://www.w3.org/2000/svg" class="ic ic-' + name + '" ' +
+        'width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="currentColor" ' +
+        'aria-hidden="true" focusable="false"><path fill-rule="evenodd" ' +
+        'clip-rule="evenodd" d="' + SOLID[name] + '"/></svg>';
+    }
+
     var d = P[name];
     if (!d) return '';
-    var s = size || 20;
     /* the namespace matters: without it the same markup will not load as an
        image, which is how the shareable badge picture draws its icon */
     return '<svg xmlns="http://www.w3.org/2000/svg" class="ic ic-' + name + '" ' +
@@ -58,13 +80,13 @@
       'stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
   };
 
-  TT.iconNames = Object.keys(P);
+  TT.iconNames = Object.keys(P).concat(Object.keys(SOLID));
 
   /* Fill every <span class="ico" data-i="name"> on the page. */
   TT.paintIcons = function (root) {
     (root || document).querySelectorAll('[data-i]').forEach(function (el) {
       var want = el.dataset.i;
-      if (!P[want]) return;
+      if (!P[want] && !SOLID[want]) return;
       el.innerHTML = TT.icon(want, el.dataset.size ? +el.dataset.size : 20);
     });
   };

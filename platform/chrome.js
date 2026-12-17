@@ -6,9 +6,13 @@
   window.__ttChrome = true;
 
   function depth() {
-    /* how far below the site root this page sits */
-    var parts = location.pathname.split('/').filter(Boolean);
-    parts.pop();
+    /* How far below the site root this page sits. A path ending in a slash
+       is a folder, so there is no file name to drop off the end; dropping
+       one anyway is what used to send these pages looking for the logo and
+       the live-class scripts one folder too high. */
+    var path = location.pathname;
+    var parts = path.split('/').filter(Boolean);
+    if (!/\/$/.test(path) && parts.length) parts.pop();
     return parts.length;
   }
   var up = new Array(depth() + 1).join('../') || './';

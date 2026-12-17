@@ -279,6 +279,7 @@
 <script src="platform/catalog.js"></script>
 <script src="platform/students.js"></script>
 <script src="platform/resources.js"></script>
+<script src="platform/badge-art.js"></script>
 <script src="platform/badges.js"></script>
 <script>
 (function () {
@@ -564,12 +565,8 @@
     await paintOngoing(profile, teacher, list);
     paintLatest();                 /* the Substack card, for the teacher and every learner */
 
-    if (teacher) {
-      $('navStudents').hidden = false;
-      var na = $('navAdmin'); if (na) na.hidden = false;
-    } else {
-      await paintWork(profile);
-    }
+    /* the rail is built in shell.js and already knows who is a teacher */
+    if (!teacher) await paintWork(profile);
 
     function goLive(e) {
       if (e) e.preventDefault();

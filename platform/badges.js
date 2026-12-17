@@ -58,9 +58,45 @@
 
   function isMock(key) { return /mock/i.test(key || ''); }
 
+  /* What the teacher has changed in the admin area: name, the line under
+     it, and the art. Loaded once per page; until it arrives every badge
+     shows the wording and art it was built with. */
+  var DEFS = {};
+
   TT.badges = {
 
     LADDERS: LADDERS,
+    DEFS: DEFS,
+
+    /* fold any override over a badge, and work out its art */
+    dressed: function (b) {
+      var d = DEFS[b.code];
+      if (d) {
+        if (d.name)   b.name = d.name;
+        if (d.blurb)  b.blurb = d.blurb;
+        if (d.icon)   b.icon = d.icon;
+        if (d.shape)  b.shape = d.shape;
+        if (d.metal)  b.metal = d.metal;
+        if (d.enamel) b.enamel = d.enamel;
+        if (d.pips != null) b.pips = d.pips;
+        b.edited = true;
+      }
+      b.art = TT.badgeArtFor ? TT.badgeArtFor(b) : null;
+      return b;
+    },
+
+    /* read the overrides. Quiet about a store that has no table yet. */
+    async loadDefs() {
+      if (!TT.auth || !TT.auth.configured) return DEFS;
+      try {
+        var r = await TT.sb().from('badge_defs')
+          .select('code, name, blurb, icon, shape, metal, enamel, pips');
+        if (!r.error && r.data) {
+          r.data.forEach(function (row) { DEFS[row.code] = row; });
+        }
+      } catch (e) {}
+      return DEFS;
+    },
 
     /* everything a learner has done, counted */
     async counts(userId) {
@@ -94,11 +130,12 @@
       LADDERS.forEach(function (lad) {
         if (lad.soon) return;
         var have = counts[lad.metric] || 0;
-        lad.steps.forEach(function (st) {
-          list.push({
+        lad.steps.forEach(function (st, i) {
+          list.push(TT.badges.dressed({
             code: st.code, name: st.name, blurb: st.blurb, family: lad.family,
-            icon: lad.icon, tone: lad.tone, need: st.n, have: have, got: have >= st.n
-          });
+            icon: lad.icon, tone: lad.tone, need: st.n, have: have, got: have >= st.n,
+            step: i + 1, of: lad.steps.length
+          }));
         });
       });
 
@@ -110,10 +147,11 @@
         if (!all.length) return;
         var done = all.filter(function (l) { return counts.done[l.key]; }).length;
         var b = courseBadge(course.slug, course.title);
-        list.push({
+        list.push(TT.badges.dressed({
           code: b.code, name: b.name, blurb: b.blurb, family: 'courses',
-          icon: b.icon, tone: b.tone, need: all.length, have: done, got: done >= all.length
-        });
+          icon: b.icon, tone: b.tone, need: all.length, have: done,
+          got: done >= all.length, step: 1, of: 1
+        }));
       });
 
       return list;
@@ -138,6 +176,7 @@
 
     /* the whole picture for one learner, ready to paint */
     async forUser(userId) {
+      await this.loadDefs();
       var counts = await this.counts(userId);
       var list = this.earned(counts);
       var when = await this.record(userId, list);
@@ -247,13 +286,6 @@
         c.beginPath(); c.arc(S / 2, 400, r, 0, Math.PI * 2); c.stroke();
       });
 
-      /* the disc */
-      c.fillStyle = 'rgba(255,255,255,.12)';
-      c.beginPath(); c.arc(S / 2, 400, 170, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = tone[2];
-      c.lineWidth = 5;
-      c.beginPath(); c.arc(S / 2, 400, 170, 0, Math.PI * 2); c.stroke();
-
       c.fillStyle = tone[2];
       c.textAlign = 'center';
 
@@ -277,20 +309,18 @@
       return { canvas: cv, tone: tone };
     },
 
-    /* draw the family icon in the middle of the disc, from the SVG set */
+    /* drop the badge's own art into the middle, at picture size */
     async withIcon(badge, who) {
       var made = this.draw(badge, who);
-      var svg = TT.icon(badge.icon, 24);
+      var art = badge.art || (TT.badgeArtFor ? TT.badgeArtFor(badge) : null);
+      var svg = art && TT.badgeArt ? TT.badgeArt(art, 380) : TT.icon(badge.icon, 24);
       if (!svg) return made.canvas;
-      svg = svg.replace('stroke="currentColor"', 'stroke="' + made.tone[2] + '"')
-               .replace(/width="\d+" height="\d+"/, 'width="200" height="200"')
-               .replace('stroke-width="1.7"', 'stroke-width="1.4"');
       var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
       var url = URL.createObjectURL(blob);
       await new Promise(function (done) {
         var img = new Image();
         img.onload = function () {
-          made.canvas.getContext('2d').drawImage(img, 1080 / 2 - 100, 400 - 100, 200, 200);
+          made.canvas.getContext('2d').drawImage(img, 1080 / 2 - 190, 400 - 190, 380, 380);
           URL.revokeObjectURL(url);
           done();
         };
@@ -346,18 +376,39 @@
     catalogue() {
       var out = [];
       TT.badges.LADDERS.forEach(function (lad) {
-        lad.steps.forEach(function (st) {
-          out.push({ code: st.code, name: st.name, blurb: st.blurb,
-                     family: lad.family, icon: lad.icon, tone: lad.tone,
-                     need: st.n, soon: !!lad.soon });
+        lad.steps.forEach(function (st, i) {
+          out.push(TT.badges.dressed({
+            code: st.code, name: st.name, blurb: st.blurb,
+            family: lad.family, icon: lad.icon, tone: lad.tone,
+            need: st.n, soon: !!lad.soon, step: i + 1, of: lad.steps.length }));
         });
       });
       (window.TT.COURSES || []).forEach(function (c) {
-        out.push({ code: 'course-' + c.slug, name: c.title + ' Conquered',
-                   blurb: 'Every lesson in ' + c.title + ', finished.',
-                   family: 'courses', icon: 'trophy', tone: 'deep', need: null });
+        out.push(TT.badges.dressed({
+          code: 'course-' + c.slug, name: c.title + ' Conquered',
+          blurb: 'Every lesson in ' + c.title + ', finished.',
+          family: 'courses', icon: 'trophy', tone: 'deep', need: null,
+          step: 1, of: 1 }));
       });
       return out;
+    },
+
+    /* save a badge's wording and art, or put it back to how it was built */
+    async save(code, fields) {
+      var row = { code: code };
+      ['name', 'blurb', 'icon', 'shape', 'metal', 'enamel'].forEach(function (k) {
+        row[k] = fields[k] == null ? null : String(fields[k]);
+      });
+      row.pips = fields.pips == null || fields.pips === '' ? null : Number(fields.pips);
+      var r = await TT.sb().from('badge_defs').upsert(row, { onConflict: 'code' });
+      if (r.error) throw r.error;
+      TT.badges.DEFS[code] = row;
+    },
+
+    async reset(code) {
+      var r = await TT.sb().from('badge_defs').delete().eq('code', code);
+      if (r.error) throw r.error;
+      delete TT.badges.DEFS[code];
     },
 
     async award(userId, code, note) {

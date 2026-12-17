@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Students – The TESOL Trainer</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="alternate icon" href="logo.png">
+<link rel="icon" href="favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="platform/platform.css">
+<script src="platform/icons.js" defer></script>
 <style>
   .people{display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
   .person{display:flex; align-items:center; gap:11px; padding:12px 14px; border-radius:12px;
@@ -65,12 +66,12 @@
     <div class="me" id="me"></div>
     <hr>
     <nav class="nav">
-      <a href="index.html"><span class="ico"></span>Home</a>
-      <a href="index.html#courses"><span class="ico"></span>My courses</a>
-      <a href="resources.html"><span class="ico"></span>Resources</a>
-      <a class="on" href="students.html"><span class="ico"></span>Students</a>
-      <a href="admin.html" id="navAdmin" hidden><span class="ico"></span>Admin</a>
-      <a href="profile.html"><span class="ico"></span>My profile</a>
+      <a href="index.html"><span class="ico" data-i="home"></span><span class="lbl">Home</span></a>
+      <a href="index.html#courses"><span class="ico" data-i="courses"></span><span class="lbl">My courses</span></a>
+      <a href="resources.html"><span class="ico" data-i="resources"></span><span class="lbl">Resources</span></a>
+      <a class="on" href="students.html"><span class="ico" data-i="students"></span><span class="lbl">Students</span></a>
+      <a href="admin.html" id="navAdmin" hidden><span class="ico" data-i="admin"></span><span class="lbl">Admin</span></a>
+      <a href="profile.html"><span class="ico" data-i="profile"></span><span class="lbl">My profile</span></a>
     </nav>
   </aside>
 
@@ -429,5 +430,6 @@
   })();
 })();
 </script>
+<script>document.addEventListener("DOMContentLoaded",function(){if(window.TT&&TT.paintIcons)TT.paintIcons();});</script>
 </body>
 </html>

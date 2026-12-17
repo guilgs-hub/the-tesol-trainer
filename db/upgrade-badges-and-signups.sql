@@ -56,8 +56,14 @@ create table if not exists public.badges (
   user_id   uuid not null references public.profiles (id) on delete cascade,
   code      text not null,
   earned_at timestamptz not null default now(),
+  manual    boolean not null default false,   -- awarded by the teacher, not counted
+  note      text not null default '',
   primary key (user_id, code)
 );
+
+-- for a store that already has the table
+alter table public.badges add column if not exists manual boolean not null default false;
+alter table public.badges add column if not exists note text not null default '';
 
 alter table public.badges enable row level security;
 
@@ -65,10 +71,12 @@ drop policy if exists bg_own on public.badges;
 create policy bg_own on public.badges for all
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
-drop policy if exists bg_classmates on public.badges;
-create policy bg_classmates on public.badges for select using (public.is_teacher());
+-- the teacher sees everyone's, and may award or withdraw one by hand
+drop policy if exists bg_teacher on public.badges;
+create policy bg_teacher on public.badges for all
+  using (public.is_teacher()) with check (public.is_teacher());
 
-grant select, insert on public.badges to authenticated;
+grant select, insert, update, delete on public.badges to authenticated;
 
 -- ======================================================= sign-up requests
 -- Nobody uninvited can create an account: the gate in upgrade-open-invites

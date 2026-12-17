@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin &ndash; The TESOL Trainer</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="alternate icon" href="logo.png">
+<link rel="icon" href="favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="platform/platform.css">
+<script src="platform/icons.js" defer></script>
 <style>
   .atabs{display:flex; gap:4px; overflow-x:auto; border-bottom:1px solid var(--line); margin-bottom:20px}
   .atab{background:none; border:0; border-bottom:3px solid transparent; padding:10px 14px;
@@ -23,6 +24,17 @@
   .req .em{font-size:.88rem; color:var(--rust)}
   .req small{color:var(--muted); font-size:.76rem}
   .req .acts{margin-left:auto; display:flex; gap:8px}
+  .bwall{display:grid; gap:9px; grid-template-columns:repeat(auto-fill,minmax(188px,1fr)); margin-top:12px}
+  .bchip{display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:11px;
+    border:1px solid var(--line); background:var(--surface); font-size:.84rem; cursor:pointer;
+    text-align:left; font:inherit; width:100%}
+  .bchip .d{display:flex; width:28px; height:28px; border-radius:50%; align-items:center;
+    justify-content:center; background:var(--mist); color:var(--muted); flex:none}
+  .bchip.has{border-color:var(--terracotta)}
+  .bchip.has .d{background:var(--terracotta); color:#fff}
+  .bchip .nm{flex:1; line-height:1.25}
+  .bchip .by{display:block; font-size:.68rem; color:var(--muted); margin-top:1px}
+  .bchip:hover{background:var(--surface-2)}
   .pane{display:none} .pane.on{display:block}
   .crow{border:1px solid var(--line); border-radius:14px; background:#fff; margin-bottom:10px; overflow:hidden}
   .crow > summary{display:flex; align-items:center; gap:12px; cursor:pointer; list-style:none;
@@ -96,12 +108,12 @@
     <div class="me" id="me"></div>
     <hr>
     <nav class="nav">
-      <a href="index.html"><span class="ico"></span>Home</a>
-      <a href="index.html#courses"><span class="ico"></span>My courses</a>
-      <a href="resources.html"><span class="ico"></span>Resources</a>
-      <a href="students.html"><span class="ico"></span>Students</a>
-      <a class="on" href="admin.html"><span class="ico"></span>Admin</a>
-      <a href="profile.html"><span class="ico"></span>My profile</a>
+      <a href="index.html"><span class="ico" data-i="home"></span><span class="lbl">Home</span></a>
+      <a href="index.html#courses"><span class="ico" data-i="courses"></span><span class="lbl">My courses</span></a>
+      <a href="resources.html"><span class="ico" data-i="resources"></span><span class="lbl">Resources</span></a>
+      <a href="students.html"><span class="ico" data-i="students"></span><span class="lbl">Students</span></a>
+      <a class="on" href="admin.html"><span class="ico" data-i="admin"></span><span class="lbl">Admin</span></a>
+      <a href="profile.html"><span class="ico" data-i="profile"></span><span class="lbl">My profile</span></a>
     </nav>
   </aside>
 
@@ -114,6 +126,7 @@
       <button class="atab" role="tab" data-p="courses" aria-selected="true">Courses</button>
       <button class="atab" role="tab" data-p="people" aria-selected="false">Learners</button>
       <button class="atab" role="tab" data-p="lessons" aria-selected="false">Lessons</button>
+      <button class="atab" role="tab" data-p="badges" aria-selected="false">Badges</button>
       <button class="atab" role="tab" data-p="requests" aria-selected="false">Requests <span class="tally" id="reqTally" hidden></span></button>
     </div>
 
@@ -141,6 +154,15 @@
       <div class="card" id="lessonList"></div>
     </section>
 
+    <section class="pane" id="p-badges">
+      <p class="greet-sub" style="margin-bottom:14px">
+        Badges count themselves from lessons marked completed and files downloaded, so most of
+        this list fills in on its own. Award one by hand for anything the platform cannot see,
+        a workshop or a piece of work. A hand-awarded badge is marked as such.
+      </p>
+      <div id="badgeList"></div>
+    </section>
+
     <section class="pane" id="p-requests">
       <p class="greet-sub" style="margin-bottom:14px">
         People who tried to create an account and were turned away, because the email had no
@@ -159,6 +181,8 @@
 <script src="platform/catalog.js"></script>
 <script src="platform/resources.js"></script>
 <script src="platform/students.js"></script>
+<script src="platform/icons.js"></script>
+<script src="platform/badges.js"></script>
 <script src="platform/lesson-admin.js"></script>
 <script>
 (function () {
@@ -211,6 +235,8 @@
 
     requests = await loadRequests();
     paintCourses(); paintPeople(); paintLessons(); paintRequests();
+    await paintBadges();
+    TT.paintIcons();
   }
 
   async function loadPeople() {
@@ -558,6 +584,70 @@
     });
   }
 
+  /* ----------------------------------------------------------- badges */
+  var badgeRows = {};
+
+  async function paintBadges() {
+    try { badgeRows = await TT.badgeAdmin.all(); }
+    catch (e) {
+      $('badgeList').innerHTML = '<p class="greet-sub">Badges are not switched on yet. ' +
+        'Run <b>upgrade-badges-and-signups.sql</b> in Supabase.</p>';
+      return;
+    }
+
+    var cat = TT.badgeAdmin.catalogue();
+
+    if (!people.length) {
+      $('badgeList').innerHTML = '<p class="greet-sub">No learners yet.</p>';
+      return;
+    }
+
+    $('badgeList').innerHTML = people.map(function (p) {
+      var mine = badgeRows[p.id] || [];
+      var has = {};
+      mine.forEach(function (r) { has[r.code] = r; });
+      return '<details class="crow" data-u="' + p.id + '">' +
+        '<summary>' + esc(p.full_name) +
+          '<span class="when">' + mine.length + ' badge' + (mine.length === 1 ? '' : 's') + '</span>' +
+        '</summary>' +
+        '<div class="cbody">' +
+          ['lessons', 'mocks', 'downloads', 'courses', 'workshops'].map(function (fam) {
+            var inFam = cat.filter(function (b) { return b.family === fam; });
+            if (!inFam.length) return '';
+            return '<h3 class="sub">' + esc(fam) + '</h3><div class="bwall">' +
+              inFam.map(function (b) {
+                var got = has[b.code];
+                return '<button type="button" class="bchip' + (got ? ' has' : '') + '" ' +
+                  'data-b="' + p.id + '|' + esc(b.code) + '|' + (got ? '1' : '0') + '">' +
+                  '<span class="d">' + TT.icon(b.icon, 16) + '</span>' +
+                  '<span class="nm">' + esc(b.name) +
+                    (got ? '<span class="by">' + (got.manual ? 'given by you' : 'earned') +
+                           ' \u00B7 ' + when(got.earned_at) + '</span>' : '') +
+                  '</span></button>';
+              }).join('') + '</div>';
+          }).join('') +
+        '</div></details>';
+    }).join('');
+
+    $('badgeList').querySelectorAll('[data-b]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var bits = b.dataset.b.split('|'), uid = bits[0], code = bits[1], got = bits[2] === '1';
+        b.disabled = true;
+        try {
+          if (got) await TT.badgeAdmin.withdraw(uid, code);
+          else await TT.badgeAdmin.award(uid, code, 'awarded in the admin area');
+          say(got ? 'Badge withdrawn.' : 'Badge awarded.');
+          var open = [].slice.call($('badgeList').querySelectorAll('details[open]'))
+            .map(function (d) { return d.dataset.u; });
+          await paintBadges();
+          $('badgeList').querySelectorAll('details').forEach(function (d) {
+            if (open.indexOf(d.dataset.u) > -1) d.open = true;
+          });
+        } catch (e) { say(e.message, true); b.disabled = false; }
+      });
+    });
+  }
+
   /* --------------------------------------------------------- requests */
   var requests = [];
 
@@ -631,5 +721,6 @@
   start();
 })();
 </script>
+<script>document.addEventListener("DOMContentLoaded",function(){if(window.TT&&TT.paintIcons)TT.paintIcons();});</script>
 </body>
 </html>

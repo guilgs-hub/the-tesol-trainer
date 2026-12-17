@@ -11,48 +11,49 @@
 
   /* ---------------------------------------------------------- the badges */
   var LADDERS = [
-    { family: 'lessons', metric: 'lessons', icon: '\u270E',
+    { family: 'lessons', metric: 'lessons', icon: 'book', tone: 'teal',
       steps: [
-        { n: 1,  code: 'lesson-1',  name: 'First Lesson Done',   blurb: 'You finished your first lesson.' },
-        { n: 5,  code: 'lesson-5',  name: 'Five Down',           blurb: 'Five lessons finished.' },
-        { n: 10, code: 'lesson-10', name: 'Ten Under the Belt',  blurb: 'Ten lessons finished.' },
-        { n: 15, code: 'lesson-15', name: 'Fifteen Deep',        blurb: 'Fifteen lessons finished.' },
-        { n: 20, code: 'lesson-20', name: 'Twenty Strong',       blurb: 'Twenty lessons finished.' },
-        { n: 25, code: 'lesson-25', name: 'Twenty-five and Counting', blurb: 'Twenty-five lessons or more. This is a habit now.' }
+        { n: 1,  code: 'lesson-1',  name: 'Day One',          blurb: 'One lesson down. Everything starts here.' },
+        { n: 5,  code: 'lesson-5',  name: 'Baby Steps',       blurb: 'Five lessons in. The habit is forming.' },
+        { n: 10, code: 'lesson-10', name: 'Double Digits',    blurb: 'Ten lessons. You are properly under way.' },
+        { n: 15, code: 'lesson-15', name: 'Regular Fixture',  blurb: 'Fifteen lessons. You keep turning up.' },
+        { n: 20, code: 'lesson-20', name: 'Old Hand',         blurb: 'Twenty lessons. You know how this works now.' },
+        { n: 25, code: 'lesson-25', name: 'Unstoppable',      blurb: 'Twenty-five or more. This is who you are.' }
       ] },
 
-    { family: 'downloads', metric: 'downloads', icon: '\u2193',
+    { family: 'downloads', metric: 'downloads', icon: 'magnifier', tone: 'gold',
       steps: [
-        { n: 1,  code: 'dl-1',  name: 'First Download',   blurb: 'You took your first file from a course folder.' },
-        { n: 5,  code: 'dl-5',  name: 'Building a Shelf', blurb: 'Five files downloaded.' },
-        { n: 10, code: 'dl-10', name: 'Well Stocked',     blurb: 'Ten files downloaded.' },
-        { n: 15, code: 'dl-15', name: 'Serious Collector', blurb: 'Fifteen files downloaded.' },
-        { n: 25, code: 'dl-25', name: 'The Whole Library', blurb: 'Twenty-five files or more.' }
+        { n: 1,  code: 'dl-1',  name: 'First Find',         blurb: 'You went looking and came back with something.' },
+        { n: 5,  code: 'dl-5',  name: 'Resource Detective', blurb: 'Five files found. Nothing gets past you.' },
+        { n: 10, code: 'dl-10', name: 'Magpie',             blurb: 'Ten files. You take the shiny ones.' },
+        { n: 15, code: 'dl-15', name: 'Hoarder of Handouts', blurb: 'Fifteen files. Your folder is getting heavy.' },
+        { n: 25, code: 'dl-25', name: 'The Whole Library',  blurb: 'Twenty-five or more. There may be nothing left.' }
       ] },
 
-    { family: 'mocks', metric: 'mocks', icon: '\u25F7',
+    { family: 'mocks', metric: 'mocks', icon: 'stopwatch', tone: 'terra',
       steps: [
-        { n: 1, code: 'mock-1', name: 'First Mock',      blurb: 'You sat your first full mock paper.' },
-        { n: 2, code: 'mock-2', name: 'Second Mock',     blurb: 'Two mock papers done.' },
-        { n: 3, code: 'mock-3', name: 'Third Mock',      blurb: 'Three mock papers done.' },
-        { n: 4, code: 'mock-4', name: 'Fourth Mock',     blurb: 'Four mock papers done.' },
-        { n: 5, code: 'mock-5', name: 'Exam Ready',      blurb: 'Five mock papers. You know the paper by heart.' }
+        { n: 1, code: 'mock-1', name: 'Dress Rehearsal', blurb: 'Your first full paper, under the clock.' },
+        { n: 2, code: 'mock-2', name: 'Second Sitting',  blurb: 'Twice through. Less frightening already.' },
+        { n: 3, code: 'mock-3', name: 'Hat Trick',       blurb: 'Three papers done.' },
+        { n: 4, code: 'mock-4', name: 'Nerves of Steel', blurb: 'Four papers. The timer has stopped bothering you.' },
+        { n: 5, code: 'mock-5', name: 'Exam Ready',      blurb: 'Five papers. You know this exam by heart.' }
       ] },
 
     /* workshops are not running yet; the ladder is here so that the day they
        are, the badges already exist and nothing has to be renamed */
-    { family: 'workshops', metric: 'workshops', icon: '\u25C7', soon: true,
+    { family: 'workshops', metric: 'workshops', icon: 'people', tone: 'peach', soon: true,
       steps: [
-        { n: 1, code: 'ws-1', name: 'First Workshop',  blurb: 'You came to your first workshop.' },
-        { n: 3, code: 'ws-3', name: 'Three Workshops', blurb: 'Three workshops attended.' },
-        { n: 5, code: 'ws-5', name: 'Workshop Regular', blurb: 'Five workshops attended.' }
+        { n: 1, code: 'ws-1', name: 'Showed Up',         blurb: 'Your first workshop. Half the battle.' },
+        { n: 3, code: 'ws-3', name: 'Face in the Crowd', blurb: 'Three workshops. People know you now.' },
+        { n: 5, code: 'ws-5', name: 'Front Row',         blurb: 'Five workshops. You sit at the front.' }
       ] }
   ];
 
   /* course completion gets one badge per course, named after the course */
   function courseBadge(slug, title) {
-    return { code: 'course-' + slug, family: 'courses', icon: '\u2605',
-             name: title + ' Complete', blurb: 'Every lesson in ' + title + ' finished.' };
+    return { code: 'course-' + slug, family: 'courses', icon: 'trophy', tone: 'deep',
+             name: title + ' Conquered',
+             blurb: 'Every lesson in ' + title + ', finished. The whole thing.' };
   }
 
   function isMock(key) { return /mock/i.test(key || ''); }
@@ -96,7 +97,7 @@
         lad.steps.forEach(function (st) {
           list.push({
             code: st.code, name: st.name, blurb: st.blurb, family: lad.family,
-            icon: lad.icon, need: st.n, have: have, got: have >= st.n
+            icon: lad.icon, tone: lad.tone, need: st.n, have: have, got: have >= st.n
           });
         });
       });
@@ -111,7 +112,7 @@
         var b = courseBadge(course.slug, course.title);
         list.push({
           code: b.code, name: b.name, blurb: b.blurb, family: 'courses',
-          icon: b.icon, need: all.length, have: done, got: done >= all.length
+          icon: b.icon, tone: b.tone, need: all.length, have: done, got: done >= all.length
         });
       });
 
@@ -176,6 +177,199 @@
         await TT.sb().from('download_log')
           .insert({ user_id: userId, course_slug: courseSlug || null, item: item || '' });
       } catch (e) { /* a badge is never worth breaking a download over */ }
+    }
+  };
+})();
+
+/* ---------------------------------------------------------------------
+   A badge as a picture, for posting somewhere else.
+   Drawn on a canvas at 1080 square, which is what Instagram wants and
+   LinkedIn is happy with. No server, no upload: the file is made in the
+   browser and saved straight to the learner's machine.
+   ------------------------------------------------------------------ */
+(function () {
+  'use strict';
+  var TT = window.TT;
+
+  var TONES = {
+    teal:  ['#35645e', '#244743', '#f3efe7'],
+    gold:  ['#e6b370', '#c98f44', '#3f2d12'],
+    terra: ['#d16644', '#a55321', '#fdf3ee'],
+    peach: ['#e5a88b', '#c17f5f', '#42281c'],
+    deep:  ['#244743', '#152e2b', '#f3efe7']
+  };
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function wrap(c, text, x, y, maxW, lh) {
+    var words = String(text).split(' '), line = '', lines = [];
+    words.forEach(function (w) {
+      var test = line ? line + ' ' + w : w;
+      if (c.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+      else line = test;
+    });
+    if (line) lines.push(line);
+    lines.forEach(function (l, i) { c.fillText(l, x, y + i * lh); });
+    return lines.length;
+  }
+
+  TT.badgeImage = {
+
+    /* returns a canvas with the badge drawn on it */
+    draw: function (badge, who) {
+      var S = 1080;
+      var cv = document.createElement('canvas');
+      cv.width = S; cv.height = S;
+      var c = cv.getContext('2d');
+      var tone = TONES[badge.tone] || TONES.teal;
+
+      /* ground */
+      c.fillStyle = tone[1];
+      c.fillRect(0, 0, S, S);
+      var g = c.createLinearGradient(0, 0, S, S);
+      g.addColorStop(0, tone[0]);
+      g.addColorStop(1, tone[1]);
+      c.fillStyle = g;
+      c.fillRect(0, 0, S, S);
+
+      /* a quiet ring behind the mark */
+      c.strokeStyle = 'rgba(255,255,255,.14)';
+      c.lineWidth = 2;
+      [300, 360, 420].forEach(function (r) {
+        c.beginPath(); c.arc(S / 2, 400, r, 0, Math.PI * 2); c.stroke();
+      });
+
+      /* the disc */
+      c.fillStyle = 'rgba(255,255,255,.12)';
+      c.beginPath(); c.arc(S / 2, 400, 170, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = tone[2];
+      c.lineWidth = 5;
+      c.beginPath(); c.arc(S / 2, 400, 170, 0, Math.PI * 2); c.stroke();
+
+      c.fillStyle = tone[2];
+      c.textAlign = 'center';
+
+      /* the name */
+      c.font = '600 72px "Zilla Slab", Georgia, serif';
+      var lines = wrap(c, badge.name, S / 2, 700, 860, 84);
+
+      /* the line under it */
+      c.font = '400 34px Inter, system-ui, sans-serif';
+      c.globalAlpha = .82;
+      wrap(c, badge.blurb, S / 2, 700 + lines * 84 + 26, 800, 46);
+      c.globalAlpha = 1;
+
+      /* who, and where from */
+      c.font = '600 28px Inter, system-ui, sans-serif';
+      c.globalAlpha = .7;
+      if (who) c.fillText(who, S / 2, 150);
+      c.fillText('thetesoltrainer.com', S / 2, S - 70);
+      c.globalAlpha = 1;
+
+      return { canvas: cv, tone: tone };
+    },
+
+    /* draw the family icon in the middle of the disc, from the SVG set */
+    async withIcon(badge, who) {
+      var made = this.draw(badge, who);
+      var svg = TT.icon(badge.icon, 24);
+      if (!svg) return made.canvas;
+      svg = svg.replace('stroke="currentColor"', 'stroke="' + made.tone[2] + '"')
+               .replace(/width="\d+" height="\d+"/, 'width="200" height="200"')
+               .replace('stroke-width="1.7"', 'stroke-width="1.4"');
+      var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      await new Promise(function (done) {
+        var img = new Image();
+        img.onload = function () {
+          made.canvas.getContext('2d').drawImage(img, 1080 / 2 - 100, 400 - 100, 200, 200);
+          URL.revokeObjectURL(url);
+          done();
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); done(); };
+        img.src = url;
+      });
+      return made.canvas;
+    },
+
+    /* save it to the learner's machine */
+    async download(badge, who) {
+      var cv = await this.withIcon(badge, who);
+      var a = document.createElement('a');
+      a.download = 'badge-' + badge.code + '.png';
+      a.href = cv.toDataURL('image/png');
+      a.click();
+    },
+
+    /* LinkedIn takes a link and writes the post around it */
+    linkedInUrl: function (badge) {
+      return 'https://www.linkedin.com/sharing/share-offsite/?url=' +
+        encodeURIComponent('https://thetesoltrainer.com/');
+    }
+  };
+})();
+
+/* ---------------------------------------------------------------------
+   What the teacher can do: see everyone's badges, award one by hand for
+   something the platform cannot count (a workshop, a piece of work), and
+   withdraw one. A hand-awarded badge is marked, so it is never confused
+   with one that was earned by the counting.
+   ------------------------------------------------------------------ */
+(function () {
+  'use strict';
+  var TT = window.TT;
+
+  TT.badgeAdmin = {
+
+    /* every badge row on the platform, keyed by learner */
+    async all() {
+      var r = await TT.sb().from('badges')
+        .select('user_id, code, earned_at, manual, note')
+        .order('earned_at', { ascending: false });
+      if (r.error) throw r.error;
+      var by = {};
+      (r.data || []).forEach(function (row) {
+        (by[row.user_id] = by[row.user_id] || []).push(row);
+      });
+      return by;
+    },
+
+    /* the full list of badge codes the platform knows about */
+    catalogue() {
+      var out = [];
+      TT.badges.LADDERS.forEach(function (lad) {
+        lad.steps.forEach(function (st) {
+          out.push({ code: st.code, name: st.name, blurb: st.blurb,
+                     family: lad.family, icon: lad.icon, tone: lad.tone,
+                     need: st.n, soon: !!lad.soon });
+        });
+      });
+      (window.TT.COURSES || []).forEach(function (c) {
+        out.push({ code: 'course-' + c.slug, name: c.title + ' Conquered',
+                   blurb: 'Every lesson in ' + c.title + ', finished.',
+                   family: 'courses', icon: 'trophy', tone: 'deep', need: null });
+      });
+      return out;
+    },
+
+    async award(userId, code, note) {
+      var r = await TT.sb().from('badges').upsert(
+        { user_id: userId, code: code, manual: true, note: note || '' },
+        { onConflict: 'user_id,code' });
+      if (r.error) throw r.error;
+    },
+
+    async withdraw(userId, code) {
+      var r = await TT.sb().from('badges').delete().eq('user_id', userId).eq('code', code);
+      if (r.error) throw r.error;
     }
   };
 })();

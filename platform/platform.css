@@ -60,10 +60,11 @@ a{color:var(--rust); text-decoration:none}
 }
 .nav a:hover{background:rgba(255,255,255,.08); color:#fff}
 .nav a.on{background:var(--terracotta); color:#fff; font-weight:600}
-.nav .ico{width:16px; height:16px; border-radius:4px; flex:none; background:var(--teal)}
-.nav a:nth-child(2) .ico{background:var(--gold)}
-.nav a:nth-child(3) .ico{background:var(--peach)}
-.nav a:nth-child(4) .ico{background:var(--sage)}
+.nav .ico{width:20px; height:20px; flex:none; display:inline-flex; align-items:center;
+  justify-content:center; color:rgba(255,255,255,.72)}
+.nav .ico:empty{width:16px; height:16px; border-radius:4px; background:var(--teal)}
+.nav a:hover .ico,.nav a.on .ico{color:#fff}
+.nav .ico svg{display:block}
 
 .main{flex:1; padding:34px 38px 70px; max-width:1180px}
 .greet{font-size:2.1rem; line-height:1.15; margin-bottom:4px}
@@ -643,8 +644,21 @@ html[data-theme="dark"] .rubric{color:var(--muted)}
   font-size:1.1rem; line-height:1; padding:0;
 }
 .iconbtn:hover{background:rgba(255,255,255,.16)}
-.bars{display:block; width:16px}
-.bars i{display:block; height:2px; background:currentColor; border-radius:2px; margin:3px 0}
+.bars{display:block; width:16px; position:relative}
+.bars i{display:block; height:2px; background:currentColor; border-radius:2px; margin:3px 0;
+  transition:width .16s, transform .16s}
+.railtog .bars i:nth-child(1){width:16px}
+.railtog .bars i:nth-child(2){width:11px}
+.railtog .bars i:nth-child(3){width:16px}
+/* once the rail is tight, the middle bar becomes an arrow pointing out */
+html.rail-tight .railtog .bars i:nth-child(2){width:16px}
+.railtog::after{
+  content:''; position:absolute; right:7px; top:50%; width:5px; height:5px;
+  border-right:2px solid currentColor; border-bottom:2px solid currentColor;
+  transform:translateY(-50%) rotate(135deg); opacity:.75; transition:transform .16s;
+}
+html.rail-tight .railtog::after{transform:translateY(-50%) rotate(-45deg)}
+.railtog{position:relative; width:44px}
 .ic-search{display:block; width:15px; height:15px; border:2px solid currentColor;
   border-radius:50%; position:relative}
 .ic-search::after{content:''; position:absolute; right:-5px; bottom:-4px; width:7px; height:2px;

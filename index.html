@@ -42,7 +42,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="platform/platform.css">
 
 </head>
@@ -425,6 +425,33 @@
       /* every course they are in shows, including one just opened to them */
       return gate.all ? (r.all && r.done > 0 && r.done < r.all) : true;
     });
+
+    /* A teacher earns no badges, so a badge count here would always read
+       zero. They get what is actually useful instead: how many learners are
+       on the platform and the way through to putting one on a course. */
+    if (teacher) {
+      var learners = 0;
+      try { learners = (await TT.students.list()).length; } catch (e) {}
+      var running = list.filter(function (c) { return c.href; }).length;
+      box.innerHTML =
+        '<div class="blocks">' +
+          '<div class="bk w6 teal"><span class="lab">Your learners</span>' +
+            '<div class="num">' + learners + '</div>' +
+            '<p style="font-size:.82rem">on ' + running + ' course' +
+            (running === 1 ? '' : 's') + ' with pages built</p>' +
+            '<a class="go" href="admin.html#people">Put someone on a course ' +
+            '<span class="arrow">&rarr;</span></a></div>' +
+          '<div class="bk w3 cream"><span class="lab">Badges</span>' +
+            '<h3 style="font-size:1.02rem">Theirs, not yours</h3>' +
+            '<p style="font-size:.82rem">Rename one, change its art, or give one by hand.</p>' +
+            '<a class="go" href="admin.html#badges">Manage them <span class="arrow">&rarr;</span></a></div>' +
+          '<div class="bk w3 gold"><span class="lab">Lessons</span>' +
+            '<h3 style="font-size:1.02rem">Open them week by week</h3>' +
+            '<p style="font-size:.82rem">Give out lessons inside a course, one at a time.</p>' +
+            '<a class="go" href="students.html">Who has what <span class="arrow">&rarr;</span></a></div>' +
+        '</div>';
+      return;
+    }
 
     box.innerHTML =
       '<div class="blocks">' +

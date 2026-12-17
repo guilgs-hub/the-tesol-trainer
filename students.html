@@ -7,7 +7,7 @@
 <title>Students – The TESOL Trainer</title>
 <link rel="icon" href="favicon.png" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="platform/platform.css">
 <script src="platform/icons.js"></script>
 <script src="platform/shell.js"></script>
@@ -48,6 +48,8 @@
   .grp summary .count{font-size:.74rem; font-weight:600; color:var(--sage);
     letter-spacing:.04em; text-transform:uppercase}
   .grp.course > summary{font-family:"Zilla Slab",Georgia,serif; font-size:1.02rem; color:var(--rust)}
+  .mini.enrol{margin-left:12px; font-family:Inter,system-ui,sans-serif; flex:none}
+  .mini.enrol.off{border-color:var(--deep); color:var(--deep); background:var(--mist)}
   .grp.sub{margin-left:16px; border-top:1px dashed var(--line)}
   .grp.sub > summary{font-size:.88rem; color:var(--ink)}
   .grp.sub .lesson-row{margin-left:16px}
@@ -161,6 +163,7 @@
 <script src="platform/courses.js"></script>
 <script src="platform/catalog.js"></script>
 <script src="platform/students.js"></script>
+<script src="platform/resources.js"></script>
 <script>
 (function () {
   'use strict';
@@ -205,6 +208,19 @@
         ' \u00b7 ' + nd + ' done \u00b7 ' + ng + ' given';
       b.onclick = function () { current = p; paintPeople(); paintDetail(); };
       box.appendChild(b);
+    });
+  }
+
+  var enrols = [], courseRows = [];
+
+  function courseIdOf(slug) {
+    var hit = courseRows.filter(function (c) { return c.slug === slug; })[0];
+    return hit ? hit.id : null;
+  }
+  function isOn(userId, slug) {
+    var id = courseIdOf(slug);
+    return !!id && enrols.some(function (e) {
+      return e.user_id === userId && e.course_id === id;
     });
   }
 
@@ -263,6 +279,40 @@
       sum.querySelector('.nm').textContent = TT.courseTitle(branch.course);
       sum.querySelector('.count').textContent =
         nGiven ? nGiven + ' given' : all.length + ' lesson' + (all.length === 1 ? '' : 's');
+
+      /* Being on the course is a separate thing from being given its
+         lessons: it opens the resources folder and puts the course on the
+         learner's home page. The lessons inside stay shut until handed out,
+         which is why the control sits here, beside them. */
+      var cid = courseIdOf(branch.course);
+      if (cid) {
+        var on = isOn(current.id, branch.course);
+        var en = document.createElement('button');
+        en.type = 'button';
+        en.className = 'mini enrol' + (on ? ' off' : '');
+        en.textContent = on ? 'On the course' : 'Add to course';
+        en.title = on
+          ? 'They can see this course and its resources. Click to take it away.'
+          : 'Gives them this course and its resources folder.';
+        en.onclick = async function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          en.disabled = true;
+          var uid = current.id;
+          try {
+            if (on) await TT.resources.unenrol(uid, cid);
+            else await TT.resources.enrol(uid, cid);
+            enrols = await TT.resources.allEnrolments();
+            paintPeople(); paintDetail();
+            say(on ? 'Taken off the course.'
+                   : 'Added. They see the course now; give out its lessons below.', '');
+          } catch (err) {
+            say(err && err.message ? err.message : 'Could not change that.', 'err');
+            en.disabled = false;
+          }
+        };
+        sum.appendChild(en);
+      }
+
       course.appendChild(sum);
 
       branch.groups.forEach(function (g) {
@@ -421,6 +471,10 @@
 
     try {
       people = await TT.students.list();
+      try {
+        enrols = await TT.resources.allEnrolments();
+        courseRows = await TT.resources.courses();
+      } catch (e) { enrols = []; courseRows = []; }
       var a = await TT.students.assignments(null);
       var p = await TT.students.progress(null);
       a.forEach(function (x) { (given[x.user_id] = given[x.user_id] || []).push(x); });

@@ -88,7 +88,11 @@ a{color:var(--rust); text-decoration:none}
 .bk .lab{font-size:.68rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; opacity:.85}
 .bk h3{font-size:1.25rem; line-height:1.25}
 .bk p{margin:0; font-size:.9rem; line-height:1.5; opacity:.9}
-.bk .num{font-family:"Source Serif 4",Georgia,serif; font-style:italic; font-size:3rem; line-height:1; margin:2px 0 2px}
+.bk .num{font-family:"Source Serif 4",Georgia,serif; font-style:italic; font-size:3rem;
+  line-height:1; margin:2px 0 2px;
+  /* at this size the 400 weight of this face is a hairline, which all but
+     disappears on a dark card. 600 keeps the look and stays readable. */
+  font-weight:600; font-optical-sizing:none}
 .bk .go{margin-top:auto; font-size:.86rem; font-weight:600; display:inline-flex; align-items:center; gap:7px}
 .bk .arrow{width:24px;height:24px;border-radius:50%;border:1px solid currentColor;display:inline-flex;
   align-items:center;justify-content:center;font-size:.75rem}

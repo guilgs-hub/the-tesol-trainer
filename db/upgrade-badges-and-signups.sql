@@ -129,12 +129,14 @@ create table if not exists public.badge_defs (
   metal      text,
   enamel     text,
   pips       int,
-  image_url  text,                                 -- artwork you uploaded
+  image_url  text,          -- the badge as it appears on the wall
+  card_url   text,          -- the picture a learner downloads and shares
   updated_at timestamptz not null default now()
 );
 
 -- for a store that already has the table
 alter table public.badge_defs add column if not exists image_url text;
+alter table public.badge_defs add column if not exists card_url  text;
 
 alter table public.badge_defs enable row level security;
 

@@ -80,6 +80,7 @@
         if (d.enamel) b.enamel = d.enamel;
         if (d.pips != null) b.pips = d.pips;
         if (d.image_url) b.image_url = d.image_url;
+        if (d.card_url)  b.card_url  = d.card_url;
         b.edited = true;
       }
       b.art = TT.badgeArtFor ? TT.badgeArtFor(b) : null;
@@ -91,7 +92,7 @@
       if (!TT.auth || !TT.auth.configured) return DEFS;
       try {
         var r = await TT.sb().from('badge_defs')
-          .select('code, name, blurb, icon, shape, metal, enamel, pips, image_url');
+          .select('code, name, blurb, icon, shape, metal, enamel, pips, image_url, card_url');
         if (!r.error && r.data) {
           r.data.forEach(function (row) { DEFS[row.code] = row; });
         }
@@ -356,8 +357,28 @@
       return made.canvas;
     },
 
-    /* the picture as a file, which is what both saving and sharing need */
+    /* The picture as a file, which is what both saving and sharing need.
+       When the teacher has uploaded a card for this badge, that is the
+       picture: it is fetched as it stands rather than redrawn, so what a
+       learner posts is exactly the artwork that was made for it. */
     async file(badge, who) {
+      var own = badge.card_url || (badge.art && badge.art.card_url);
+      if (own) {
+        try {
+          var got = await fetch(own, { mode: 'cors', cache: 'no-store' });
+          if (got.ok) {
+            var blob = await got.blob();
+            var ext = (blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+            var nm = 'badge-' + String(badge.code).replace(/[^a-z0-9-]/gi, '-') + '.' + ext;
+            return { canvas: null, blob: blob, name: nm,
+                     file: (typeof File === 'function')
+                       ? new File([blob], nm, { type: blob.type }) : null };
+          }
+        } catch (e) {
+          /* fall through and draw one, rather than leave them with nothing */
+        }
+      }
+
       var cv = await this.withIcon(badge, who);
       var blob = await new Promise(function (done) {
         if (cv.toBlob) cv.toBlob(done, 'image/png');
@@ -380,7 +401,7 @@
         a.href = url;
         a.click();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      } else {
+      } else if (made.canvas) {
         a.href = made.canvas.toDataURL('image/png');
         a.click();
       }
@@ -479,6 +500,7 @@
       /* the artwork is uploaded on its own and is not touched here */
       var had = TT.badges.DEFS[code];
       if (had && had.image_url) row.image_url = had.image_url;
+      if (had && had.card_url)  row.card_url  = had.card_url;
       var r = await TT.sb().from('badge_defs').upsert(row, { onConflict: 'code' });
       if (r.error) throw r.error;
       TT.badges.DEFS[code] = row;
@@ -488,17 +510,19 @@
     /* The file goes in the public badge-art bucket under the badge's own
        code, so uploading again replaces what was there. The address is
        stamped so a browser that has the old one does not keep showing it. */
-    async setImage(code, file) {
-      var spec = TT.badgeFile;
+    async setImage(code, file, slot) {
+      slot = slot === 'card_url' ? 'card_url' : 'image_url';
+      var spec = slot === 'card_url' ? TT.badgeCardFile : TT.badgeFile;
       var wrong = spec.check(file);
       if (wrong) throw new Error(wrong);
 
       var c = TT.sb();
+      var stem = code + (slot === 'card_url' ? '-card' : '');
       var ext = spec.exts[file.type] || 'png';
-      var path = code + '.' + ext;
+      var path = stem + '.' + ext;
 
-      /* a badge can only have one picture, so clear any in another format */
-      var others = Object.keys(spec.exts).map(function (t) { return code + '.' + spec.exts[t]; })
+      /* a slot holds one picture, so clear any left in another format */
+      var others = Object.keys(spec.exts).map(function (t) { return stem + '.' + spec.exts[t]; })
         .filter(function (n) { return n !== path; });
       try { await c.storage.from('badge-art').remove(others); } catch (e) {}
 
@@ -509,27 +533,33 @@
       var url = c.storage.from('badge-art').getPublicUrl(path).data.publicUrl +
         '?v=' + Date.now();
 
-      var r = await c.from('badge_defs').upsert({ code: code, image_url: url },
-        { onConflict: 'code' });
+      var patch = { code: code };
+      patch[slot] = url;
+      var r = await c.from('badge_defs').upsert(patch, { onConflict: 'code' });
       if (r.error) throw r.error;
 
-      TT.badges.DEFS[code] = Object.assign({}, TT.badges.DEFS[code], { code: code, image_url: url });
+      TT.badges.DEFS[code] = Object.assign({}, TT.badges.DEFS[code], patch);
       return url;
     },
 
-    async clearImage(code) {
+    async clearImage(code, slot) {
+      slot = slot === 'card_url' ? 'card_url' : 'image_url';
+      var spec = slot === 'card_url' ? TT.badgeCardFile : TT.badgeFile;
+      var stem = code + (slot === 'card_url' ? '-card' : '');
       var c = TT.sb();
-      var names = Object.keys(TT.badgeFile.exts)
-        .map(function (t) { return code + '.' + TT.badgeFile.exts[t]; });
+      var names = Object.keys(spec.exts).map(function (t) { return stem + '.' + spec.exts[t]; });
       try { await c.storage.from('badge-art').remove(names); } catch (e) {}
 
-      var r = await c.from('badge_defs').update({ image_url: null }).eq('code', code);
+      var patch = {};
+      patch[slot] = null;
+      var r = await c.from('badge_defs').update(patch).eq('code', code);
       if (r.error) throw r.error;
-      if (TT.badges.DEFS[code]) TT.badges.DEFS[code].image_url = null;
+      if (TT.badges.DEFS[code]) TT.badges.DEFS[code][slot] = null;
     },
 
     async reset(code) {
-      try { await TT.badgeAdmin.clearImage(code); } catch (e) {}
+      try { await TT.badgeAdmin.clearImage(code, 'image_url'); } catch (e) {}
+      try { await TT.badgeAdmin.clearImage(code, 'card_url'); } catch (e) {}
       var r = await TT.sb().from('badge_defs').delete().eq('code', code);
       if (r.error) throw r.error;
       delete TT.badges.DEFS[code];

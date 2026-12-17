@@ -198,6 +198,7 @@
     maxBytes: 1024 * 1024,
     ideal: 512,
     least: 256,
+    square: true,
 
     /* plain words for the admin area, kept in one place so the rules and
        what the screen says can never drift apart */
@@ -238,17 +239,33 @@
     /* a note about the shape, when there is something worth saying */
     note: function (size) {
       if (!size) return '';
-      if (size.w !== size.h) {
+      if (this.square && size.w !== size.h) {
         return 'It is ' + size.w + ' by ' + size.h + ', not square, so it will ' +
                'be squashed to fit. A square picture looks better.';
       }
-      if (size.w < this.least) {
-        return 'It is only ' + size.w + ' across, so it will look soft. ' +
-               '512 is the size to aim for.';
+      if (Math.min(size.w, size.h) < this.least) {
+        return 'It is only ' + Math.min(size.w, size.h) + ' on its short side, so ' +
+               'it will look soft. ' + this.ideal + ' is the size to aim for.';
       }
       return '';
     }
   };
+
+  /* The picture a learner downloads and posts. This one is not shown on the
+     wall, so it does not need a clear background and it does not have to be
+     square: it is a finished card with the badge, its name and whatever else
+     is drawn on it. Room is left for a bigger file because it is a full
+     picture rather than a small mark. */
+  TT.badgeCardFile = Object.assign({}, TT.badgeFile, {
+    maxBytes: 3 * 1024 * 1024,
+    ideal: 1080,
+    least: 600,
+    square: false,
+    rules: 'The finished picture they post. PNG or JPG, square 1080 by 1080 ' +
+           'for Instagram, or landscape 1200 by 630 for LinkedIn. Anything ' +
+           'from 600 on its short side is accepted. Up to 3 MB. Leave it ' +
+           'empty and the platform draws one from the badge itself.'
+  });
 
   /* The face of a badge: your own picture when there is one, otherwise the
      art drawn above. Everything that shows a badge goes through here, so a

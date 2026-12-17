@@ -64,7 +64,11 @@
   .bedit .arts{display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:10px}
   .bup{margin-top:18px; padding-top:15px; border-top:1px solid var(--line)}
   .bup .spec{margin:0 0 9px; font-size:.79rem; line-height:1.5; color:var(--ink); opacity:.76}
-  .bup #bUpSay{margin:9px 0 0}
+  .bup #bUpSay,.bup #bCardSay{margin:9px 0 0}
+  .bup + .bup{margin-top:16px}
+  .cardprev{display:block; flex:none; line-height:0; border-radius:9px; overflow:hidden;
+    border:1px solid var(--line)}
+  .cardprev img{display:block; height:54px; width:auto; max-width:120px; object-fit:cover}
   .bup input[type=file]{font:inherit; font-size:.8rem; max-width:100%}
   .bedit .prev .bimg{border-radius:12px; object-fit:contain; background:transparent}
   .btile .bimg,.bchip .bimg{object-fit:contain}
@@ -198,10 +202,10 @@
 
     <section class="pane" id="p-badges">
       <p class="greet-sub" style="margin-bottom:6px">
-        Click any badge to change its name, the line underneath and its art, or to upload
-        artwork of your own in place of the drawn badge. Everything you change here is what
-        learners see. Press <b>Put it back</b> to return a badge to the wording and art it
-        was built with.
+        Click any badge to change its name and the line underneath. Each one takes two
+        pictures: the badge learners see on their wall, and the picture they download and
+        post. Leave either empty and the platform draws it. Press <b>Put it back</b> to
+        return a badge to the wording and art it was built with.
       </p>
       <div id="badgeShop"></div>
 
@@ -751,13 +755,13 @@
         '</div>' +
 
         '<div class="bup">' +
-          '<label for="bFile">Your own artwork</label>' +
+          '<label for="bFile">1 \u00B7 The badge on the wall</label>' +
           '<p class="spec">' + esc(TT.badgeFile.rules) + '</p>' +
           '<div class="bacts">' +
             '<input type="file" id="bFile" accept=".png,.svg,.jpg,.jpeg,.webp,' +
               esc(TT.badgeFile.types.join(',')) + '">' +
             (b.image_url
-              ? '<button class="btn ghost" type="button" id="bDrop">Remove the image</button>'
+              ? '<button class="btn ghost" type="button" id="bDrop">Remove it</button>'
               : '') +
           '</div>' +
           '<p class="spec" id="bUpSay">' +
@@ -765,6 +769,27 @@
               ? 'Your own artwork is in use. The shape, metal and colour above are ' +
                 'kept, and come back if you remove it.'
               : 'Nothing uploaded, so the drawn badge is used.') +
+          '</p>' +
+        '</div>' +
+
+        '<div class="bup">' +
+          '<label for="bCard">2 \u00B7 The picture they download</label>' +
+          '<p class="spec">' + esc(TT.badgeCardFile.rules) + '</p>' +
+          '<div class="bacts">' +
+            (b.card_url
+              ? '<a class="cardprev" href="' + esc(b.card_url) + '" target="_blank" ' +
+                'rel="noopener"><img src="' + esc(b.card_url) + '" alt=""></a>'
+              : '') +
+            '<input type="file" id="bCard" accept=".png,.jpg,.jpeg,.webp,' +
+              'image/png,image/jpeg,image/webp">' +
+            (b.card_url
+              ? '<button class="btn ghost" type="button" id="bCardDrop">Remove it</button>'
+              : '') +
+          '</div>' +
+          '<p class="spec" id="bCardSay">' +
+            (b.card_url
+              ? 'This is what Download and Share hand them.'
+              : 'Nothing uploaded, so the platform draws the picture from the badge.') +
           '</p>' +
         '</div>' +
         '<div class="bacts">' +
@@ -823,7 +848,7 @@
         this.disabled = true;
 
         try {
-          await TT.badgeAdmin.setImage(code, f);
+          await TT.badgeAdmin.setImage(code, f, 'image_url');
           say('Artwork uploaded.');
           paintShelf();
         } catch (e) {
@@ -834,12 +859,50 @@
       });
     }
 
+    var card = $('bCard'), cardSay = $('bCardSay');
+    if (card) {
+      card.addEventListener('change', async function () {
+        var f = this.files && this.files[0];
+        if (!f) return;
+
+        var wrong = TT.badgeCardFile.check(f);
+        if (wrong) { cardSay.textContent = wrong; this.value = ''; return; }
+
+        var size = await TT.badgeCardFile.measure(f);
+        var note = TT.badgeCardFile.note(size);
+        cardSay.textContent = note ? note + ' Uploading anyway\u2026' : 'Uploading\u2026';
+        this.disabled = true;
+
+        try {
+          await TT.badgeAdmin.setImage(code, f, 'card_url');
+          say('The downloadable picture is in place.');
+          paintShelf();
+        } catch (e) {
+          cardSay.textContent = e.message || 'That could not be uploaded.';
+          this.disabled = false;
+          this.value = '';
+        }
+      });
+    }
+
+    var cardDrop = $('bCardDrop');
+    if (cardDrop) {
+      cardDrop.addEventListener('click', async function () {
+        this.disabled = true;
+        try {
+          await TT.badgeAdmin.clearImage(code, 'card_url');
+          say('Removed. The platform draws the picture again.');
+          paintShelf();
+        } catch (e) { cardSay.textContent = e.message; this.disabled = false; }
+      });
+    }
+
     var drop = $('bDrop');
     if (drop) {
       drop.addEventListener('click', async function () {
         this.disabled = true;
         try {
-          await TT.badgeAdmin.clearImage(code);
+          await TT.badgeAdmin.clearImage(code, 'image_url');
           say('Artwork removed. The drawn badge is back.');
           paintShelf();
         } catch (e) { upSay.textContent = e.message; this.disabled = false; }

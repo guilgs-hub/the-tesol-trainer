@@ -258,6 +258,59 @@
     });
   }
 
+
+  /* ----------------------------------------------------- number steppers
+     Wraps every number field in a minus / value / plus control. The field
+     itself stays exactly where it was, with the same id and the same value,
+     so nothing that reads the form has to change. */
+
+  function stepperise(root) {
+    (root || document).querySelectorAll('input[type=number]').forEach(function (inp) {
+      if (inp.closest('.step')) return;
+
+      var box = document.createElement('div');
+      box.className = 'step' + (inp.dataset.sm ? ' sm' : '');
+      inp.parentNode.insertBefore(box, inp);
+
+      var less = document.createElement('button');
+      less.type = 'button'; less.textContent = '\u2212';
+      less.setAttribute('aria-label', 'One less');
+      var more = document.createElement('button');
+      more.type = 'button'; more.textContent = '+';
+      more.setAttribute('aria-label', 'One more');
+
+      box.appendChild(less); box.appendChild(inp); box.appendChild(more);
+
+      var min = inp.min === '' ? null : Number(inp.min);
+      var max = inp.max === '' ? null : Number(inp.max);
+      var stepBy = Number(inp.step) || 1;
+
+      function limits() {
+        var v = inp.value === '' ? null : Number(inp.value);
+        less.disabled = v !== null && min !== null && v <= min;
+        more.disabled = v !== null && max !== null && v >= max;
+      }
+
+      function nudge(by) {
+        var v = inp.value === '' ? (min === null ? 0 : min) : Number(inp.value);
+        v += by;
+        if (min !== null && v < min) v = min;
+        if (max !== null && v > max) v = max;
+        inp.value = String(v);
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+        limits();
+      }
+
+      less.addEventListener('click', function () { nudge(-stepBy); });
+      more.addEventListener('click', function () { nudge(stepBy); });
+      inp.addEventListener('input', limits);
+      limits();
+    });
+  }
+
+  TT.steppers = stepperise;
+
   function chrome(profile) {
     var bar = document.querySelector('header.topbar');
     if (bar && !bar.hasAttribute('data-plain')) bar.innerHTML = barHTML();
@@ -292,6 +345,7 @@
 
     if (TT.paintIcons) TT.paintIcons(document);
     wireLive(profile);
+    stepperise(document);
   }
 
   TT.shell_chrome = chrome;

@@ -82,8 +82,12 @@
   .cbody{display:block; padding:4px 16px 18px; border-top:1px solid var(--line)}
   .fgrid{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
   .fgrid label{display:block; font-size:.78rem; font-weight:600; color:var(--ink-2)}
-  .fgrid input,.fgrid select,.fgrid textarea{width:100%; margin-top:4px; padding:9px 11px;
+  .fgrid input,.fgrid textarea{width:100%; margin-top:4px; padding:9px 11px;
     border:1px solid var(--line); border-radius:9px; font:inherit; font-size:.88rem; background:#fff}
+  /* background-color, never the shorthand: a select keeps its chevron there */
+  .fgrid select{width:100%; margin-top:4px; padding:9px 30px 9px 11px;
+    border:1px solid var(--line); border-radius:9px; font:inherit; font-size:.88rem;
+    background-color:#fff; background-position:right 10px center}
   table.tbl{width:100%; border-collapse:collapse; font-size:.88rem}
   table.tbl th{text-align:left; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase;
     color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--line)}
@@ -128,8 +132,9 @@
   .erow small{color:var(--muted); font-size:.76rem}
   .erow button{margin-left:auto}
   .addrow{display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap}
-  .addrow select{flex:1; min-width:190px; padding:8px 10px; border:1px solid var(--line);
-    border-radius:9px; font:inherit; font-size:.86rem; background:#fff}
+  .addrow select{flex:1; min-width:190px; padding:8px 30px 8px 10px; border:1px solid var(--line);
+    border-radius:9px; font:inherit; font-size:.86rem;
+    background-color:#fff; background-position:right 10px center}
 </style>
 </head>
 <body>
@@ -720,7 +725,7 @@
 
   function pickRow(id, label, options, value) {
     return '<div class="fr"><label for="' + id + '">' + label + '</label>' +
-      '<select id="' + id + '">' + options.map(function (o) {
+      '<select class="sm" id="' + id + '">' + options.map(function (o) {
         return '<option value="' + esc(o) + '"' + (o === value ? ' selected' : '') +
           '>' + esc(o) + '</option>';
       }).join('') + '</select></div>';
@@ -752,7 +757,7 @@
             '<input type="file" id="bFile" accept=".png,.svg,.jpg,.jpeg,.webp,' +
               esc(TT.badgeFile.types.join(',')) + '">' +
             (b.image_url
-              ? '<button class="ghost" type="button" id="bDrop">Remove the image</button>'
+              ? '<button class="btn ghost" type="button" id="bDrop">Remove the image</button>'
               : '') +
           '</div>' +
           '<p class="spec" id="bUpSay">' +
@@ -764,7 +769,7 @@
         '</div>' +
         '<div class="bacts">' +
           '<button class="btn" type="button" id="bSave">Save this badge</button>' +
-          '<button class="ghost" type="button" id="bReset">Put it back</button>' +
+          '<button class="btn ghost" type="button" id="bReset">Put it back</button>' +
           '<span class="greet-sub" id="bSay"></span>' +
         '</div>' +
       '</div></div>';

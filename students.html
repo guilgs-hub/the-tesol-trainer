@@ -98,8 +98,7 @@
         <label for="nEmail">Their email</label>
         <input id="nEmail" type="email" required>
         <label for="nRole">They are a</label>
-        <select id="nRole" style="width:100%;padding:12px 14px;font:inherit;border:1px solid var(--line);
-          border-radius:11px;background:#fffdfa;margin-bottom:16px">
+        <select id="nRole" style="width:100%;margin-bottom:16px">
           <option value="english_learner">English learner</option>
           <option value="student_teacher">Student teacher</option>
         </select>
@@ -123,15 +122,16 @@
         <label for="cLabel">What is it for</label>
         <input id="cLabel" type="text" maxlength="60" placeholder="Tuesday C1 group" required>
         <label for="cRole">They join as</label>
-        <select id="cRole" style="width:100%;padding:12px 14px;font:inherit;border:1px solid var(--line);
-          border-radius:11px;background:#fffdfa;margin-bottom:16px">
+        <select id="cRole" style="width:100%;margin-bottom:16px">
           <option value="english_learner">English learners</option>
           <option value="student_teacher">Student teachers</option>
         </select>
         <label for="cMax">How many people may use it</label>
-        <input id="cMax" type="number" min="1" max="500" placeholder="leave empty for no limit">
+        <input id="cMax" type="number" min="1" max="500" placeholder="any">
+        <p class="fhint">Leave it empty for no limit.</p>
         <label for="cDays">Valid for how many days</label>
-        <input id="cDays" type="number" min="1" max="365" placeholder="leave empty for no expiry">
+        <input id="cDays" type="number" min="1" max="365" placeholder="never">
+        <p class="fhint">Leave it empty and the link never expires.</p>
         <button class="btn" type="submit" id="cSave">Make the link</button>
       </form>
       <div id="codeList" style="margin-top:18px"></div>

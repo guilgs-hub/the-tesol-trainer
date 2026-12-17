@@ -26,6 +26,13 @@
   .req .em{font-size:.88rem; color:var(--rust)}
   .req small{color:var(--muted); font-size:.76rem}
   .req .acts{margin-left:auto; display:flex; gap:8px}
+  .bhas{display:grid; gap:8px; grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+    margin:0 0 10px}
+  .bone{display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:11px;
+    border:1px solid var(--line); background:var(--surface); font-size:.84rem}
+  .bone svg,.bone img{flex:none}
+  .bone b{display:block; line-height:1.25}
+  .bone small{color:var(--muted); font-size:.72rem}
   .erow-c{flex-wrap:wrap}
   .erow-c .given{display:block; font-size:.74rem; color:var(--muted); margin-top:2px;
     font-weight:600; letter-spacing:.02em}
@@ -291,6 +298,8 @@
     } catch (e) { say('Could not load: ' + e.message, true); return; }
 
     requests = await loadRequests();
+    /* the badges are read first, so a learner's card can show theirs */
+    await loadBadges();
     paintCourses(); paintPeople(); paintLessons(); paintRequests();
 
     /* a link may name the tab to open, e.g. admin.html#people */
@@ -380,6 +389,41 @@
      away, or put them on another. */
   var assignMap = {};          /* user id -> [assignment rows] */
 
+  /* What this learner has won, with the art, so you can see at a glance
+     where they are. The full set, and the giving and taking away, is in the
+     Badges tab; this is the view from their own card. */
+  function badgeStrip(userId) {
+    if (!badgeRows || !badgeRows[userId]) {
+      return '<p class="greet-sub" style="margin:0 0 14px">' +
+        (badgesOn
+          ? 'None yet. They come from lessons marked completed and files downloaded.'
+          : 'Badges are not switched on yet.') + '</p>';
+    }
+
+    var cat = {};
+    (TT.badgeAdmin ? TT.badgeAdmin.catalogue() : []).forEach(function (b) { cat[b.code] = b; });
+
+    var mine = badgeRows[userId].filter(function (r) { return r && r.code; })
+      .sort(function (a, b) {
+        return String(b.earned_at || '').localeCompare(String(a.earned_at || ''));
+      });
+    if (!mine.length) {
+      return '<p class="greet-sub" style="margin:0 0 14px">None yet.</p>';
+    }
+
+    return '<div class="bhas">' + mine.map(function (r) {
+      var b = cat[r.code];
+      return '<div class="bone" title="' + esc(b ? b.blurb : r.code) + '">' +
+        (b ? TT.badgeFace(b, 44) : '') +
+        '<span><b>' + esc(b ? b.name : r.code) + '</b>' +
+          '<small>' + (r.manual ? 'given by you' : 'earned') +
+          (r.earned_at ? ' \u00B7 ' + when(r.earned_at) : '') + '</small></span>' +
+        '</div>';
+    }).join('') + '</div>' +
+    '<p class="greet-sub" style="margin:2px 0 14px">' +
+      '<a href="#badges" data-gotab="badges">Give one by hand or take one away</a></p>';
+  }
+
   async function paintPeople() {
     assignMap = {};
     (await TT.students.assignments()).forEach(function (a) {
@@ -444,6 +488,9 @@
             : '<p class="greet-sub" style="margin:0 0 14px">Nothing yet, so they see the ' +
               'course but none of its lessons. Give them out one at a time under ' +
               '<b>Students</b>, or open a whole course at once above.</p>') +
+
+          '<h3 class="sub">Badges</h3>' +
+          badgeStrip(p.id) +
 
           '<h3 class="sub">Your own note of how to reach them</h3>' +
           '<div class="fgrid">' +
@@ -516,6 +563,14 @@
           say('Saved.');
         } catch (e) { say(e.message, true); }
         b.disabled = false;
+      });
+    });
+
+    host.querySelectorAll('[data-gotab]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        openTab(a.dataset.gotab);
+        window.scrollTo(0, 0);
       });
     });
 
@@ -692,6 +747,7 @@
 
   /* ----------------------------------------------------------- badges */
   var badgeRows = {};
+  var badgesOn = false;
 
   var FAM_NAME = { lessons: 'Lessons', downloads: 'Downloads', mocks: 'Mock exams',
                    workshops: 'Workshops', courses: 'Whole courses' };
@@ -934,12 +990,18 @@
     });
   }
 
-  async function paintBadges() {
+  /* read once, so the learners pane and the badges pane agree */
+  async function loadBadges() {
     try { await TT.badges.loadDefs(); } catch (e) {}
+    try { badgeRows = await TT.badgeAdmin.all(); badgesOn = true; }
+    catch (e) { badgeRows = null; badgesOn = false; }
+    return badgesOn;
+  }
+
+  async function paintBadges() {
     try { paintShelf(); } catch (e) { $('badgeShop').innerHTML = ''; }
 
-    try { badgeRows = await TT.badgeAdmin.all(); }
-    catch (e) {
+    if (!badgesOn) {
       $('badgeList').innerHTML = '<p class="greet-sub">Badges are not switched on yet. ' +
         'Run <b>upgrade-badges-and-signups.sql</b> in Supabase.</p>';
       return;
@@ -989,7 +1051,9 @@
           say(got ? 'Badge withdrawn.' : 'Badge awarded.');
           var open = [].slice.call($('badgeList').querySelectorAll('details[open]'))
             .map(function (d) { return d.dataset.u; });
+          await loadBadges();
           await paintBadges();
+          paintPeople();
           $('badgeList').querySelectorAll('details').forEach(function (d) {
             if (open.indexOf(d.dataset.u) > -1) d.open = true;
           });

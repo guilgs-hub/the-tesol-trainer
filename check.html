@@ -91,10 +91,9 @@
                     true);
       } },
 
-    { name: 'Fonts',
-      note: 'Only how it looks. The site still works without them.',
-      soft: true,
-      run: function () { return ping('https://fonts.googleapis.com/css2?family=Inter'); } },
+    { name: 'The server through this site',
+      note: 'The spare route, used automatically if the one above is blocked.',
+      run: function () { return ping('/sb/auth/v1/health'); } },
 
     { name: 'Lesson videos',
       note: 'Some lessons play a film from YouTube.',

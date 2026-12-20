@@ -1,0 +1,26 @@
+/* The site's three faces, served from this site rather than from Google.
+
+   Fetching them from fonts.googleapis.com meant two more hosts a network
+   had to allow, and a locked-down office network that blocks Google serves
+   a site in fallback type. Served from here they arrive with everything
+   else, or not at all. 176 KB in total, cached after the first page.
+
+   swap: text is readable in the fallback face while these load, rather
+   than invisible. */
+
+@font-face{font-family:'Inter'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter'; font-style:normal; font-weight:500; font-display:swap;
+  src:url('inter-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter'; font-style:normal; font-weight:600; font-display:swap;
+  src:url('inter-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter'; font-style:normal; font-weight:700; font-display:swap;
+  src:url('inter-latin-700-normal.woff2') format('woff2')}
+
+@font-face{font-family:'Zilla Slab'; font-style:normal; font-weight:500; font-display:swap;
+  src:url('zilla-slab-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Zilla Slab'; font-style:normal; font-weight:600; font-display:swap;
+  src:url('zilla-slab-latin-600-normal.woff2') format('woff2')}
+
+@font-face{font-family:'Source Serif 4'; font-style:italic; font-weight:400; font-display:swap;
+  src:url('source-serif-4-latin-400-italic.woff2') format('woff2')}

@@ -8,11 +8,93 @@ window.TT = window.TT || {};
   var configured = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
   var client = null;
 
+  /* ------------------------------------------------- reaching the server
+
+     Some office networks allow this site but block the company that hosts
+     its database, which leaves a learner staring at a page that never
+     loads. The site can also reach the same server through its own address
+     (see the /sb rule in netlify.toml), so when the direct address cannot
+     be reached it switches to that and remembers the choice.
+
+     The direct address stays the default: it is faster, and the live class
+     needs a websocket, which the indirect route does not carry. The check
+     runs once a day, in the background, and a switch costs one reload. */
+
+  var ROUTE_KEY = 'tt:route';     /* "direct" | "same-origin" */
+  var TRIED_KEY = 'tt:routeTried';
+
+  function remembered() {
+    try {
+      var raw = localStorage.getItem(ROUTE_KEY);
+      if (!raw) return null;
+      var saved = JSON.parse(raw);
+      if (!saved || Date.now() - saved.at > 86400000) return null;
+      return saved.how;
+    } catch (e) { return null; }
+  }
+
+  function remember(how) {
+    try { localStorage.setItem(ROUTE_KEY, JSON.stringify({ how: how, at: Date.now() })); }
+    catch (e) {}
+  }
+
+  var route = remembered() || 'direct';
+  var baseUrl = route === 'same-origin'
+    ? location.origin + '/sb'
+    : cfg.supabaseUrl;
+
+  TT.serverRoute = function () { return route; };
+
+  /* Is the direct address reachable? A no-cors request tells us that much
+     without the other end having to allow us. A network that drops traffic
+     silently will hang, so the question is given a time limit. */
+  function reachable(url) {
+    if (!window.AbortController || !window.fetch) return Promise.resolve(true);
+    var stop = new AbortController();
+    var timer = setTimeout(function () { stop.abort(); }, 6000);
+    return fetch(url + '/auth/v1/health',
+                 { mode: 'no-cors', cache: 'no-store', signal: stop.signal })
+      .then(function () { clearTimeout(timer); return true; })
+      .catch(function () { clearTimeout(timer); return false; });
+  }
+
+  async function checkRoute() {
+    if (!configured) return;
+
+    /* one switch per visit, so a server that is down cannot start a loop */
+    var tried = false;
+    try { tried = !!sessionStorage.getItem(TRIED_KEY); } catch (e) {}
+    if (tried) return;
+
+    if (route === 'direct') {
+      if (await reachable(cfg.supabaseUrl)) { remember('direct'); return; }
+      /* before switching, make sure it is that address and not the whole
+         network: no point reloading a browser that is simply offline */
+      if (!(await reachable(location.origin))) return;
+      remember('same-origin');
+      try { sessionStorage.setItem(TRIED_KEY, '1'); } catch (e) {}
+      location.reload();
+      return;
+    }
+
+    /* on the indirect route, go back to the direct one once it works again */
+    if (await reachable(cfg.supabaseUrl)) {
+      remember('direct');
+      try { sessionStorage.setItem(TRIED_KEY, '1'); } catch (e) {}
+      location.reload();
+    }
+  }
+
+  if (configured && typeof window !== 'undefined') {
+    if (document.readyState === 'complete') setTimeout(checkRoute, 0);
+    else window.addEventListener('load', function () { setTimeout(checkRoute, 400); });
+  }
+
   function sb() {
     if (!configured) return null;
     if (client) return client;
     if (!window.supabase || !window.supabase.createClient) return null;
-    client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+    client = window.supabase.createClient(baseUrl, cfg.supabaseAnonKey);
     return client;
   }
 

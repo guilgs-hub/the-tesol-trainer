@@ -50,3 +50,20 @@
   for = "/courses/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive, nosnippet, noimageindex"
+
+# ---------------------------------------------------------------- the server
+# The same Supabase project, reached through this site's own address. A
+# network that allows thetesoltrainer.com reaches the server too, without
+# having to know the name of the company that hosts it. The site uses the
+# direct address by default and only falls back to this one when the direct
+# address cannot be reached: see platform/auth.js.
+#
+# force = true so the rule applies even though a /sb path does not exist on
+# disk. Live-class presence rides on a websocket, which a proxy like this one
+# does not carry, so the live class is the one thing that still needs the
+# direct address.
+[[redirects]]
+  from = "/sb/*"
+  to = "https://nuywneyqmcyquvzetlnj.supabase.co/:splat"
+  status = 200
+  force = true

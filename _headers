@@ -18,3 +18,5 @@
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
 /courses/*
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+/check.html
+  X-Robots-Tag: noindex, nofollow

@@ -264,6 +264,44 @@ input[type=file]:focus{outline:2px solid var(--peach); outline-offset:3px}
 }
 .frontnav a.nv:hover{opacity:1}
 .frontnav .sep{width:5px;height:5px;border-radius:50%;background:var(--peach)}
+
+/* ------------------------------------------- the log-in panel up top
+   The button used to reveal a form further down the page, which from the
+   top of a long page looked like nothing happening at all. The form now
+   drops out of the button itself, where the eye already is. The one in the
+   middle of the page stays where it is, for the button down there. */
+.frontnav .drop{position:relative}
+.droppanel{
+  position:absolute; top:calc(100% + 12px); right:0; z-index:60; width:320px;
+  background:#fffdfa; border:1px solid var(--line); border-radius:16px;
+  padding:20px 22px 18px; box-shadow:0 18px 46px rgba(43,37,32,.17);
+}
+.droppanel[hidden]{display:none}
+.droppanel::before{
+  content:''; position:absolute; top:-7px; right:30px; width:12px; height:12px;
+  background:#fffdfa; border-left:1px solid var(--line); border-top:1px solid var(--line);
+  transform:rotate(45deg);
+}
+.droppanel h3{
+  font-family:"Zilla Slab",Georgia,serif; font-size:1.12rem; margin:0 0 12px;
+}
+.droppanel label{
+  display:block; font-size:.74rem; font-weight:700; letter-spacing:.05em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:5px;
+}
+.droppanel input{margin-bottom:13px; padding:10px 13px; font-size:.92rem}
+.droppanel .cta.wide{width:100%; justify-content:space-between; padding-left:20px}
+.droppanel .msg{margin-bottom:10px}
+.droppanel .msg:empty{display:none}
+.dfoot{
+  display:flex; flex-direction:column; gap:7px; margin-top:13px;
+  font-size:.79rem;
+}
+.dfoot a{color:var(--rust); cursor:pointer; text-decoration:underline}
+@media (max-width:560px){
+  .droppanel{position:fixed; top:84px; left:14px; right:14px; width:auto}
+  .droppanel::before{display:none}
+}
 .cta{
   display:inline-flex; align-items:center; gap:10px; padding:11px 13px 11px 22px;
   border-radius:999px; background:var(--ink); color:#fff; font-weight:600; font-size:.9rem;

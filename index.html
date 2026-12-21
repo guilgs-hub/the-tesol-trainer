@@ -59,7 +59,27 @@
     <a class="nv" href="https://substack.com/@thetesoltrainer" target="_blank" rel="noopener">Substack</a>
     <span class="sep"></span>
     <a class="nv" href="https://instagram.com/thetesoltrainer" target="_blank" rel="noopener">Instagram</a>
-    <a class="cta" href="#signin" id="ctaSignin">Log in <span class="arw">&rarr;</span></a>
+    <div class="drop">
+      <button class="cta" type="button" id="ctaSignin" aria-expanded="false"
+              aria-controls="dropSignin">Log in <span class="arw">&rarr;</span></button>
+
+      <div class="droppanel" id="dropSignin" hidden>
+        <h3>Log in</h3>
+        <div class="msg" id="dmsg"></div>
+        <form id="dform">
+          <label for="demail">Email</label>
+          <input id="demail" type="email" autocomplete="username" required>
+          <label for="dpassword">Password</label>
+          <input id="dpassword" type="password" autocomplete="current-password" required>
+          <button class="cta terra wide" type="submit" id="dsubmit">
+            Log in <span class="arw">&rarr;</span></button>
+          <div class="dfoot">
+            <a id="dforgot">Forgot your password?</a>
+            <a href="join.html">Invited? Set up your account</a>
+          </div>
+        </form>
+      </div>
+    </div>
   </nav>
 
   <div class="strip">
@@ -508,22 +528,101 @@
   function openSignin(scroll) {
     var box = $('signin');
     box.hidden = false;
-    if (scroll) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    /* Always bring it into view. Revealing a form below the fold and
+       leaving the page where it was is what made the button at the top
+       look broken: something did happen, just nowhere the reader could
+       see it. */
+    box.scrollIntoView({ behavior: scroll === false ? 'auto' : 'smooth', block: 'center' });
     var e = $('email');
     if (e) { try { e.focus({ preventScroll: true }); } catch (err) { e.focus(); } }
+  }
+
+  /* ------------------------------------------- the panel under the button */
+  function dropSay(t, k) {
+    var m = $('dmsg');
+    if (!m) return;
+    m.textContent = t || '';
+    m.className = 'msg' + (t ? ' ' + (k || 'err') : '');
+  }
+
+  function shutDrop() {
+    var panel = $('dropSignin'), btn = $('ctaSignin');
+    if (!panel) return;
+    panel.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function wireDrop() {
+    var btn = $('ctaSignin'), panel = $('dropSignin');
+    if (!btn || !panel) return;
+
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        dropSay('', '');
+        var f = $('demail');
+        if (f) { try { f.focus({ preventScroll: true }); } catch (err) { f.focus(); } }
+      }
+    });
+
+    /* a click anywhere else, or Escape, puts it away */
+    document.addEventListener('click', function (e) {
+      if (panel.hidden) return;
+      if (panel.contains(e.target) || btn.contains(e.target)) return;
+      shutDrop();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) { shutDrop(); btn.focus(); }
+    });
+
+    $('dform').addEventListener('submit', function (e) {
+      e.preventDefault();
+      signInWith($('demail'), $('dpassword'), $('dsubmit'), dropSay);
+    });
+
+    $('dforgot').addEventListener('click', function () {
+      forgotWith($('demail'), dropSay);
+    });
+  }
+
+  /* One way in, whichever form was used. */
+  async function signInWith(emailEl, passEl, btn, tell) {
+    btn.disabled = true; tell('', '');
+    try {
+      await TT.auth.signIn(emailEl.value.trim(), passEl.value);
+      var next = new URLSearchParams(location.search).get('next');
+      location.href = next || 'index.html';
+    } catch (err) {
+      tell(err && err.message ? err.message : 'Could not log in.', 'err');
+      btn.disabled = false;
+    }
+  }
+
+  async function forgotWith(emailEl, tell) {
+    var email = emailEl.value.trim();
+    if (!email) { tell('Type your email first, then click again.', 'err'); return; }
+    try {
+      await TT.auth.resetPassword(email);
+      tell('Check your email for a link to set a new password.', 'ok');
+    } catch (err) {
+      tell(err && err.message ? err.message : 'Could not send the email.', 'err');
+    }
   }
 
   async function start() {
     if (!TT.auth.configured) {
       $('gate').hidden = false; $('previewNote').hidden = false;
-      paintCollage(); paintLatest(); openSignin();
+      paintCollage(); paintLatest(); openSignin(false);
       return;
     }
     var session = await TT.auth.session();
     if (!session) {
       $('gate').hidden = false;
       paintCollage(); paintLatest();
-      $('ctaSignin').addEventListener('click', function (e) { e.preventDefault(); openSignin(); });
+      wireDrop();
       var foot = $('ctaSigninFoot');
       if (foot) foot.addEventListener('click', function (e) { e.preventDefault(); openSignin(true); });
       if (location.hash === '#signin' || new URLSearchParams(location.search).get('next')) openSignin();
@@ -627,24 +726,11 @@
     }
   }
 
-  $('form').addEventListener('submit', async function (e) {
+  $('form').addEventListener('submit', function (e) {
     e.preventDefault();
-    $('submit').disabled = true; say('', '');
-    try {
-      await TT.auth.signIn($('email').value.trim(), $('password').value);
-      var next = new URLSearchParams(location.search).get('next');
-      location.href = next || 'index.html';
-    } catch (err) {
-      say(err && err.message ? err.message : 'Could not log in.', 'err');
-      $('submit').disabled = false;
-    }
+    signInWith($('email'), $('password'), $('submit'), say);
   });
-  $('forgot').addEventListener('click', async function () {
-    var email = $('email').value.trim();
-    if (!email) { say('Type your email above first, then click again.', 'err'); return; }
-    try { await TT.auth.resetPassword(email); say('Check your email for a link to set a new password.', 'ok'); }
-    catch (err) { say(err && err.message ? err.message : 'Could not send the email.', 'err'); }
-  });
+  $('forgot').addEventListener('click', function () { forgotWith($('email'), say); });
   /* logging out is wired once, in shell.js, for every page */
 
   start();

@@ -45,17 +45,60 @@ window.TT = window.TT || {};
 
   TT.serverRoute = function () { return route; };
 
-  /* Is the direct address reachable? A no-cors request tells us that much
-     without the other end having to allow us. A network that drops traffic
-     silently will hang, so the question is given a time limit. */
-  function reachable(url) {
+  /* Is the direct address reachable?
+
+     This has to be a proper cross-origin request, not a "no-cors" one. An
+     office firewall usually answers a blocked address with a page of its
+     own saying so, and that page is a perfectly good HTTP response: a
+     no-cors request treats it as success and reports the server as
+     reachable when it is not. That was the first version of this check, and
+     it is why a blocked machine still could not sign in.
+
+     A real request can only be read when the answer came from Supabase
+     itself, which sends the header that permits it. A firewall's page does
+     not, so the request fails and we learn what we actually wanted to know.
+     Any status counts, including a refusal: what is being tested is whether
+     the network let us through, not whether the call was allowed. */
+  function reachable(url, path) {
     if (!window.AbortController || !window.fetch) return Promise.resolve(true);
     var stop = new AbortController();
     var timer = setTimeout(function () { stop.abort(); }, 6000);
-    return fetch(url + '/auth/v1/health',
-                 { mode: 'no-cors', cache: 'no-store', signal: stop.signal })
+    return fetch(url + (path || '/auth/v1/health'),
+                 { cache: 'no-store', signal: stop.signal })
       .then(function () { clearTimeout(timer); return true; })
       .catch(function () { clearTimeout(timer); return false; });
+  }
+
+  /* Swap to the other route and build a fresh client on it. */
+  function useRoute(how) {
+    route = how;
+    baseUrl = how === 'same-origin' ? location.origin + '/sb' : cfg.supabaseUrl;
+    client = null;
+    remember(how);
+  }
+
+  /* A failure that is the network rather than the server: a wrong password
+     comes back as a proper answer, whereas a blocked address throws. */
+  function looksBlocked(e) {
+    if (!e) return false;
+    var m = String(e.message || e).toLowerCase();
+    return e.name === 'TypeError' || e.name === 'AbortError' ||
+           m.indexOf('fetch') > -1 || m.indexOf('network') > -1 ||
+           m.indexOf('load failed') > -1;
+  }
+
+  /* Run something, and if it fails because the direct address is blocked,
+     move to the spare route and run it once more. This is the surest test
+     of all: it is the real call the learner is waiting on. */
+  async function viaWorkingRoute(go) {
+    try {
+      return await go();
+    } catch (e) {
+      if (route !== 'direct' || !looksBlocked(e)) throw e;
+      if (!(await reachable(location.origin, '/favicon.png'))) throw e;
+      useRoute('same-origin');
+      return await go();
+    }
   }
 
   async function checkRoute() {
@@ -70,16 +113,16 @@ window.TT = window.TT || {};
       if (await reachable(cfg.supabaseUrl)) { remember('direct'); return; }
       /* before switching, make sure it is that address and not the whole
          network: no point reloading a browser that is simply offline */
-      if (!(await reachable(location.origin))) return;
-      remember('same-origin');
+      if (!(await reachable(location.origin, '/favicon.png'))) return;
+      useRoute('same-origin');
       try { sessionStorage.setItem(TRIED_KEY, '1'); } catch (e) {}
       location.reload();
       return;
     }
 
-    /* on the indirect route, go back to the direct one once it works again */
+    /* on the spare route, go back to the direct one once it works again */
     if (await reachable(cfg.supabaseUrl)) {
-      remember('direct');
+      useRoute('direct');
       try { sessionStorage.setItem(TRIED_KEY, '1'); } catch (e) {}
       location.reload();
     }
@@ -102,17 +145,23 @@ window.TT = window.TT || {};
     configured: configured,
 
     async session() {
-      var c = sb(); if (!c) return null;
-      var r = await c.auth.getSession();
-      return r.data ? r.data.session : null;
+      if (!sb()) return null;
+      try {
+        return await viaWorkingRoute(async function () {
+          var r = await sb().auth.getSession();
+          if (r.error) throw r.error;
+          return r.data ? r.data.session : null;
+        });
+      } catch (e) { return null; }
     },
 
     async signIn(email, password) {
-      var c = sb();
-      if (!c) throw new Error('Log-in is not connected yet.');
-      var r = await c.auth.signInWithPassword({ email: email, password: password });
-      if (r.error) throw r.error;
-      return r.data.session;
+      if (!sb()) throw new Error('Log-in is not connected yet.');
+      return viaWorkingRoute(async function () {
+        var r = await sb().auth.signInWithPassword({ email: email, password: password });
+        if (r.error) throw r.error;
+        return r.data.session;
+      });
     },
 
     async signOut() {

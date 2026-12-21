@@ -61,6 +61,7 @@
   </table>
 
   <div class="sum" id="sum"><b>Checking&hellip;</b>One moment.</div>
+  <p class="env" id="route"></p>
   <p class="env" id="env"></p>
   <button type="button" onclick="location.reload()">Run it again</button>
 </main>
@@ -87,8 +88,7 @@
     { name: 'Lesson files',
       note: 'Where worksheets and audio are stored.',
       run: function () {
-        return ping('https://nuywneyqmcyquvzetlnj.supabase.co/storage/v1/object/public/badge-art/x.png',
-                    true);
+        return ping('https://nuywneyqmcyquvzetlnj.supabase.co/storage/v1/object/public/badge-art/x.png');
       } },
 
     { name: 'The server through this site',
@@ -101,26 +101,24 @@
       run: function () { return ping('https://www.youtube.com/favicon.ico'); } }
   ];
 
-  /* A cross-origin request we cannot read still tells us what we need: it
-     either reaches the other end or it does not. "no-cors" asks the browser
-     for that much and nothing more, so a check never needs the other side to
-     allow us. anyStatus accepts a refusal from the server itself, which still
-     proves the network let us through. */
-  function ping(url, anyStatus) {
+  /* A real cross-origin request, not a "no-cors" one. A firewall that
+     blocks an address usually answers with a page of its own, which a
+     no-cors request would happily count as success. Only an answer that
+     came from the right server can actually be read, so that is the test. */
+  function ping(url) {
     var stop = new AbortController();
     var timer = setTimeout(function () { stop.abort(); }, 8000);
     var began = Date.now();
-    return fetch(url, { mode: 'no-cors', cache: 'no-store', signal: stop.signal })
-      .then(function () {
+    return fetch(url, { cache: 'no-store', signal: stop.signal })
+      .then(function (r) {
         clearTimeout(timer);
-        return { ok: true, ms: Date.now() - began };
+        return { ok: true, ms: Date.now() - began, code: r.status };
       })
       .catch(function (e) {
         clearTimeout(timer);
-        var slow = Date.now() - began;
-        return { ok: anyStatus === true && slow < 8000 && e.name !== 'AbortError',
-                 ms: slow,
-                 why: e.name === 'AbortError' ? 'no answer at all' : 'refused' };
+        return { ok: false, ms: Date.now() - began,
+                 why: e.name === 'AbortError' ? 'no answer at all'
+                      : 'blocked or answered by something else' };
       });
   }
 
@@ -135,6 +133,12 @@
     cells.push(tr.lastChild);
   });
 
+  try {
+    var saved = JSON.parse(localStorage.getItem('tt:route') || 'null');
+    document.getElementById('route').textContent =
+      'Route in use: ' + (saved && saved.how ? saved.how : 'not decided yet');
+  } catch (e) {}
+
   document.getElementById('env').textContent =
     new Date().toString() + ' \u00B7 ' + navigator.userAgent;
 
@@ -145,7 +149,7 @@
       var td = cells[i];
       if (r.ok) {
         td.className = 's ok';
-        td.textContent = 'reached (' + r.ms + 'ms)';
+        td.textContent = 'reached \u00B7 ' + r.code + ' \u00B7 ' + r.ms + 'ms';
       } else {
         td.className = 's bad';
         td.textContent = 'blocked \u2014 ' + r.why;

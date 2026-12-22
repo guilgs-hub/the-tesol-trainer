@@ -38,6 +38,18 @@ window.TT = window.TT || {};
     catch (e) {}
   }
 
+  /* ?route=direct in the address puts a browser back on the direct route
+     and forgets the saved choice. For a machine that switched when it
+     should not have. */
+  try {
+    var asked = new URLSearchParams(location.search).get('route');
+    if (asked === 'direct' || asked === 'same-origin') {
+      localStorage.setItem(ROUTE_KEY, JSON.stringify({ how: asked, at: Date.now() }));
+    } else if (asked === 'reset') {
+      localStorage.removeItem(ROUTE_KEY);
+    }
+  } catch (e) {}
+
   var route = remembered() || 'direct';
   var baseUrl = route === 'same-origin'
     ? location.origin + '/sb'
@@ -114,6 +126,10 @@ window.TT = window.TT || {};
       /* before switching, make sure it is that address and not the whole
          network: no point reloading a browser that is simply offline */
       if (!(await reachable(location.origin, '/favicon.png'))) return;
+      /* and make sure the spare route actually answers. A request can fail
+         for reasons other than a block, and moving somebody onto a route
+         that does not work would cost them the live class for nothing. */
+      if (!(await reachable(location.origin + '/sb'))) return;
       useRoute('same-origin');
       try { sessionStorage.setItem(TRIED_KEY, '1'); } catch (e) {}
       location.reload();
@@ -140,6 +156,36 @@ window.TT = window.TT || {};
     client = window.supabase.createClient(baseUrl, cfg.supabaseAnonKey);
     return client;
   }
+
+  /* The live class rides on a websocket, and the spare route cannot carry
+     one: it is an ordinary web proxy. So the live class always speaks to
+     the direct address, whatever route the rest of the site is using. On a
+     machine that really is blocked this gains nothing, but on one that
+     switched when it should not have, it keeps the class working. */
+  var liveClient = null;
+  TT.sbLive = function () {
+    if (!configured) return null;
+    if (route === 'direct') return sb();
+    if (liveClient) return liveClient;
+    if (!window.supabase || !window.supabase.createClient) return null;
+    liveClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+    TT.sbLiveAuth();   /* hand it the token as soon as it exists */
+    return liveClient;
+  };
+
+  /* hand the live connection the signed-in token, since it keeps its own
+     session store and would otherwise connect as a stranger */
+  TT.sbLiveAuth = async function () {
+    var c = TT.sbLive();
+    if (!c || c === client) return c;
+    try {
+      var s = await TT.auth.session();
+      if (s && s.access_token && c.realtime && c.realtime.setAuth) {
+        c.realtime.setAuth(s.access_token);
+      }
+    } catch (e) {}
+    return c;
+  };
 
   var auth = {
     configured: configured,

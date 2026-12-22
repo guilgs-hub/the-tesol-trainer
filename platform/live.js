@@ -20,7 +20,7 @@ window.TT = window.TT || {};
 
     /* ---------------- teacher ---------------- */
     async host(lessonKey, onEvent) {
-      var c = TT.sb(); if (!c) throw new Error('Not connected.');
+      var c = await TT.sbLiveAuth(); if (!c) throw new Error('Not connected.');
       var s = await TT.auth.session(); if (!s) throw new Error('Log in first.');
       var join = code4();
       var r = await c.from('live_sessions').insert({
@@ -36,7 +36,7 @@ window.TT = window.TT || {};
     /* the teacher moves: everyone follows */
     async setTask(index) {
       if (!this.session || this.role !== 'teacher') return;
-      var c = TT.sb();
+      var c = TT.sbLive();
       this.session.current_task = index;
       await c.from('live_sessions').update({ current_task: index }).eq('id', this.session.id);
       if (this.channel) this.channel.send({ type: 'broadcast', event: 'task', payload: { index: index } });
@@ -44,7 +44,7 @@ window.TT = window.TT || {};
 
     async close(keepOpen) {
       if (!this.session) return;
-      var c = TT.sb();
+      var c = TT.sbLive();
       if (keepOpen) { if (this.channel) { await c.removeChannel(this.channel); this.channel = null; } return; }
       await c.from('live_sessions').update({ is_open: false }).eq('id', this.session.id);
       if (this.channel) { await c.removeChannel(this.channel); this.channel = null; }
@@ -53,7 +53,7 @@ window.TT = window.TT || {};
     /* everything the class typed, for the end-of-lesson PDF */
     async record() {
       if (!this.session) return [];
-      var c = TT.sb();
+      var c = TT.sbLive();
       var r = await c.from('live_answers')
         .select('user_id, task_key, item_key, value, updated_at, profiles ( full_name )')
         .eq('session_id', this.session.id).order('updated_at');
@@ -63,14 +63,14 @@ window.TT = window.TT || {};
     /* wipe the session's answers once the teacher has the PDF */
     async wipe() {
       if (!this.session) return;
-      var c = TT.sb();
+      var c = TT.sbLive();
       await c.from('live_answers').delete().eq('session_id', this.session.id);
     },
 
     /* the teacher moves to another page: everyone follows */
     async setPage(url) {
       if (!this.session || this.role !== 'teacher') return;
-      var c = TT.sb();
+      var c = TT.sbLive();
       this.session.current_page = url;
       await c.from('live_sessions').update({ current_page: url }).eq('id', this.session.id);
       if (this.channel) this.channel.send({ type: 'broadcast', event: 'page', payload: { url: url } });
@@ -78,7 +78,7 @@ window.TT = window.TT || {};
 
     /* pick a running class back up after the page changed */
     async resume(sessionId, role, onEvent) {
-      var c = TT.sb(); if (!c) throw new Error('Not connected.');
+      var c = await TT.sbLiveAuth(); if (!c) throw new Error('Not connected.');
       var r = await c.from('live_sessions').select('*').eq('id', sessionId).maybeSingle();
       if (r.error || !r.data || !r.data.is_open) throw new Error('That class is no longer open.');
       this.session = r.data; this.role = role;
@@ -88,7 +88,7 @@ window.TT = window.TT || {};
 
     /* the teacher's second screen: watch a class the lesson page is running */
     async watch(sessionId, onEvent) {
-      var c = TT.sb(); if (!c) throw new Error('Not connected.');
+      var c = await TT.sbLiveAuth(); if (!c) throw new Error('Not connected.');
       var s = await TT.auth.session(); if (!s) throw new Error('Log in first.');
       var r = await c.from('live_sessions').select('*').eq('id', sessionId).maybeSingle();
       if (r.error || !r.data) throw new Error('That class is not running.');
@@ -103,7 +103,7 @@ window.TT = window.TT || {};
 
     /* ---------------- learner ---------------- */
     async join(joinCode, onEvent) {
-      var c = TT.sb(); if (!c) throw new Error('Not connected.');
+      var c = await TT.sbLiveAuth(); if (!c) throw new Error('Not connected.');
       var s = await TT.auth.session(); if (!s) throw new Error('Log in first.');
       var r = await c.from('live_sessions').select('*')
         .eq('join_code', joinCode.toUpperCase()).eq('is_open', true).maybeSingle();
@@ -119,7 +119,7 @@ window.TT = window.TT || {};
     /* a learner's answer travels to the teacher as they type */
     async answer(taskKey, itemKey, value) {
       if (!this.session || this.role !== 'learner') return;
-      var c = TT.sb();
+      var c = TT.sbLive();
       var s = await TT.auth.session(); if (!s) return;
       await c.from('live_answers').upsert({
         session_id: this.session.id, user_id: s.user.id,

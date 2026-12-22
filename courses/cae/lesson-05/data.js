@@ -25,28 +25,28 @@ const LESSON = {
       n: 2, type: 'vocab', title: 'The vocabulary of making things', skill: 'Vocabulary',
       instr: 'Ten items from the reading. Match each to its meaning, then check.',
       defs: [
-        'A limit that shapes what can be made.',
-        'All the work one person has produced over time.',
         'The first rough version, made to be changed.',
-        'Continuing although results are slow or absent.',
-        'Taking something apart to see how it was built.',
         'Carefully selecting and arranging the work of others.',
-        'Sudden understanding that reorganises what you already knew.',
-        'Doing something so often it stops requiring attention.',
         'Afraid to begin because the result might be poor.',
-        'Borrowing openly and transforming, rather than copying.'
+        'Doing something so often it stops requiring attention.',
+        'Borrowing openly and transforming, rather than copying.',
+        'Sudden understanding that reorganises what you already knew.',
+        'A limit that shapes what can be made.',
+        'Continuing although results are slow or absent.',
+        'All the work one person has produced over time.',
+        'Taking something apart to see how it was built.'
       ],
       items: [
-        { word: 'a constraint', pos: '(n)', key: 'a', ipa: '/kənˈstreɪnt/', phon: 'kuhn-STRAYNT', example: 'The budget was a constraint, and the film was better for it.' },
-        { word: 'a body of work', pos: '(n)', key: 'b', ipa: '/ˈbɒdi əv wɜːk/', phon: 'BOD-ee uhv WURK', example: 'Judge her on the body of work, not on one bad exhibition.' },
-        { word: 'a draft', pos: '(n)', key: 'c', ipa: '/drɑːft/', phon: 'drahft', example: 'The first draft is allowed to be bad; that is what it is for.' },
-        { word: 'persistence', pos: '(n)', key: 'd', ipa: '/pəˈsɪstəns/', phon: 'puh-SIST-uhns', example: 'Persistence looks unremarkable until you see ten years of it at once.' },
-        { word: 'reverse-engineer', pos: '(v)', key: 'e', ipa: '/rɪˈvɜːs ˌendʒɪˈnɪə/', phon: 'ri-VURSS en-ji-NEER', example: 'He reverse-engineered the opening chapter to see how the tension was built.' },
-        { word: 'curate', pos: '(v)', key: 'f', ipa: '/kjʊˈreɪt/', phon: 'kyuu-RATE', example: 'Curating what you take in matters as much as what you put out.' },
-        { word: 'an insight', pos: '(n)', key: 'g', ipa: '/ˈɪnsaɪt/', phon: 'IN-site', example: 'The insight was not new information but a new arrangement of old information.' },
-        { word: 'internalise', pos: '(v)', key: 'h', ipa: '/ɪnˈtɜːnəlaɪz/', phon: 'in-TUR-nuh-lize', example: 'After a thousand sketches the proportions are internalised.' },
-        { word: 'inhibited', pos: '(adj)', key: 'i', ipa: '/ɪnˈhɪbɪtɪd/', phon: 'in-HIB-i-tid', example: 'Beginners are often too inhibited to make anything badly.' },
-        { word: 'derivative', pos: '(adj)', key: 'j', ipa: '/dɪˈrɪvətɪv/', phon: 'di-RIV-uh-tiv', example: 'The early songs were derivative, and he says so himself.' }
+        { word: 'a constraint', pos: '(n)', key: 'g', ipa: '/kənˈstreɪnt/', phon: 'kuhn-STRAYNT', example: 'The budget was a constraint, and the film was better for it.' },
+        { word: 'a body of work', pos: '(n)', key: 'i', ipa: '/ˈbɒdi əv wɜːk/', phon: 'BOD-ee uhv WURK', example: 'Judge her on the body of work, not on one bad exhibition.' },
+        { word: 'a draft', pos: '(n)', key: 'a', ipa: '/drɑːft/', phon: 'drahft', example: 'The first draft is allowed to be bad; that is what it is for.' },
+        { word: 'persistence', pos: '(n)', key: 'h', ipa: '/pəˈsɪstəns/', phon: 'puh-SIST-uhns', example: 'Persistence looks unremarkable until you see ten years of it at once.' },
+        { word: 'reverse-engineer', pos: '(v)', key: 'j', ipa: '/rɪˈvɜːs ˌendʒɪˈnɪə/', phon: 'ri-VURSS en-ji-NEER', example: 'He reverse-engineered the opening chapter to see how the tension was built.' },
+        { word: 'curate', pos: '(v)', key: 'b', ipa: '/kjʊˈreɪt/', phon: 'kyuu-RATE', example: 'Curating what you take in matters as much as what you put out.' },
+        { word: 'an insight', pos: '(n)', key: 'f', ipa: '/ˈɪnsaɪt/', phon: 'IN-site', example: 'The insight was not new information but a new arrangement of old information.' },
+        { word: 'internalise', pos: '(v)', key: 'd', ipa: '/ɪnˈtɜːnəlaɪz/', phon: 'in-TUR-nuh-lize', example: 'After a thousand sketches the proportions are internalised.' },
+        { word: 'inhibited', pos: '(adj)', key: 'c', ipa: '/ɪnˈhɪbɪtɪd/', phon: 'in-HIB-i-tid', example: 'Beginners are often too inhibited to make anything badly.' },
+        { word: 'derivative', pos: '(adj)', key: 'e', ipa: '/dɪˈrɪvətɪv/', phon: 'di-RIV-uh-tiv', example: 'The early songs were derivative, and he says so himself.' }
       ]
     },
 

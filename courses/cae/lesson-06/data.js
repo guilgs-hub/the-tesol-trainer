@@ -25,28 +25,28 @@ const LESSON = {
       n: 2, type: 'vocab', title: 'The vocabulary of heritage', skill: 'Vocabulary',
       instr: 'Ten items from the reading. Match each to its meaning, then check.',
       defs: [
-        'Passed from one generation to the next.',
-        'Kept in its original state, deliberately and often artificially.',
         'The sense of belonging to a particular group.',
+        'Something regarded as too important to question.',
         'Taken from another culture without permission or understanding.',
         'Deeply established and difficult to change.',
+        'Passed from one generation to the next.',
+        'Kept in its original state, deliberately and often artificially.',
         'Made simpler and more appealing for visitors.',
         'The gradual mixing of cultures through contact and trade.',
-        'Something regarded as too important to question.',
-        'Revived after a period of being forgotten.',
-        'Existing in practice rather than in writing.'
+        'Existing in practice rather than in writing.',
+        'Revived after a period of being forgotten.'
       ],
       items: [
-        { word: 'handed down', pos: '(phr v)', key: 'a', ipa: '/ˌhændɪd ˈdaʊn/', phon: 'HAN-did DOWN', example: 'The recipe was handed down through four generations and altered by every one of them.' },
-        { word: 'preserved', pos: '(adj)', key: 'b', ipa: '/prɪˈzɜːvd/', phon: 'pri-ZURVD', example: 'A carefully preserved ceremony can be the one nobody actually takes part in.' },
-        { word: 'cultural identity', pos: '(n)', key: 'c', ipa: '/ˈkʌltʃərəl aɪˈdentəti/', phon: 'KUL-chuh-ruhl eye-DEN-ti-tee', example: 'Food turned out to matter more to their cultural identity than language did.' },
-        { word: 'appropriated', pos: '(adj)', key: 'd', ipa: '/əˈprəʊprieɪtɪd/', phon: 'uh-PROH-pree-ay-tid', example: 'The pattern was appropriated by a fashion house that had never asked.' },
-        { word: 'entrenched', pos: '(adj)', key: 'e', ipa: '/ɪnˈtrentʃt/', phon: 'in-TRENCHT', example: 'The custom is so entrenched that nobody remembers choosing it.' },
-        { word: 'sanitised', pos: '(adj)', key: 'f', ipa: '/ˈsænɪtaɪzd/', phon: 'SAN-i-tized', example: 'What the tourists see is a sanitised version, forty minutes long.' },
-        { word: 'cross-pollination', pos: '(n)', key: 'g', ipa: '/ˌkrɒs pɒlɪˈneɪʃn/', phon: 'kross pol-i-NAY-shuhn', example: 'Centuries of cross-pollination produced the dish they now call authentic.' },
-        { word: 'sacrosanct', pos: '(adj)', key: 'h', ipa: '/ˈsækrəʊsæŋkt/', phon: 'SAK-roh-sankt', example: 'The date is sacrosanct; everything else about the festival is negotiable.' },
-        { word: 'revived', pos: '(adj)', key: 'i', ipa: '/rɪˈvaɪvd/', phon: 'ri-VYVD', example: 'The revived dance is danced faster than the original ever was.' },
-        { word: 'unwritten', pos: '(adj)', key: 'j', ipa: '/ʌnˈrɪtn/', phon: 'un-RIT-uhn', example: 'The rules are unwritten, which is precisely why they are obeyed.' }
+        { word: 'handed down', pos: '(phr v)', key: 'e', ipa: '/ˌhændɪd ˈdaʊn/', phon: 'HAN-did DOWN', example: 'The recipe was handed down through four generations and altered by every one of them.' },
+        { word: 'preserved', pos: '(adj)', key: 'f', ipa: '/prɪˈzɜːvd/', phon: 'pri-ZURVD', example: 'A carefully preserved ceremony can be the one nobody actually takes part in.' },
+        { word: 'cultural identity', pos: '(n)', key: 'a', ipa: '/ˈkʌltʃərəl aɪˈdentəti/', phon: 'KUL-chuh-ruhl eye-DEN-ti-tee', example: 'Food turned out to matter more to their cultural identity than language did.' },
+        { word: 'appropriated', pos: '(adj)', key: 'c', ipa: '/əˈprəʊprieɪtɪd/', phon: 'uh-PROH-pree-ay-tid', example: 'The pattern was appropriated by a fashion house that had never asked.' },
+        { word: 'entrenched', pos: '(adj)', key: 'd', ipa: '/ɪnˈtrentʃt/', phon: 'in-TRENCHT', example: 'The custom is so entrenched that nobody remembers choosing it.' },
+        { word: 'sanitised', pos: '(adj)', key: 'g', ipa: '/ˈsænɪtaɪzd/', phon: 'SAN-i-tized', example: 'What the tourists see is a sanitised version, forty minutes long.' },
+        { word: 'cross-pollination', pos: '(n)', key: 'h', ipa: '/ˌkrɒs pɒlɪˈneɪʃn/', phon: 'kross pol-i-NAY-shuhn', example: 'Centuries of cross-pollination produced the dish they now call authentic.' },
+        { word: 'sacrosanct', pos: '(adj)', key: 'b', ipa: '/ˈsækrəʊsæŋkt/', phon: 'SAK-roh-sankt', example: 'The date is sacrosanct; everything else about the festival is negotiable.' },
+        { word: 'revived', pos: '(adj)', key: 'j', ipa: '/rɪˈvaɪvd/', phon: 'ri-VYVD', example: 'The revived dance is danced faster than the original ever was.' },
+        { word: 'unwritten', pos: '(adj)', key: 'i', ipa: '/ʌnˈrɪtn/', phon: 'un-RIT-uhn', example: 'The rules are unwritten, which is precisely why they are obeyed.' }
       ]
     },
 

@@ -97,28 +97,28 @@ const LESSON = {
       n: 7, type: 'vocab', title: 'Before you listen', skill: 'Vocabulary',
       instr: 'Ten items the speakers use. Match each to its meaning, then check.',
       defs: [
+        'Hard, slow and demanding progress.',
+        'Trapped in a boring, unchanging routine.',
+        'Spare time with nothing to fill it.',
         'Something you do only in order to get something else, not for itself.',
+        'The reward or result you finally get for the effort you put in.',
         'From the very beginning, with nothing already prepared.',
         'Not good enough, or not enough of it.',
         'A reason that makes someone want to do something.',
         'Reduce a long list of possibilities to a short one.',
-        'The reward or result you finally get for the effort you put in.',
-        'Trapped in a boring, unchanging routine.',
-        'Change from one thing to another.',
-        'Spare time with nothing to fill it.',
-        'Hard, slow and demanding progress.'
+        'Change from one thing to another.'
       ],
       items: [
-        { word: 'a means to an end', pos: '(n)', key: 'a', ipa: '/\u0259 mi\u02d0nz tu \u0259n \u02c8end/', phon: 'uh MEENZ too uhn END', example: 'For her the certificate was only a means to an end.' },
-        { word: 'from scratch', pos: '(adv)', key: 'b', ipa: '/fr\u0259m \u02c8skr\u00e6t\u0283/', phon: 'from SKRATCH', example: 'I had to learn the alphabet from scratch.' },
-        { word: 'inadequate', pos: '(adj)', key: 'c', ipa: '/\u026an\u02c8\u00e6d\u026akw\u0259t/', phon: 'in-AD-i-kwuht', example: 'My Spanish was completely inadequate for the meeting.' },
-        { word: 'an incentive', pos: '(n)', key: 'd', ipa: '/\u026an\u02c8sent\u026av/', phon: 'in-SEN-tiv', example: 'Living there gave me a real incentive to learn.' },
-        { word: 'narrow something down', pos: '(v)', key: 'e', ipa: '/\u02c8n\u00e6r\u0259\u028a da\u028an/', phon: 'NA-roh DOWN', example: 'I narrowed it down to German or Japanese.' },
-        { word: 'the payoff', pos: '(n)', key: 'f', ipa: '/\u02c8pe\u026a\u0252f/', phon: 'PAY-off', example: 'The payoff came two years later, in an interview.' },
-        { word: 'stuck in a rut', pos: '(adj)', key: 'g', ipa: '/\u02ccst\u028ck \u026an \u0259 \u02c8r\u028ct/', phon: 'stuk in uh RUT', example: 'I was stuck in a rut and wanted something new.' },
-        { word: 'switch', pos: '(v)', key: 'h', ipa: '/sw\u026at\u0283/', phon: 'SWICH', example: 'I switched from French to Mandarin after a year.' },
-        { word: 'time on my hands', pos: '(n)', key: 'i', ipa: '/\u02ccta\u026am \u0252n ma\u026a \u02c8h\u00e6ndz/', phon: 'TIME on my HANDZ', example: 'After I retired I had time on my hands.' },
-        { word: 'tough going', pos: '(adj)', key: 'j', ipa: '/\u02cct\u028cf \u02c8\u0261\u0259\u028a\u026a\u014b/', phon: 'TUF GOH-ing', example: 'The first six months were tough going.' }
+        { word: 'a means to an end', pos: '(n)', key: 'd', ipa: '/\u0259 mi\u02d0nz tu \u0259n \u02c8end/', phon: 'uh MEENZ too uhn END', example: 'For her the certificate was only a means to an end.' },
+        { word: 'from scratch', pos: '(adv)', key: 'f', ipa: '/fr\u0259m \u02c8skr\u00e6t\u0283/', phon: 'from SKRATCH', example: 'I had to learn the alphabet from scratch.' },
+        { word: 'inadequate', pos: '(adj)', key: 'g', ipa: '/\u026an\u02c8\u00e6d\u026akw\u0259t/', phon: 'in-AD-i-kwuht', example: 'My Spanish was completely inadequate for the meeting.' },
+        { word: 'an incentive', pos: '(n)', key: 'h', ipa: '/\u026an\u02c8sent\u026av/', phon: 'in-SEN-tiv', example: 'Living there gave me a real incentive to learn.' },
+        { word: 'narrow something down', pos: '(v)', key: 'i', ipa: '/\u02c8n\u00e6r\u0259\u028a da\u028an/', phon: 'NA-roh DOWN', example: 'I narrowed it down to German or Japanese.' },
+        { word: 'the payoff', pos: '(n)', key: 'e', ipa: '/\u02c8pe\u026a\u0252f/', phon: 'PAY-off', example: 'The payoff came two years later, in an interview.' },
+        { word: 'stuck in a rut', pos: '(adj)', key: 'b', ipa: '/\u02ccst\u028ck \u026an \u0259 \u02c8r\u028ct/', phon: 'stuk in uh RUT', example: 'I was stuck in a rut and wanted something new.' },
+        { word: 'switch', pos: '(v)', key: 'j', ipa: '/sw\u026at\u0283/', phon: 'SWICH', example: 'I switched from French to Mandarin after a year.' },
+        { word: 'time on my hands', pos: '(n)', key: 'c', ipa: '/\u02ccta\u026am \u0252n ma\u026a \u02c8h\u00e6ndz/', phon: 'TIME on my HANDZ', example: 'After I retired I had time on my hands.' },
+        { word: 'tough going', pos: '(adj)', key: 'a', ipa: '/\u02cct\u028cf \u02c8\u0261\u0259\u028a\u026a\u014b/', phon: 'TUF GOH-ing', example: 'The first six months were tough going.' }
       ]
     },
 

@@ -25,28 +25,28 @@ const LESSON = {
       n: 2, type: 'vocab', title: 'The vocabulary of a working life', skill: 'Vocabulary',
       instr: 'Ten items from the reading. Match each to its meaning, then check – the answer brings the pronunciation and an example with it.',
       defs: [
-        'A stage at which progress stops although nothing has gone wrong.',
-        'Move to a job at the same level rather than a higher one.',
-        'Gradual exhaustion caused by work that never lets up.',
-        'The feeling that your work has no meaning or value.',
         'A period away from a job, usually agreed and temporary.',
-        'The unwritten expectations between an employer and an employee.',
-        'Persuade someone to leave their job and join you.',
-        'A skill or quality that makes you difficult to replace.',
         'Work that fills the hours without producing anything useful.',
-        'Leave a job quietly, without a fuss or a confrontation.'
+        'The feeling that your work has no meaning or value.',
+        'Persuade someone to leave their job and join you.',
+        'The unwritten expectations between an employer and an employee.',
+        'Leave a job quietly, without a fuss or a confrontation.',
+        'Gradual exhaustion caused by work that never lets up.',
+        'Move to a job at the same level rather than a higher one.',
+        'A stage at which progress stops although nothing has gone wrong.',
+        'A skill or quality that makes you difficult to replace.'
       ],
       items: [
-        { word: 'plateau', pos: '(n)', key: 'a', ipa: '/ˈplætəʊ/', phon: 'PLAT-oh', example: 'She hit a plateau in her third year and no one could tell her why.' },
-        { word: 'a sideways move', pos: '(n)', key: 'b', ipa: '/ˈsaɪdweɪz muːv/', phon: 'SIDE-ways moov', example: 'He took a sideways move into research and has never regretted it.' },
-        { word: 'burnout', pos: '(n)', key: 'c', ipa: '/ˈbɜːnaʊt/', phon: 'BURN-out', example: 'Burnout is not tiredness; you cannot sleep it off.' },
-        { word: 'disillusionment', pos: '(n)', key: 'd', ipa: '/ˌdɪsɪˈluːʒnmənt/', phon: 'diss-i-LOO-zhuhn-muhnt', example: 'The disillusionment set in long before she handed in her notice.' },
-        { word: 'a sabbatical', pos: '(n)', key: 'e', ipa: '/səˈbætɪkl/', phon: 'suh-BAT-i-kuhl', example: 'He took a six-month sabbatical and came back a different teacher.' },
-        { word: 'the psychological contract', pos: '(n)', key: 'f', ipa: '/ˌsaɪkəˈlɒdʒɪkl ˈkɒntrækt/', phon: 'sy-kuh-LOJ-i-kuhl KON-trakt', example: 'Nothing in writing was broken, but the psychological contract was.' },
-        { word: 'poach', pos: '(v)', key: 'g', ipa: '/pəʊtʃ/', phon: 'pohch – rhymes with "coach"', example: 'Their best engineer was poached by a rival within a month.' },
-        { word: 'leverage', pos: '(n)', key: 'h', ipa: '/ˈliːvərɪdʒ/', phon: 'LEE-vuh-rij', example: 'Being the only person who understands the system gives her real leverage.' },
-        { word: 'busywork', pos: '(n)', key: 'i', ipa: '/ˈbɪziwɜːk/', phon: 'BIZ-ee-wurk', example: 'Most of the week was busywork, and everybody in the room knew it.' },
-        { word: 'bow out', pos: '(phr v)', key: 'j', ipa: '/baʊ aʊt/', phon: 'bow (as in "now") OUT', example: 'She bowed out at the end of the project without a word of complaint.' }
+        { word: 'plateau', pos: '(n)', key: 'i', ipa: '/ˈplætəʊ/', phon: 'PLAT-oh', example: 'She hit a plateau in her third year and no one could tell her why.' },
+        { word: 'a sideways move', pos: '(n)', key: 'h', ipa: '/ˈsaɪdweɪz muːv/', phon: 'SIDE-ways moov', example: 'He took a sideways move into research and has never regretted it.' },
+        { word: 'burnout', pos: '(n)', key: 'g', ipa: '/ˈbɜːnaʊt/', phon: 'BURN-out', example: 'Burnout is not tiredness; you cannot sleep it off.' },
+        { word: 'disillusionment', pos: '(n)', key: 'c', ipa: '/ˌdɪsɪˈluːʒnmənt/', phon: 'diss-i-LOO-zhuhn-muhnt', example: 'The disillusionment set in long before she handed in her notice.' },
+        { word: 'a sabbatical', pos: '(n)', key: 'a', ipa: '/səˈbætɪkl/', phon: 'suh-BAT-i-kuhl', example: 'He took a six-month sabbatical and came back a different teacher.' },
+        { word: 'the psychological contract', pos: '(n)', key: 'e', ipa: '/ˌsaɪkəˈlɒdʒɪkl ˈkɒntrækt/', phon: 'sy-kuh-LOJ-i-kuhl KON-trakt', example: 'Nothing in writing was broken, but the psychological contract was.' },
+        { word: 'poach', pos: '(v)', key: 'd', ipa: '/pəʊtʃ/', phon: 'pohch – rhymes with "coach"', example: 'Their best engineer was poached by a rival within a month.' },
+        { word: 'leverage', pos: '(n)', key: 'j', ipa: '/ˈliːvərɪdʒ/', phon: 'LEE-vuh-rij', example: 'Being the only person who understands the system gives her real leverage.' },
+        { word: 'busywork', pos: '(n)', key: 'b', ipa: '/ˈbɪziwɜːk/', phon: 'BIZ-ee-wurk', example: 'Most of the week was busywork, and everybody in the room knew it.' },
+        { word: 'bow out', pos: '(phr v)', key: 'f', ipa: '/baʊ aʊt/', phon: 'bow (as in "now") OUT', example: 'She bowed out at the end of the project without a word of complaint.' }
       ]
     },
 

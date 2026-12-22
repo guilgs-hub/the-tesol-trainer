@@ -25,28 +25,28 @@ const LESSON = {
       n: 2, type: 'vocab', title: 'The vocabulary of automation', skill: 'Vocabulary',
       instr: 'Ten items you will meet in the reading. Match each to its meaning, then check – the answer brings the pronunciation and an example with it.',
       defs: [
-        'Hidden or impossible to see into; the opposite of transparent.',
-        'Gradual worsening of something, often without anyone noticing.',
+        'To hand a task or a decision over to someone or something else.',
         'Required to explain your decisions and take the blame for them.',
-        'A balance in which you accept something worse to gain something better.',
         'Done without a human being asked or involved.',
         'A tendency to favour one group unfairly, built into a system.',
-        'The point at which something starts to happen or take effect.',
-        'To hand a task or a decision over to someone or something else.',
         'Happening again and again in a way that reinforces itself.',
-        'Careful and unwilling to take risks.'
+        'A balance in which you accept something worse to gain something better.',
+        'Hidden or impossible to see into; the opposite of transparent.',
+        'Careful and unwilling to take risks.',
+        'The point at which something starts to happen or take effect.',
+        'Gradual worsening of something, often without anyone noticing.'
       ],
       items: [
-        { word: 'opaque', pos: '(adj)', key: 'a', ipa: '/əʊˈpeɪk/', phon: 'oh-PAKE – rhymes with "cake"', example: 'The bank could not say why it refused her: the model is completely opaque.' },
-        { word: 'drift', pos: '(n)', key: 'b', ipa: '/drɪft/', phon: 'drift', example: 'Nobody retrained the system, and the drift in its accuracy went unnoticed for a year.' },
-        { word: 'accountable', pos: '(adj)', key: 'c', ipa: '/əˈkaʊntəbl/', phon: 'uh-KOWN-tuh-buhl', example: 'If a machine signs the letter, who is accountable when it is wrong?' },
-        { word: 'trade-off', pos: '(n)', key: 'd', ipa: '/ˈtreɪd ɒf/', phon: 'TRADE-off', example: 'Faster diagnosis for less privacy is a trade-off worth arguing about.' },
-        { word: 'unprompted', pos: '(adj)', key: 'e', ipa: '/ʌnˈprɒmptɪd/', phon: 'un-PROMP-tid', example: 'The assistant reordered the milk unprompted, which was helpful until it was not.' },
-        { word: 'bias', pos: '(n)', key: 'f', ipa: '/ˈbaɪəs/', phon: 'BY-uhss', example: 'The bias was not in the code but in the records it learned from.' },
-        { word: 'threshold', pos: '(n)', key: 'g', ipa: '/ˈθreʃhəʊld/', phon: 'THRESH-hold', example: 'Above a certain threshold of confidence, the system acts on its own.' },
-        { word: 'delegate', pos: '(v)', key: 'h', ipa: '/ˈdelɪɡeɪt/', phon: 'DEL-i-gayt – the verb, not DEL-i-gut', example: 'We delegate small judgements to software a hundred times a day.' },
-        { word: 'self-reinforcing', pos: '(adj)', key: 'i', ipa: '/ˌself riːɪnˈfɔːsɪŋ/', phon: 'self ree-in-FOR-sing', example: 'Recommendations create a self-reinforcing loop: you watch it, so it shows you more of it.' },
-        { word: 'cautious', pos: '(adj)', key: 'j', ipa: '/ˈkɔːʃəs/', phon: 'KAW-shuhss', example: 'Hospitals have been cautious, and reasonably so.' }
+        { word: 'opaque', pos: '(adj)', key: 'g', ipa: '/əʊˈpeɪk/', phon: 'oh-PAKE – rhymes with "cake"', example: 'The bank could not say why it refused her: the model is completely opaque.' },
+        { word: 'drift', pos: '(n)', key: 'j', ipa: '/drɪft/', phon: 'drift', example: 'Nobody retrained the system, and the drift in its accuracy went unnoticed for a year.' },
+        { word: 'accountable', pos: '(adj)', key: 'b', ipa: '/əˈkaʊntəbl/', phon: 'uh-KOWN-tuh-buhl', example: 'If a machine signs the letter, who is accountable when it is wrong?' },
+        { word: 'trade-off', pos: '(n)', key: 'f', ipa: '/ˈtreɪd ɒf/', phon: 'TRADE-off', example: 'Faster diagnosis for less privacy is a trade-off worth arguing about.' },
+        { word: 'unprompted', pos: '(adj)', key: 'c', ipa: '/ʌnˈprɒmptɪd/', phon: 'un-PROMP-tid', example: 'The assistant reordered the milk unprompted, which was helpful until it was not.' },
+        { word: 'bias', pos: '(n)', key: 'd', ipa: '/ˈbaɪəs/', phon: 'BY-uhss', example: 'The bias was not in the code but in the records it learned from.' },
+        { word: 'threshold', pos: '(n)', key: 'i', ipa: '/ˈθreʃhəʊld/', phon: 'THRESH-hold', example: 'Above a certain threshold of confidence, the system acts on its own.' },
+        { word: 'delegate', pos: '(v)', key: 'a', ipa: '/ˈdelɪɡeɪt/', phon: 'DEL-i-gayt – the verb, not DEL-i-gut', example: 'We delegate small judgements to software a hundred times a day.' },
+        { word: 'self-reinforcing', pos: '(adj)', key: 'e', ipa: '/ˌself riːɪnˈfɔːsɪŋ/', phon: 'self ree-in-FOR-sing', example: 'Recommendations create a self-reinforcing loop: you watch it, so it shows you more of it.' },
+        { word: 'cautious', pos: '(adj)', key: 'h', ipa: '/ˈkɔːʃəs/', phon: 'KAW-shuhss', example: 'Hospitals have been cautious, and reasonably so.' }
       ]
     },
 

@@ -72,24 +72,24 @@ const LESSON = {
       n: 4, type: 'vocab', title: 'The adjectives, pinned down', skill: 'Vocabulary',
       instr: 'Match each adjective from the letter to its meaning.',
       defs: [
-        'Combining intense happiness and excitement.',
-        'Extremely interesting, holding your attention completely.',
-        'Very shocked or surprised.',
         'Of a landscape, a piece of music or art: beautiful on an overwhelming scale.',
+        'Very shocked or surprised.',
         'Worth remembering; it stays with you.',
-        'Inspiring wonder, or even a little fear.',
+        'Extremely interesting, holding your attention completely.',
         'Very good indeed, with some formality to it.',
-        'Very good indeed, with none.'
+        'Combining intense happiness and excitement.',
+        'Very good indeed, with none.',
+        'Inspiring wonder, or even a little fear.'
       ],
       items: [
-        { word: 'exhilarating', pos: '(adj)', key: 'a', ipa: '/ɪɡˈzɪləreɪtɪŋ/', phon: 'ig-ZIL-uh-ray-ting', example: 'The ride down was exhilarating.' },
-        { word: 'riveting', pos: '(adj)', key: 'b', ipa: '/ˈrɪvɪtɪŋ/', phon: 'RIV-i-ting', example: 'The exhibition turned out to be riveting.' },
-        { word: 'staggered', pos: '(adj)', key: 'c', ipa: '/ˈstæɡəd/', phon: 'STAG-uhd', example: 'I was staggered to learn how old it was.' },
-        { word: 'sublime', pos: '(adj)', key: 'd', ipa: '/səˈblaɪm/', phon: 'suh-BLIME', example: 'The scenery is sublime. Also: sublime faith, a sublime idea.' },
-        { word: 'memorable', pos: '(adj)', key: 'e', ipa: '/ˈmemərəbl/', phon: 'MEM-uh-ruh-bl', example: 'A memorable view, a memorable opportunity.' },
-        { word: 'awesome', pos: '(adj)', key: 'f', ipa: '/ˈɔːsəm/', phon: 'AW-suhm', example: 'An awesome moment, an amazing performance.' },
-        { word: 'splendid', pos: '(adj)', key: 'g', ipa: '/ˈsplendɪd/', phon: 'SPLEN-did', example: 'We had a splendid time.' },
-        { word: 'fabulous', pos: '(adj)', key: 'h', ipa: '/ˈfæbjələs/', phon: 'FAB-yuh-luhs', example: 'Such a fabulous place.' }
+        { word: 'exhilarating', pos: '(adj)', key: 'f', ipa: '/ɪɡˈzɪləreɪtɪŋ/', phon: 'ig-ZIL-uh-ray-ting', example: 'The ride down was exhilarating.' },
+        { word: 'riveting', pos: '(adj)', key: 'd', ipa: '/ˈrɪvɪtɪŋ/', phon: 'RIV-i-ting', example: 'The exhibition turned out to be riveting.' },
+        { word: 'staggered', pos: '(adj)', key: 'b', ipa: '/ˈstæɡəd/', phon: 'STAG-uhd', example: 'I was staggered to learn how old it was.' },
+        { word: 'sublime', pos: '(adj)', key: 'a', ipa: '/səˈblaɪm/', phon: 'suh-BLIME', example: 'The scenery is sublime. Also: sublime faith, a sublime idea.' },
+        { word: 'memorable', pos: '(adj)', key: 'c', ipa: '/ˈmemərəbl/', phon: 'MEM-uh-ruh-bl', example: 'A memorable view, a memorable opportunity.' },
+        { word: 'awesome', pos: '(adj)', key: 'h', ipa: '/ˈɔːsəm/', phon: 'AW-suhm', example: 'An awesome moment, an amazing performance.' },
+        { word: 'splendid', pos: '(adj)', key: 'e', ipa: '/ˈsplendɪd/', phon: 'SPLEN-did', example: 'We had a splendid time.' },
+        { word: 'fabulous', pos: '(adj)', key: 'g', ipa: '/ˈfæbjələs/', phon: 'FAB-yuh-luhs', example: 'Such a fabulous place.' }
       ]
     },
 

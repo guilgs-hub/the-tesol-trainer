@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Live class check &middot; The TESOL Trainer</title>
+<link rel="icon" href="favicon.png" sizes="any">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="platform/platform.css">
+<style>
+  body{padding:26px 20px}
+  main{max-width:660px;margin:0 auto}
+  h1{font-family:"Zilla Slab",Georgia,serif;font-size:1.5rem;margin:0 0 6px}
+  .log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;
+    background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    margin-top:16px;max-height:340px;overflow:auto;white-space:pre-wrap;line-height:1.55}
+  .log b{color:var(--deep)} .log .bad{color:#b3341f;font-weight:700}
+  .log .good{color:#1f7a4d;font-weight:700}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .row input{width:120px;margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Live class check</h1>
+  <p class="greet-sub">
+    This opens a test room and reports every step. Open it on two machines, type
+    the <b>same room name</b> on both, press Connect on both, then press Send on
+    one. If the other does not see the message, the log says why.
+  </p>
+
+  <div class="row">
+    <label for="room" style="margin:0">Room</label>
+    <input id="room" type="text" value="test" autocomplete="off">
+    <button class="btn" type="button" id="go" style="width:auto">Connect</button>
+    <button class="ghost" type="button" id="ping" style="width:auto" disabled>Send a message</button>
+  </div>
+
+  <div class="log" id="log"></div>
+</main>
+
+<script src="platform/vendor/supabase.js"></script>
+<script src="platform/config.js"></script>
+<script src="platform/auth.js"></script>
+<script>
+(function () {
+  'use strict';
+  var out = document.getElementById('log');
+  function say(t, kind) {
+    var at = new Date().toTimeString().slice(0, 8);
+    out.innerHTML += '<span class="' + (kind || '') + '">' + at + '  ' + t + '</span>\n';
+    out.scrollTop = out.scrollHeight;
+  }
+
+  var ch = null;
+
+  document.getElementById('go').addEventListener('click', async function () {
+    this.disabled = true;
+    out.innerHTML = '';
+
+    say('<b>Where we are</b>');
+    say('  page      ' + location.origin);
+    try {
+      var saved = JSON.parse(localStorage.getItem('tt:route') || 'null');
+      say('  route     ' + (saved && saved.how ? saved.how : 'not decided (direct)'));
+    } catch (e) { say('  route     unknown'); }
+    say('  server    ' + (window.TT_CONFIG ? TT_CONFIG.supabaseUrl : 'NOT CONFIGURED'));
+
+    var s = null;
+    try { s = await TT.auth.session(); } catch (e) {}
+    if (!s) { say('  NOT SIGNED IN - sign in first, then come back', 'bad'); this.disabled = false; return; }
+    var me = await TT.auth.profile();
+    say('  signed in ' + (me ? me.full_name + ' (' + me.role + ')' : s.user.id), 'good');
+
+    var c = await TT.sbLiveAuth();
+    if (!c) { say('  no connection object at all', 'bad'); this.disabled = false; return; }
+    try { say('  socket    ' + c.realtime.endPoint); } catch (e) {}
+
+    var room = 'livecheck:' + (document.getElementById('room').value.trim() || 'test');
+    say('\n<b>Opening ' + room + '</b>');
+
+    ch = c.channel(room, { config: { presence: { key: String(Date.now()) } } });
+
+    ch.on('broadcast', { event: 'hello' }, function (m) {
+      say('  MESSAGE IN: "' + m.payload.text + '"', 'good');
+    });
+    ch.on('presence', { event: 'sync' }, function () {
+      var n = Object.keys(ch.presenceState()).length;
+      say('  people in the room: ' + n);
+    });
+
+    var settled = false;
+    setTimeout(function () {
+      if (!settled) say('  still nothing after 12s - the websocket is not getting through', 'bad');
+    }, 12000);
+
+    ch.subscribe(function (status, err) {
+      say('  status: ' + status + (err ? ' - ' + err.message : ''),
+          status === 'SUBSCRIBED' ? 'good' : (status === 'CLOSED' ? '' : 'bad'));
+      if (status === 'SUBSCRIBED') {
+        settled = true;
+        document.getElementById('ping').disabled = false;
+        ch.track({ name: me ? me.full_name : 'someone' });
+        say('  connected. Press Send on one machine.', 'good');
+      }
+      if (status === 'CHANNEL_ERROR') {
+        settled = true;
+        say('  the room was refused. Realtime may be off for this project,', 'bad');
+        say('  or the connection is being blocked.', 'bad');
+      }
+      if (status === 'TIMED_OUT') {
+        settled = true;
+        say('  no answer in time - usually a blocked websocket.', 'bad');
+      }
+    });
+  });
+
+  document.getElementById('ping').addEventListener('click', function () {
+    if (!ch) return;
+    var t = 'hello at ' + new Date().toTimeString().slice(0, 8);
+    ch.send({ type: 'broadcast', event: 'hello', payload: { text: t } });
+    say('  MESSAGE OUT: "' + t + '"');
+  });
+})();
+</script>
+</body>
+</html>

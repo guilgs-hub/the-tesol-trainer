@@ -14,9 +14,13 @@ create table if not exists public.lesson_completions (
 
 alter table public.lesson_completions enable row level security;
 
+-- A learner may read their own completions but never write one: marking a
+-- lesson done drives badges and course progress, so it is the teacher's call.
+-- The button is hidden for learners too, but the rule belongs here, where it
+-- cannot be got round from the browser.
 drop policy if exists lc_own on public.lesson_completions;
-create policy lc_own on public.lesson_completions for all
-  using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy lc_own on public.lesson_completions for select
+  using (user_id = auth.uid());
 
 -- The teacher marks the lesson at the end of a live class, for everybody who
 -- was in it, so this policy has to cover writing a row that belongs to

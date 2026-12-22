@@ -68,14 +68,15 @@
 
       styles();
 
-      /* A teacher gets no badges: the point of the button in a live class is
-         to credit the people who were in it. So the teacher sees the register
-         instead, and ticks off whoever was there. */
+      /* Marking a lesson done is the teacher's call, not the learner's: it
+         feeds the badges and the course progress, so a learner who could
+         tick their own would be marking their own homework. The teacher sees
+         the class register; everybody else sees nothing at all. */
       var me = null;
       try { me = await TT.auth.profile(); } catch (e) {}
-      if (me && me.role === 'teacher' && !readOnly) {
-        return register(opts);
-      }
+      if (!me || me.role !== 'teacher') return;
+      if (readOnly) return;
+      return register(opts);
 
       var done = false;
       try { done = await TT.badges.isDone(uid, opts.key); } catch (e) {}

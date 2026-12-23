@@ -46,6 +46,7 @@ window.TT = window.TT || {};
       if (!this.session) return;
       var c = TT.sbLive();
       if (keepOpen) { if (this.channel) { await c.removeChannel(this.channel); this.channel = null; } return; }
+      if (this.channel) this.channel.send({ type: 'broadcast', event: 'closed', payload: {} });
       await c.from('live_sessions').update({ is_open: false }).eq('id', this.session.id);
       if (this.channel) { await c.removeChannel(this.channel); this.channel = null; }
     },
@@ -116,16 +117,33 @@ window.TT = window.TT || {};
       return r.data;
     },
 
-    /* a learner's answer travels to the teacher as they type */
+    /* A learner's answer travels to the teacher as they type.
+
+       It goes two ways on purpose. The broadcast is what the teacher
+       actually watches: it arrives at once and needs nothing switched on in
+       the database. The row saved afterwards is only the record, for the
+       end-of-lesson export and for a teacher who opens the class late. If
+       the save fails the class carries on regardless. */
     async answer(taskKey, itemKey, value) {
       if (!this.session || this.role !== 'learner') return;
-      var c = TT.sbLive();
       var s = await TT.auth.session(); if (!s) return;
-      await c.from('live_answers').upsert({
+
+      var row = {
         session_id: this.session.id, user_id: s.user.id,
         task_key: String(taskKey), item_key: String(itemKey),
-        value: String(value == null ? '' : value), updated_at: new Date().toISOString()
-      }, { onConflict: 'session_id,user_id,task_key,item_key' });
+        value: String(value == null ? '' : value),
+        updated_at: new Date().toISOString()
+      };
+
+      if (this.channel) {
+        this.channel.send({ type: 'broadcast', event: 'answer',
+          payload: Object.assign({ name: this._name || '' }, row) });
+      }
+
+      try {
+        await TT.sbLive().from('live_answers')
+          .upsert(row, { onConflict: 'session_id,user_id,task_key,item_key' });
+      } catch (e) {}
     },
 
     /* ---------------- shared ---------------- */
@@ -139,34 +157,39 @@ window.TT = window.TT || {};
       ch.on('broadcast', { event: 'page' }, function (m) {
         if (self.role === 'learner' && onEvent) onEvent({ type: 'page', url: m.payload.url });
       });
-      ch.on('postgres_changes',
-        { event: '*', schema: 'public', table: 'live_sessions', filter: 'id=eq.' + sessionId },
-        function (p) {
-          if (!p.new) return;
-          self.session = p.new;
-          if (self.role === 'learner' && onEvent) {
-            if (!p.new.is_open) onEvent({ type: 'closed' });
-            else {
-              onEvent({ type: 'task', index: p.new.current_task });
-              if (p.new.current_page) onEvent({ type: 'page', url: p.new.current_page });
-            }
-          }
-        });
-      ch.on('postgres_changes',
-        { event: '*', schema: 'public', table: 'live_answers', filter: 'session_id=eq.' + sessionId },
-        function (p) {
-          if (self.role === 'teacher' && onEvent) onEvent({ type: 'answer', row: p.new });
-        });
+      /* Everything travels by broadcast.
+
+         This used to listen for database changes instead. That only works
+         when the tables have been added to the realtime publication, and
+         when they have not, the whole channel is refused: the teacher's
+         clicks stopped reaching learners and the learners' typing never
+         reached the teacher, even though the connection itself was sound.
+         Broadcast needs nothing switched on, and arrives sooner. */
+      ch.on('broadcast', { event: 'closed' }, function () {
+        if (onEvent) onEvent({ type: 'closed' });
+      });
+      ch.on('broadcast', { event: 'answer' }, function (m) {
+        if (self.role === 'teacher' && onEvent) onEvent({ type: 'answer', row: m.payload });
+      });
       ch.on('presence', { event: 'sync' }, function () {
         if (self.role === 'teacher' && onEvent) onEvent({ type: 'roster', state: ch.presenceState() });
       });
 
-      ch.subscribe(async function (status) {
+      ch.subscribe(async function (status, err) {
+        if (onEvent) onEvent({ type: 'status', status: status, error: err || null });
         if (status !== 'SUBSCRIBED') return;
         var s = await TT.auth.session();
         var p = await TT.auth.profile();
-        ch.track({ user_id: s ? s.user.id : null, name: p ? p.full_name : 'Learner',
+        self._name = p ? p.full_name : 'Learner';
+        ch.track({ user_id: s ? s.user.id : null, name: self._name,
                   avatar: p ? p.avatar_url : null, role: self.role });
+
+        /* a learner joining midway lands where the class already is */
+        if (self.role === 'learner' && self.session && onEvent) {
+          if (self.session.current_task != null) {
+            onEvent({ type: 'task', index: self.session.current_task });
+          }
+        }
       });
       this.channel = ch;
     }

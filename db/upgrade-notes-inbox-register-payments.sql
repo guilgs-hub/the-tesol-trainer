@@ -138,3 +138,25 @@ create policy tp_teacher on public.teacher_prefs for all
 
 grant select, insert, update, delete
   on public.pay_rates, public.pay_cells, public.teacher_prefs to authenticated;
+
+-- ===================================================== the live classroom
+-- The class now travels by broadcast, which needs nothing switched on here.
+-- These two tables are still the written record: the end-of-lesson export,
+-- and what a teacher sees when they open the watch screen partway through.
+-- Adding them to the realtime publication is harmless and useful, but the
+-- class no longer depends on it.
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables
+                 where pubname = 'supabase_realtime'
+                   and schemaname = 'public' and tablename = 'live_sessions') then
+    alter publication supabase_realtime add table public.live_sessions;
+  end if;
+  if not exists (select 1 from pg_publication_tables
+                 where pubname = 'supabase_realtime'
+                   and schemaname = 'public' and tablename = 'live_answers') then
+    alter publication supabase_realtime add table public.live_answers;
+  end if;
+exception when others then
+  raise notice 'realtime publication not changed: %', sqlerrm;
+end $$;

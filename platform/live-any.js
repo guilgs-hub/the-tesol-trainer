@@ -62,6 +62,10 @@
 
   /* ------------------------------------------------------------- events */
   function onEvent(e) {
+    if (e.type === 'status' && e.status && e.status !== 'SUBSCRIBED' && e.status !== 'CLOSED') {
+      bar('The class connection is not working (' + e.status + ').', null, 'warn');
+      return;
+    }
     if (e.type === 'page' && mine && mine.role === 'learner') {
       if (e.url && e.url !== here) location.href = up().replace(/\/$/, '') + e.url;
     }

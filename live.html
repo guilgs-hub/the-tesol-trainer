@@ -136,7 +136,7 @@
       im.style.cssText = 'width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-6px;margin-right:7px';
       nm.appendChild(im);
     }
-    nm.appendChild(document.createTextNode(names[r.user_id] || 'Learner'));
+    nm.appendChild(document.createTextNode(names[r.user_id] || r.name || 'Learner'));
     tr.querySelector('.tk').textContent = r.task_key;
     tr.querySelector('.it').textContent = r.item_key;
     tr.querySelector('.val').textContent = r.value;
@@ -146,6 +146,18 @@
   function onEvent(e) {
     if (e.type === 'roster') paintRoster(e.state);
     if (e.type === 'answer') paintAnswer(e.row);
+
+    /* A silent failure here used to look like an empty class. Now the
+       screen says so, and says which kind. */
+    if (e.type === 'status') {
+      if (e.status === 'SUBSCRIBED') { say('', ''); return; }
+      if (e.status === 'CHANNEL_ERROR') {
+        say('The class connection was refused. Learners will not see your ' +
+            'clicks and their work will not reach this screen.', 'err');
+      } else if (e.status === 'TIMED_OUT') {
+        say('No answer from the class connection. Check the network and reload.', 'err');
+      }
+    }
   }
 
   async function start() {

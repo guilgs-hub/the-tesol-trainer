@@ -33,13 +33,23 @@ window.TT = window.TT || {};
       return r.data;
     },
 
-    /* the teacher moves: everyone follows */
+    /* The teacher moves: everyone follows.
+
+       The broadcast goes first and the database write second, on purpose.
+       Saving is only so a learner who reloads lands in the right place; if
+       it fails, the class should carry on rather than stop. It used to be
+       the other way round, and a single failed write took the lesson down
+       with it. */
     async setTask(index) {
       if (!this.session || this.role !== 'teacher') return;
-      var c = TT.sbLive();
       this.session.current_task = index;
-      await c.from('live_sessions').update({ current_task: index }).eq('id', this.session.id);
-      if (this.channel) this.channel.send({ type: 'broadcast', event: 'task', payload: { index: index } });
+      if (this.channel) {
+        this.channel.send({ type: 'broadcast', event: 'task', payload: { index: index } });
+      }
+      try {
+        await TT.sbLive().from('live_sessions')
+          .update({ current_task: index }).eq('id', this.session.id);
+      } catch (e) {}
     },
 
     async close(keepOpen) {
@@ -47,7 +57,8 @@ window.TT = window.TT || {};
       var c = TT.sbLive();
       if (keepOpen) { if (this.channel) { await c.removeChannel(this.channel); this.channel = null; } return; }
       if (this.channel) this.channel.send({ type: 'broadcast', event: 'closed', payload: {} });
-      await c.from('live_sessions').update({ is_open: false }).eq('id', this.session.id);
+      try { await c.from('live_sessions').update({ is_open: false }).eq('id', this.session.id); }
+      catch (e) {}
       if (this.channel) { await c.removeChannel(this.channel); this.channel = null; }
     },
 
@@ -68,13 +79,25 @@ window.TT = window.TT || {};
       await c.from('live_answers').delete().eq('session_id', this.session.id);
     },
 
-    /* the teacher moves to another page: everyone follows */
+    /* The teacher opens another page: everyone follows.
+
+       current_page arrived in a later migration than the table itself, so
+       on a database where that migration was never run this write fails.
+       The broadcast is what moves the class, so it happens first and the
+       write is allowed to fail quietly. */
     async setPage(url) {
       if (!this.session || this.role !== 'teacher') return;
-      var c = TT.sbLive();
       this.session.current_page = url;
-      await c.from('live_sessions').update({ current_page: url }).eq('id', this.session.id);
-      if (this.channel) this.channel.send({ type: 'broadcast', event: 'page', payload: { url: url } });
+      if (this.channel) {
+        this.channel.send({ type: 'broadcast', event: 'page', payload: { url: url } });
+      }
+      try {
+        var r = await TT.sbLive().from('live_sessions')
+          .update({ current_page: url }).eq('id', this.session.id);
+        if (r && r.error) throw r.error;
+      } catch (e) {
+        if (window.console) console.warn('live: current_page not saved -', e.message || e);
+      }
     },
 
     /* pick a running class back up after the page changed */

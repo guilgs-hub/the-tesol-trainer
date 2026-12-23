@@ -140,6 +140,11 @@ grant select, insert, update, delete
   on public.pay_rates, public.pay_cells, public.teacher_prefs to authenticated;
 
 -- ===================================================== the live classroom
+-- current_page arrived in a later migration than live_sessions itself, so a
+-- database that skipped it has a table without the column. Adding it here
+-- too, because the live class writes to it.
+alter table if exists public.live_sessions add column if not exists current_page text;
+
 -- The class now travels by broadcast, which needs nothing switched on here.
 -- These two tables are still the written record: the end-of-lesson export,
 -- and what a teacher sees when they open the watch screen partway through.

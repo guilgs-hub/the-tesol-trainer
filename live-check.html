@@ -73,9 +73,41 @@
     var me = await TT.auth.profile();
     say('  signed in ' + (me ? me.full_name + ' (' + me.role + ')' : s.user.id), 'good');
 
-    var c = await TT.sbLiveAuth();
+    var c = TT.sbLiveAuth ? await TT.sbLiveAuth() : TT.sb();
     if (!c) { say('  no connection object at all', 'bad'); this.disabled = false; return; }
     try { say('  socket    ' + c.realtime.endPoint); } catch (e) {}
+
+    /* Everything the live class needs from the database. A missing table or
+       column is what has been breaking it, and none of it shows up in a
+       plain connection test. */
+    say('\n<b>What the class needs</b>');
+    var checks = [
+      { t: 'live_sessions', cols: 'id, teacher_id, lesson_key, join_code, current_task, is_open' },
+      { t: 'live_sessions', cols: 'current_page', note: 'the column that moves everyone to a new page' },
+      { t: 'live_answers',  cols: 'session_id, user_id, task_key, item_key, value' },
+      { t: 'live_participants', cols: 'session_id, user_id' }
+    ];
+    var missing = 0;
+    for (var ci = 0; ci < checks.length; ci++) {
+      var k = checks[ci];
+      try {
+        var got = await c.from(k.t).select(k.cols).limit(1);
+        if (got.error) {
+          missing++;
+          say('  MISSING  ' + k.t + ' (' + k.cols + ')', 'bad');
+          say('           ' + got.error.message, 'bad');
+        } else {
+          say('  ok       ' + k.t + ' (' + k.cols + ')', 'good');
+        }
+      } catch (e) {
+        missing++;
+        say('  MISSING  ' + k.t + ' - ' + (e.message || e), 'bad');
+      }
+    }
+    if (missing) {
+      say('\n  ' + missing + ' thing(s) the class needs are not in your database.', 'bad');
+      say('  Run schema.sql and the upgrade files in Supabase.', 'bad');
+    }
 
     var room = 'livecheck:' + (document.getElementById('room').value.trim() || 'test');
     say('\n<b>Opening ' + room + '</b>');

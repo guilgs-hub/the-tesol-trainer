@@ -94,36 +94,44 @@ const LESSON = {
     },
 
     {
-      n: 7, type: 'vocab', title: 'Before you listen', skill: 'Vocabulary',
-      instr: 'Ten items the speakers use. Match each to its meaning, then check.',
+      n: 7, type: 'vocab', title: 'Before you listen (A)', skill: 'Vocabulary',
+      instr: 'Five items the speakers use. Match each to its meaning, then check.',
       defs: [
-        'Hard, slow and demanding progress.',
-        'Trapped in a boring, unchanging routine.',
-        'Spare time with nothing to fill it.',
+        'Reduce a long list of possibilities to a short one.',
         'Something you do only in order to get something else, not for itself.',
-        'The reward or result you finally get for the effort you put in.',
         'From the very beginning, with nothing already prepared.',
         'Not good enough, or not enough of it.',
-        'A reason that makes someone want to do something.',
-        'Reduce a long list of possibilities to a short one.',
-        'Change from one thing to another.'
+        'A reason that makes someone want to do something.'
       ],
       items: [
-        { word: 'a means to an end', pos: '(n)', key: 'd', ipa: '/\u0259 mi\u02d0nz tu \u0259n \u02c8end/', phon: 'uh MEENZ too uhn END', example: 'For her the certificate was only a means to an end.' },
-        { word: 'from scratch', pos: '(adv)', key: 'f', ipa: '/fr\u0259m \u02c8skr\u00e6t\u0283/', phon: 'from SKRATCH', example: 'I had to learn the alphabet from scratch.' },
-        { word: 'inadequate', pos: '(adj)', key: 'g', ipa: '/\u026an\u02c8\u00e6d\u026akw\u0259t/', phon: 'in-AD-i-kwuht', example: 'My Spanish was completely inadequate for the meeting.' },
-        { word: 'an incentive', pos: '(n)', key: 'h', ipa: '/\u026an\u02c8sent\u026av/', phon: 'in-SEN-tiv', example: 'Living there gave me a real incentive to learn.' },
-        { word: 'narrow something down', pos: '(v)', key: 'i', ipa: '/\u02c8n\u00e6r\u0259\u028a da\u028an/', phon: 'NA-roh DOWN', example: 'I narrowed it down to German or Japanese.' },
-        { word: 'the payoff', pos: '(n)', key: 'e', ipa: '/\u02c8pe\u026a\u0252f/', phon: 'PAY-off', example: 'The payoff came two years later, in an interview.' },
-        { word: 'stuck in a rut', pos: '(adj)', key: 'b', ipa: '/\u02ccst\u028ck \u026an \u0259 \u02c8r\u028ct/', phon: 'stuk in uh RUT', example: 'I was stuck in a rut and wanted something new.' },
-        { word: 'switch', pos: '(v)', key: 'j', ipa: '/sw\u026at\u0283/', phon: 'SWICH', example: 'I switched from French to Mandarin after a year.' },
+        { word: 'a means to an end', pos: '(n)', key: 'b', ipa: '/\u0259 mi\u02d0nz tu \u0259n \u02c8end/', phon: 'uh MEENZ too uhn END', example: 'For her the certificate was only a means to an end.' },
+        { word: 'from scratch', pos: '(adv)', key: 'c', ipa: '/fr\u0259m \u02c8skr\u00e6t\u0283/', phon: 'from SKRATCH', example: 'I had to learn the alphabet from scratch.' },
+        { word: 'inadequate', pos: '(adj)', key: 'd', ipa: '/\u026an\u02c8\u00e6d\u026akw\u0259t/', phon: 'in-AD-i-kwuht', example: 'My Spanish was completely inadequate for the meeting.' },
+        { word: 'an incentive', pos: '(n)', key: 'e', ipa: '/\u026an\u02c8sent\u026av/', phon: 'in-SEN-tiv', example: 'Living there gave me a real incentive to learn.' },
+        { word: 'narrow something down', pos: '(v)', key: 'a', ipa: '/\u02c8n\u00e6r\u0259\u028a da\u028an/', phon: 'NA-roh DOWN', example: 'I narrowed it down to German or Japanese.' }
+      ]
+    },
+    {
+      n: 8, type: 'vocab', title: 'Before you listen (B)', skill: 'Vocabulary',
+      instr: 'Five items the speakers use. Match each to its meaning, then check.',
+      defs: [
+        'Hard, slow and demanding progress.',
+        'The reward or result you finally get for the effort you put in.',
+        'Spare time with nothing to fill it.',
+        'Change from one thing to another.',
+        'Trapped in a boring, unchanging routine.'
+      ],
+      items: [
+        { word: 'the payoff', pos: '(n)', key: 'b', ipa: '/\u02c8pe\u026a\u0252f/', phon: 'PAY-off', example: 'The payoff came two years later, in an interview.' },
+        { word: 'stuck in a rut', pos: '(adj)', key: 'e', ipa: '/\u02ccst\u028ck \u026an \u0259 \u02c8r\u028ct/', phon: 'stuk in uh RUT', example: 'I was stuck in a rut and wanted something new.' },
+        { word: 'switch', pos: '(v)', key: 'd', ipa: '/sw\u026at\u0283/', phon: 'SWICH', example: 'I switched from French to Mandarin after a year.' },
         { word: 'time on my hands', pos: '(n)', key: 'c', ipa: '/\u02ccta\u026am \u0252n ma\u026a \u02c8h\u00e6ndz/', phon: 'TIME on my HANDZ', example: 'After I retired I had time on my hands.' },
         { word: 'tough going', pos: '(adj)', key: 'a', ipa: '/\u02cct\u028cf \u02c8\u0261\u0259\u028a\u026a\u014b/', phon: 'TUF GOH-ing', example: 'The first six months were tough going.' }
       ]
     },
 
     {
-      n: 8, type: 'text', title: 'Listening Part 4', skill: 'Listening Part 4',
+      n: 9, type: 'text', title: 'Listening Part 4', skill: 'Listening Part 4',
       instr: 'Five short extracts, two tasks, one listening. Read both lists before you press play, and do both tasks while you listen. You hear the recording twice.',
       heading: 'LEARNING A FOREIGN LANGUAGE',
       html: `<p><audio controls preload="none" src="listening.mp3" style="width:100%;max-width:560px"></audio></p>
@@ -161,7 +169,7 @@ const LESSON = {
     },
 
     {
-      n: 9, type: 'discuss', title: 'Speaking task', skill: 'Speaking Parts 3–4',
+      n: 10, type: 'discuss', title: 'Speaking task', skill: 'Speaking Parts 3–4',
       instr: 'In pairs or threes. Use at least four items from Activity 7.',
       prompts: [
         { q: 'How important are foreign languages in life?' },
@@ -173,7 +181,7 @@ const LESSON = {
     },
 
     {
-      n: 10, type: 'gapfill', title: 'Word formation workout', skill: 'Reading & Use of English Part 3',
+      n: 11, type: 'gapfill', title: 'Word formation workout', skill: 'Reading & Use of English Part 3',
       instr: 'Forty items, in pairs, as fast as you can go without guessing. Put the word in brackets into the right form. The answer may be positive or negative.',
       hint: 'Decide the part of speech first, then the prefix. Roughly a quarter of these need a negative.',
       items: [

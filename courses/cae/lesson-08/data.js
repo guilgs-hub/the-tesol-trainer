@@ -40,40 +40,48 @@ const LESSON = {
     },
 
     {
-      n: 3, type: 'vocab', title: 'Twelve idioms', skill: 'Vocabulary',
-      instr: 'Match each idiom to its meaning. They are all in the reading.',
+      n: 3, type: 'vocab', title: 'Twelve idioms (A)', skill: 'Vocabulary',
+      instr: 'Six of them. match each idiom to its meaning. They are all in the reading.',
       defs: [
-        'Pursuing completely the wrong explanation.',
-        'Practical, modest and easy to talk to.',
-        'Deal with a difficult thing directly and bravely.',
-        'In a situation you do not have the knowledge or skill to handle.',
-        'Exhaust yourself by working early and late.',
-        'Do something that makes strangers relax with each other.',
-        'Deliberately not told something you needed to know.',
-        'Unfair or hypocritical, coming from that particular person.',
-        'Attack somebody unfairly, below the level of fair argument.',
-        'Behave in a way that is likely to cause you trouble later.',
         'Watch carefully, often discreetly.',
-        'Gradually learn how a job is done.'
+        'In a situation you do not have the knowledge or skill to handle.',
+        'Gradually learn how a job is done.',
+        'Practical, modest and easy to talk to.',
+        'Deliberately not told something you needed to know.',
+        'Do something that makes strangers relax with each other.'
       ],
       items: [
-        { word: 'down to earth', pos: '(adj)', key: 'b', ipa: '/ˌdaʊn tu ˈɜːθ/', phon: 'down too URTH', example: 'Her manager was down to earth, which was a relief.' },
+        { word: 'down to earth', pos: '(adj)', key: 'd', ipa: '/ˌdaʊn tu ˈɜːθ/', phon: 'down too URTH', example: 'Her manager was down to earth, which was a relief.' },
         { word: 'break the ice', pos: '(v)', key: 'f', ipa: '/ˌbreɪk ði ˈaɪs/', phon: 'brayk thee ICE', example: 'A ten-minute quiz is enough to break the ice.' },
-        { word: 'out of your depth', pos: '(adj)', key: 'd', ipa: '/ˌateʊt əv jɔː ˈdepθ/', phon: 'owt uhv yor DEPTH', example: 'By the second week I was out of my depth.' },
-        { word: 'keep somebody in the dark', pos: '(v)', key: 'g', ipa: '/ˌkɪːp ˈsʌmbədi ɪn ðə ˈdɑːk/', phon: 'keep SUM-buh-dee in thuh DARK', example: 'I had been kept in the dark about who was running it.' },
-        { word: 'keep an eye on', pos: '(v)', key: 'k', ipa: '/ˌkɪːp ən ˈaɪ ɒn/', phon: 'keep uhn EYE on', example: 'He kept an eye on the door while he thought.' },
-        { word: 'learn the ropes', pos: '(v)', key: 'l', ipa: '/ˌlɜːn ðə ˈrəʊps/', phon: 'lurn thuh ROHPS', example: 'She spent two days learning the ropes.' },
-        { word: 'burn the candle at both ends', pos: '(v)', key: 'e', ipa: '/ˌbɜːn ðə ˈkændl ət ˌbəʊθ ˈendz/', phon: 'burn thuh KAN-dl at bohth ENDZ', example: 'Arriving early and staying late is burning the candle at both ends.' },
-        { word: 'play with fire', pos: '(v)', key: 'j', ipa: '/ˌpleɪ wɪð ˈfaɪə/', phon: 'play widh FY-uh', example: 'Pretending to understand is playing with fire.' },
-        { word: 'a bit rich', pos: '(adj)', key: 'h', ipa: '/ə ˌbɪt ˈrɪtʃ/', phon: 'uh bit RICH', example: 'That was a bit rich from someone who emails at eleven at night.' },
+        { word: 'out of your depth', pos: '(adj)', key: 'b', ipa: '/ˌateʊt əv jɔː ˈdepθ/', phon: 'owt uhv yor DEPTH', example: 'By the second week I was out of my depth.' },
+        { word: 'keep somebody in the dark', pos: '(v)', key: 'e', ipa: '/ˌkɪːp ˈsʌmbədi ɪn ðə ˈdɑːk/', phon: 'keep SUM-buh-dee in thuh DARK', example: 'I had been kept in the dark about who was running it.' },
+        { word: 'keep an eye on', pos: '(v)', key: 'a', ipa: '/ˌkɪːp ən ˈaɪ ɒn/', phon: 'keep uhn EYE on', example: 'He kept an eye on the door while he thought.' },
+        { word: 'learn the ropes', pos: '(v)', key: 'c', ipa: '/ˌlɜːn ðə ˈrəʊps/', phon: 'lurn thuh ROHPS', example: 'She spent two days learning the ropes.' }
+      ]
+    },
+    {
+      n: 4, type: 'vocab', title: 'Twelve idioms (B)', skill: 'Vocabulary',
+      instr: 'Six of them. match each idiom to its meaning. They are all in the reading.',
+      defs: [
+        'Pursuing completely the wrong explanation.',
+        'Unfair or hypocritical, coming from that particular person.',
+        'Attack somebody unfairly, below the level of fair argument.',
+        'Deal with a difficult thing directly and bravely.',
+        'Behave in a way that is likely to cause you trouble later.',
+        'Exhaust yourself by working early and late.'
+      ],
+      items: [
+        { word: 'burn the candle at both ends', pos: '(v)', key: 'f', ipa: '/ˌbɜːn ðə ˈkændl ət ˌbəʊθ ˈendz/', phon: 'burn thuh KAN-dl at bohth ENDZ', example: 'Arriving early and staying late is burning the candle at both ends.' },
+        { word: 'play with fire', pos: '(v)', key: 'e', ipa: '/ˌpleɪ wɪð ˈfaɪə/', phon: 'play widh FY-uh', example: 'Pretending to understand is playing with fire.' },
+        { word: 'a bit rich', pos: '(adj)', key: 'b', ipa: '/ə ˌbɪt ˈrɪtʃ/', phon: 'uh bit RICH', example: 'That was a bit rich from someone who emails at eleven at night.' },
         { word: 'bark up the wrong tree', pos: '(v)', key: 'a', ipa: '/ˌbɑːk ʌp ðə ˌrɒŋ ˈtriː/', phon: 'bark up thuh rong TREE', example: 'I was barking up the wrong tree entirely.' },
-        { word: 'hit below the belt', pos: '(v)', key: 'i', ipa: '/ˌhɪt bɪˌləʊ ðə ˈbelt/', phon: 'hit bi-LOH thuh BELT', example: 'Bringing up his divorce was hitting below the belt.' },
-        { word: 'take the bull by the horns', pos: '(v)', key: 'c', ipa: '/ˌteɪk ðə ˈbʊl baɪ ðə ˈhɔːnz/', phon: 'tayk thuh BUUL by thuh HORNZ', example: 'She took the bull by the horns and asked.' }
+        { word: 'hit below the belt', pos: '(v)', key: 'c', ipa: '/ˌhɪt bɪˌləʊ ðə ˈbelt/', phon: 'hit bi-LOH thuh BELT', example: 'Bringing up his divorce was hitting below the belt.' },
+        { word: 'take the bull by the horns', pos: '(v)', key: 'd', ipa: '/ˌteɪk ðə ˈbʊl baɪ ðə ˈhɔːnz/', phon: 'tayk thuh BUUL by thuh HORNZ', example: 'She took the bull by the horns and asked.' }
       ]
     },
 
     {
-      n: 4, type: 'gapfill', title: 'Put them to work', skill: 'Vocabulary',
+      n: 5, type: 'gapfill', title: 'Put them to work', skill: 'Vocabulary',
       instr: 'Complete each sentence with the right form of the idiom in brackets. Mind the tense and the pronoun.',
       hint: 'Idioms are fixed, but the verb inside them still has to agree and inflect.',
       items: [
@@ -89,7 +97,7 @@ const LESSON = {
     },
 
     {
-      n: 5, type: 'gapfill', title: 'Key word transformations', skill: 'Reading & Use of English Part 4',
+      n: 6, type: 'gapfill', title: 'Key word transformations', skill: 'Reading & Use of English Part 4',
       instr: 'Complete the second sentence so it means the same as the first, using the word given. Between three and six words, including the word given.',
       hint: 'Part 4 rewards the fixed expression. If your answer is grammatical but plain, it is probably not the one being tested.',
       items: [
@@ -109,7 +117,7 @@ const LESSON = {
     },
 
     {
-      n: 6, type: 'discuss', title: 'Reading the writing task', skill: 'Writing Part 2',
+      n: 7, type: 'discuss', title: 'Reading the writing task', skill: 'Writing Part 2',
       instr: 'Read the prompt below, then answer the four questions before anybody writes a word.',
       prompts: [
         { q: 'The prompt: an English friend has written to you. Part of the email says:',
@@ -124,7 +132,7 @@ const LESSON = {
     },
 
     {
-      n: 7, type: 'discuss', title: 'Four sentences first', skill: 'Writing Part 2',
+      n: 8, type: 'discuss', title: 'Four sentences first', skill: 'Writing Part 2',
       instr: 'Before the full answer, write four sentences you could actually use in the reply. One idiom in each. Read them to your partner and cut any that sound bolted on.',
       prompts: [
         { q: 'One sentence describing how you felt at the time.' },
@@ -137,7 +145,7 @@ const LESSON = {
     },
 
     {
-      n: 8, type: 'discuss', title: 'Write it', skill: 'Writing Part 2',
+      n: 9, type: 'discuss', title: 'Write it', skill: 'Writing Part 2',
       instr: 'Now write the reply, 220 to 260 words. Use the four sentences you kept. Twenty-five minutes.',
       prompts: [
         { q: 'Before you hand it in, check these four things:',

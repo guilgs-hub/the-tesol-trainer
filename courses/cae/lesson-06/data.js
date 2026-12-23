@@ -22,36 +22,44 @@ const LESSON = {
     },
 
     {
-      n: 2, type: 'vocab', title: 'The vocabulary of heritage', skill: 'Vocabulary',
-      instr: 'Ten items from the reading. Match each to its meaning, then check.',
+      n: 2, type: 'vocab', title: 'The vocabulary of heritage (A)', skill: 'Vocabulary',
+      instr: 'Five items from the reading. Match each to its meaning, then check.',
       defs: [
-        'The sense of belonging to a particular group.',
-        'Something regarded as too important to question.',
         'Taken from another culture without permission or understanding.',
-        'Deeply established and difficult to change.',
+        'The sense of belonging to a particular group.',
         'Passed from one generation to the next.',
-        'Kept in its original state, deliberately and often artificially.',
+        'Deeply established and difficult to change.',
+        'Kept in its original state, deliberately and often artificially.'
+      ],
+      items: [
+        { word: 'handed down', pos: '(phr v)', key: 'c', ipa: '/ˌhændɪd ˈdaʊn/', phon: 'HAN-did DOWN', example: 'The recipe was handed down through four generations and altered by every one of them.' },
+        { word: 'preserved', pos: '(adj)', key: 'e', ipa: '/prɪˈzɜːvd/', phon: 'pri-ZURVD', example: 'A carefully preserved ceremony can be the one nobody actually takes part in.' },
+        { word: 'cultural identity', pos: '(n)', key: 'b', ipa: '/ˈkʌltʃərəl aɪˈdentəti/', phon: 'KUL-chuh-ruhl eye-DEN-ti-tee', example: 'Food turned out to matter more to their cultural identity than language did.' },
+        { word: 'appropriated', pos: '(adj)', key: 'a', ipa: '/əˈprəʊprieɪtɪd/', phon: 'uh-PROH-pree-ay-tid', example: 'The pattern was appropriated by a fashion house that had never asked.' },
+        { word: 'entrenched', pos: '(adj)', key: 'd', ipa: '/ɪnˈtrentʃt/', phon: 'in-TRENCHT', example: 'The custom is so entrenched that nobody remembers choosing it.' }
+      ]
+    },
+    {
+      n: 3, type: 'vocab', title: 'The vocabulary of heritage (B)', skill: 'Vocabulary',
+      instr: 'Five items from the reading. Match each to its meaning, then check.',
+      defs: [
+        'Something regarded as too important to question.',
         'Made simpler and more appealing for visitors.',
         'The gradual mixing of cultures through contact and trade.',
         'Existing in practice rather than in writing.',
         'Revived after a period of being forgotten.'
       ],
       items: [
-        { word: 'handed down', pos: '(phr v)', key: 'e', ipa: '/ˌhændɪd ˈdaʊn/', phon: 'HAN-did DOWN', example: 'The recipe was handed down through four generations and altered by every one of them.' },
-        { word: 'preserved', pos: '(adj)', key: 'f', ipa: '/prɪˈzɜːvd/', phon: 'pri-ZURVD', example: 'A carefully preserved ceremony can be the one nobody actually takes part in.' },
-        { word: 'cultural identity', pos: '(n)', key: 'a', ipa: '/ˈkʌltʃərəl aɪˈdentəti/', phon: 'KUL-chuh-ruhl eye-DEN-ti-tee', example: 'Food turned out to matter more to their cultural identity than language did.' },
-        { word: 'appropriated', pos: '(adj)', key: 'c', ipa: '/əˈprəʊprieɪtɪd/', phon: 'uh-PROH-pree-ay-tid', example: 'The pattern was appropriated by a fashion house that had never asked.' },
-        { word: 'entrenched', pos: '(adj)', key: 'd', ipa: '/ɪnˈtrentʃt/', phon: 'in-TRENCHT', example: 'The custom is so entrenched that nobody remembers choosing it.' },
-        { word: 'sanitised', pos: '(adj)', key: 'g', ipa: '/ˈsænɪtaɪzd/', phon: 'SAN-i-tized', example: 'What the tourists see is a sanitised version, forty minutes long.' },
-        { word: 'cross-pollination', pos: '(n)', key: 'h', ipa: '/ˌkrɒs pɒlɪˈneɪʃn/', phon: 'kross pol-i-NAY-shuhn', example: 'Centuries of cross-pollination produced the dish they now call authentic.' },
-        { word: 'sacrosanct', pos: '(adj)', key: 'b', ipa: '/ˈsækrəʊsæŋkt/', phon: 'SAK-roh-sankt', example: 'The date is sacrosanct; everything else about the festival is negotiable.' },
-        { word: 'revived', pos: '(adj)', key: 'j', ipa: '/rɪˈvaɪvd/', phon: 'ri-VYVD', example: 'The revived dance is danced faster than the original ever was.' },
-        { word: 'unwritten', pos: '(adj)', key: 'i', ipa: '/ʌnˈrɪtn/', phon: 'un-RIT-uhn', example: 'The rules are unwritten, which is precisely why they are obeyed.' }
+        { word: 'sanitised', pos: '(adj)', key: 'b', ipa: '/ˈsænɪtaɪzd/', phon: 'SAN-i-tized', example: 'What the tourists see is a sanitised version, forty minutes long.' },
+        { word: 'cross-pollination', pos: '(n)', key: 'c', ipa: '/ˌkrɒs pɒlɪˈneɪʃn/', phon: 'kross pol-i-NAY-shuhn', example: 'Centuries of cross-pollination produced the dish they now call authentic.' },
+        { word: 'sacrosanct', pos: '(adj)', key: 'a', ipa: '/ˈsækrəʊsæŋkt/', phon: 'SAK-roh-sankt', example: 'The date is sacrosanct; everything else about the festival is negotiable.' },
+        { word: 'revived', pos: '(adj)', key: 'e', ipa: '/rɪˈvaɪvd/', phon: 'ri-VYVD', example: 'The revived dance is danced faster than the original ever was.' },
+        { word: 'unwritten', pos: '(adj)', key: 'd', ipa: '/ʌnˈrɪtn/', phon: 'un-RIT-uhn', example: 'The rules are unwritten, which is precisely why they are obeyed.' }
       ]
     },
 
     {
-      n: 3, type: 'text', title: 'Reading for gist', skill: 'Reading',
+      n: 4, type: 'text', title: 'Reading for gist', skill: 'Reading',
       instr: 'Read it straight through. The question is what the writer thinks a living tradition is.',
       heading: 'THE RECIPE THAT NEVER EXISTED',
       html: `<p>Every family has a dish that is made the proper way, and every family is wrong about it. Ask three relatives and you will get three versions, each certain, each describing a method that was settled long ago and <em>handed down</em> unchanged. Ask what the grandmother actually did and you will usually find she improvised, substituted, and once left an ingredient out for twenty years because it had become expensive.</p>
@@ -68,7 +76,7 @@ const LESSON = {
     },
 
     {
-      n: 4, type: 'gapfill', title: 'Key word transformations', skill: 'Reading & Use of English Part 4',
+      n: 5, type: 'gapfill', title: 'Key word transformations', skill: 'Reading & Use of English Part 4',
       instr: 'Complete each sentence with one word from the lesson so that it means the same as the sentence above it. Watch the form.',
       hint: 'handed · preserved · identity · appropriated · entrenched · sanitised · cross-pollination · sacrosanct · revived · unwritten',
       items: [
@@ -86,7 +94,7 @@ const LESSON = {
     },
 
     {
-      n: 5, type: 'rephrase', title: 'Say it another way', skill: 'Use of English – paraphrase',
+      n: 6, type: 'rephrase', title: 'Say it another way', skill: 'Use of English – paraphrase',
       instr: 'Rephrase each sentence with the language from this lesson. Press Check, then compare with the model.',
       items: [
         { s: 'The festival they show tourists has had all the difficult parts taken out.',
@@ -111,7 +119,7 @@ const LESSON = {
     },
 
     {
-      n: 6, type: 'match', title: 'Make the sentences', skill: 'Vocabulary',
+      n: 7, type: 'match', title: 'Make the sentences', skill: 'Vocabulary',
       instr: 'Match each beginning (1–8) with its ending (a–h).',
       options: [
         { k: 'a', h: 'and every generation altered it.' },
@@ -147,7 +155,7 @@ const LESSON = {
     },
 
     {
-      n: 7, type: 'discuss', title: 'Speaking task', skill: 'Speaking Parts 3–4',
+      n: 8, type: 'discuss', title: 'Speaking task', skill: 'Speaking Parts 3–4',
       instr: 'In pairs or threes. Two minutes on the options, one minute to agree. Use at least four items from Activities 2 and 4.',
       prompts: [
         { q: 'Here are ways a country might look after a tradition. Talk about how well each would work, then decide which two do the most good.',

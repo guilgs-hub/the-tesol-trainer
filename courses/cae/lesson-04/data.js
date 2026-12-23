@@ -22,36 +22,44 @@ const LESSON = {
     },
 
     {
-      n: 2, type: 'vocab', title: 'The vocabulary of a working life', skill: 'Vocabulary',
-      instr: 'Ten items from the reading. Match each to its meaning, then check – the answer brings the pronunciation and an example with it.',
+      n: 2, type: 'vocab', title: 'The vocabulary of a working life (A)', skill: 'Vocabulary',
+      instr: 'Five items from the reading. Match each to its meaning, then check – the answer brings the pronunciation and an example with it.',
       defs: [
         'A period away from a job, usually agreed and temporary.',
-        'Work that fills the hours without producing anything useful.',
         'The feeling that your work has no meaning or value.',
-        'Persuade someone to leave their job and join you.',
-        'The unwritten expectations between an employer and an employee.',
-        'Leave a job quietly, without a fuss or a confrontation.',
-        'Gradual exhaustion caused by work that never lets up.',
         'Move to a job at the same level rather than a higher one.',
         'A stage at which progress stops although nothing has gone wrong.',
-        'A skill or quality that makes you difficult to replace.'
+        'Gradual exhaustion caused by work that never lets up.'
       ],
       items: [
-        { word: 'plateau', pos: '(n)', key: 'i', ipa: '/ˈplætəʊ/', phon: 'PLAT-oh', example: 'She hit a plateau in her third year and no one could tell her why.' },
-        { word: 'a sideways move', pos: '(n)', key: 'h', ipa: '/ˈsaɪdweɪz muːv/', phon: 'SIDE-ways moov', example: 'He took a sideways move into research and has never regretted it.' },
-        { word: 'burnout', pos: '(n)', key: 'g', ipa: '/ˈbɜːnaʊt/', phon: 'BURN-out', example: 'Burnout is not tiredness; you cannot sleep it off.' },
-        { word: 'disillusionment', pos: '(n)', key: 'c', ipa: '/ˌdɪsɪˈluːʒnmənt/', phon: 'diss-i-LOO-zhuhn-muhnt', example: 'The disillusionment set in long before she handed in her notice.' },
-        { word: 'a sabbatical', pos: '(n)', key: 'a', ipa: '/səˈbætɪkl/', phon: 'suh-BAT-i-kuhl', example: 'He took a six-month sabbatical and came back a different teacher.' },
-        { word: 'the psychological contract', pos: '(n)', key: 'e', ipa: '/ˌsaɪkəˈlɒdʒɪkl ˈkɒntrækt/', phon: 'sy-kuh-LOJ-i-kuhl KON-trakt', example: 'Nothing in writing was broken, but the psychological contract was.' },
-        { word: 'poach', pos: '(v)', key: 'd', ipa: '/pəʊtʃ/', phon: 'pohch – rhymes with "coach"', example: 'Their best engineer was poached by a rival within a month.' },
-        { word: 'leverage', pos: '(n)', key: 'j', ipa: '/ˈliːvərɪdʒ/', phon: 'LEE-vuh-rij', example: 'Being the only person who understands the system gives her real leverage.' },
-        { word: 'busywork', pos: '(n)', key: 'b', ipa: '/ˈbɪziwɜːk/', phon: 'BIZ-ee-wurk', example: 'Most of the week was busywork, and everybody in the room knew it.' },
-        { word: 'bow out', pos: '(phr v)', key: 'f', ipa: '/baʊ aʊt/', phon: 'bow (as in "now") OUT', example: 'She bowed out at the end of the project without a word of complaint.' }
+        { word: 'plateau', pos: '(n)', key: 'd', ipa: '/ˈplætəʊ/', phon: 'PLAT-oh', example: 'She hit a plateau in her third year and no one could tell her why.' },
+        { word: 'a sideways move', pos: '(n)', key: 'c', ipa: '/ˈsaɪdweɪz muːv/', phon: 'SIDE-ways moov', example: 'He took a sideways move into research and has never regretted it.' },
+        { word: 'burnout', pos: '(n)', key: 'e', ipa: '/ˈbɜːnaʊt/', phon: 'BURN-out', example: 'Burnout is not tiredness; you cannot sleep it off.' },
+        { word: 'disillusionment', pos: '(n)', key: 'b', ipa: '/ˌdɪsɪˈluːʒnmənt/', phon: 'diss-i-LOO-zhuhn-muhnt', example: 'The disillusionment set in long before she handed in her notice.' },
+        { word: 'a sabbatical', pos: '(n)', key: 'a', ipa: '/səˈbætɪkl/', phon: 'suh-BAT-i-kuhl', example: 'He took a six-month sabbatical and came back a different teacher.' }
+      ]
+    },
+    {
+      n: 3, type: 'vocab', title: 'The vocabulary of a working life (B)', skill: 'Vocabulary',
+      instr: 'Five items from the reading. Match each to its meaning, then check – the answer brings the pronunciation and an example with it.',
+      defs: [
+        'A skill or quality that makes you difficult to replace.',
+        'Leave a job quietly, without a fuss or a confrontation.',
+        'Persuade someone to leave their job and join you.',
+        'The unwritten expectations between an employer and an employee.',
+        'Work that fills the hours without producing anything useful.'
+      ],
+      items: [
+        { word: 'the psychological contract', pos: '(n)', key: 'd', ipa: '/ˌsaɪkəˈlɒdʒɪkl ˈkɒntrækt/', phon: 'sy-kuh-LOJ-i-kuhl KON-trakt', example: 'Nothing in writing was broken, but the psychological contract was.' },
+        { word: 'poach', pos: '(v)', key: 'c', ipa: '/pəʊtʃ/', phon: 'pohch – rhymes with "coach"', example: 'Their best engineer was poached by a rival within a month.' },
+        { word: 'leverage', pos: '(n)', key: 'a', ipa: '/ˈliːvərɪdʒ/', phon: 'LEE-vuh-rij', example: 'Being the only person who understands the system gives her real leverage.' },
+        { word: 'busywork', pos: '(n)', key: 'e', ipa: '/ˈbɪziwɜːk/', phon: 'BIZ-ee-wurk', example: 'Most of the week was busywork, and everybody in the room knew it.' },
+        { word: 'bow out', pos: '(phr v)', key: 'b', ipa: '/baʊ aʊt/', phon: 'bow (as in "now") OUT', example: 'She bowed out at the end of the project without a word of complaint.' }
       ]
     },
 
     {
-      n: 3, type: 'text', title: 'Reading for gist', skill: 'Reading',
+      n: 4, type: 'text', title: 'Reading for gist', skill: 'Reading',
       instr: 'Read it straight through. The question is what the writer thinks the real reason is.',
       heading: 'LEAVING WHILE YOU ARE WINNING',
       html: `<p>The exit interview is the least honest conversation in professional life. People give the reasons that are easy to say – a shorter commute, a better offer, a wish to spend more time with family – and the company writes them down, because written-down reasons can be managed. Nobody says the true one, which is often closer to this: nothing was wrong, and that was the problem.</p>
@@ -68,7 +76,7 @@ const LESSON = {
     },
 
     {
-      n: 4, type: 'gapfill', title: 'Open cloze', skill: 'Reading & Use of English Part 2',
+      n: 5, type: 'gapfill', title: 'Open cloze', skill: 'Reading & Use of English Part 2',
       instr: 'Complete each sentence with one word from the lesson. Watch the form – two of these need a different ending from the one you met in Activity 2.',
       hint: 'plateau · sideways · burnout · disillusionment · sabbatical · contract · poached · leverage · busywork · bow',
       items: [
@@ -86,7 +94,7 @@ const LESSON = {
     },
 
     {
-      n: 5, type: 'rephrase', title: 'Say it another way', skill: 'Use of English – paraphrase',
+      n: 6, type: 'rephrase', title: 'Say it another way', skill: 'Use of English – paraphrase',
       instr: 'Rephrase each sentence using the language from this lesson, keeping the meaning. Press Check, then compare yours with the model.',
       items: [
         { s: 'She was doing well but had stopped making progress and could not say why.',
@@ -111,7 +119,7 @@ const LESSON = {
     },
 
     {
-      n: 6, type: 'match', title: 'Make the sentences', skill: 'Vocabulary',
+      n: 7, type: 'match', title: 'Make the sentences', skill: 'Vocabulary',
       instr: 'Match each beginning (1–8) with its ending (a–h). Go by the collocation, not the topic.',
       options: [
         { k: 'a', h: 'and came back with an entirely different idea of the job.' },
@@ -147,7 +155,7 @@ const LESSON = {
     },
 
     {
-      n: 7, type: 'discuss', title: 'Speaking task', skill: 'Speaking Parts 3–4',
+      n: 8, type: 'discuss', title: 'Speaking task', skill: 'Speaking Parts 3–4',
       instr: 'In pairs or threes. Two minutes on the options, then one minute to agree. Use at least four items from Activities 2 and 4.',
       prompts: [
         { q: 'Here are things a company could offer someone who has hit a plateau. Talk about how effective each would be, then decide which two are worth the money.',

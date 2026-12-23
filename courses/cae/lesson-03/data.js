@@ -22,36 +22,44 @@ const LESSON = {
     },
 
     {
-      n: 2, type: 'vocab', title: 'The vocabulary of automation', skill: 'Vocabulary',
-      instr: 'Ten items you will meet in the reading. Match each to its meaning, then check – the answer brings the pronunciation and an example with it.',
+      n: 2, type: 'vocab', title: 'The vocabulary of automation (A)', skill: 'Vocabulary',
+      instr: 'Five items you will meet in the reading. Match each to its meaning, then check – the answer brings the pronunciation and an example with it.',
       defs: [
-        'To hand a task or a decision over to someone or something else.',
-        'Required to explain your decisions and take the blame for them.',
-        'Done without a human being asked or involved.',
-        'A tendency to favour one group unfairly, built into a system.',
-        'Happening again and again in a way that reinforces itself.',
+        'Gradual worsening of something, often without anyone noticing.',
         'A balance in which you accept something worse to gain something better.',
         'Hidden or impossible to see into; the opposite of transparent.',
-        'Careful and unwilling to take risks.',
-        'The point at which something starts to happen or take effect.',
-        'Gradual worsening of something, often without anyone noticing.'
+        'Done without a human being asked or involved.',
+        'Required to explain your decisions and take the blame for them.'
       ],
       items: [
-        { word: 'opaque', pos: '(adj)', key: 'g', ipa: '/əʊˈpeɪk/', phon: 'oh-PAKE – rhymes with "cake"', example: 'The bank could not say why it refused her: the model is completely opaque.' },
-        { word: 'drift', pos: '(n)', key: 'j', ipa: '/drɪft/', phon: 'drift', example: 'Nobody retrained the system, and the drift in its accuracy went unnoticed for a year.' },
-        { word: 'accountable', pos: '(adj)', key: 'b', ipa: '/əˈkaʊntəbl/', phon: 'uh-KOWN-tuh-buhl', example: 'If a machine signs the letter, who is accountable when it is wrong?' },
-        { word: 'trade-off', pos: '(n)', key: 'f', ipa: '/ˈtreɪd ɒf/', phon: 'TRADE-off', example: 'Faster diagnosis for less privacy is a trade-off worth arguing about.' },
-        { word: 'unprompted', pos: '(adj)', key: 'c', ipa: '/ʌnˈprɒmptɪd/', phon: 'un-PROMP-tid', example: 'The assistant reordered the milk unprompted, which was helpful until it was not.' },
-        { word: 'bias', pos: '(n)', key: 'd', ipa: '/ˈbaɪəs/', phon: 'BY-uhss', example: 'The bias was not in the code but in the records it learned from.' },
-        { word: 'threshold', pos: '(n)', key: 'i', ipa: '/ˈθreʃhəʊld/', phon: 'THRESH-hold', example: 'Above a certain threshold of confidence, the system acts on its own.' },
-        { word: 'delegate', pos: '(v)', key: 'a', ipa: '/ˈdelɪɡeɪt/', phon: 'DEL-i-gayt – the verb, not DEL-i-gut', example: 'We delegate small judgements to software a hundred times a day.' },
-        { word: 'self-reinforcing', pos: '(adj)', key: 'e', ipa: '/ˌself riːɪnˈfɔːsɪŋ/', phon: 'self ree-in-FOR-sing', example: 'Recommendations create a self-reinforcing loop: you watch it, so it shows you more of it.' },
-        { word: 'cautious', pos: '(adj)', key: 'h', ipa: '/ˈkɔːʃəs/', phon: 'KAW-shuhss', example: 'Hospitals have been cautious, and reasonably so.' }
+        { word: 'opaque', pos: '(adj)', key: 'c', ipa: '/əʊˈpeɪk/', phon: 'oh-PAKE – rhymes with "cake"', example: 'The bank could not say why it refused her: the model is completely opaque.' },
+        { word: 'drift', pos: '(n)', key: 'a', ipa: '/drɪft/', phon: 'drift', example: 'Nobody retrained the system, and the drift in its accuracy went unnoticed for a year.' },
+        { word: 'accountable', pos: '(adj)', key: 'e', ipa: '/əˈkaʊntəbl/', phon: 'uh-KOWN-tuh-buhl', example: 'If a machine signs the letter, who is accountable when it is wrong?' },
+        { word: 'trade-off', pos: '(n)', key: 'b', ipa: '/ˈtreɪd ɒf/', phon: 'TRADE-off', example: 'Faster diagnosis for less privacy is a trade-off worth arguing about.' },
+        { word: 'unprompted', pos: '(adj)', key: 'd', ipa: '/ʌnˈprɒmptɪd/', phon: 'un-PROMP-tid', example: 'The assistant reordered the milk unprompted, which was helpful until it was not.' }
+      ]
+    },
+    {
+      n: 3, type: 'vocab', title: 'The vocabulary of automation (B)', skill: 'Vocabulary',
+      instr: 'Five items you will meet in the reading. Match each to its meaning, then check – the answer brings the pronunciation and an example with it.',
+      defs: [
+        'Happening again and again in a way that reinforces itself.',
+        'To hand a task or a decision over to someone or something else.',
+        'A tendency to favour one group unfairly, built into a system.',
+        'Careful and unwilling to take risks.',
+        'The point at which something starts to happen or take effect.'
+      ],
+      items: [
+        { word: 'bias', pos: '(n)', key: 'c', ipa: '/ˈbaɪəs/', phon: 'BY-uhss', example: 'The bias was not in the code but in the records it learned from.' },
+        { word: 'threshold', pos: '(n)', key: 'e', ipa: '/ˈθreʃhəʊld/', phon: 'THRESH-hold', example: 'Above a certain threshold of confidence, the system acts on its own.' },
+        { word: 'delegate', pos: '(v)', key: 'b', ipa: '/ˈdelɪɡeɪt/', phon: 'DEL-i-gayt – the verb, not DEL-i-gut', example: 'We delegate small judgements to software a hundred times a day.' },
+        { word: 'self-reinforcing', pos: '(adj)', key: 'a', ipa: '/ˌself riːɪnˈfɔːsɪŋ/', phon: 'self ree-in-FOR-sing', example: 'Recommendations create a self-reinforcing loop: you watch it, so it shows you more of it.' },
+        { word: 'cautious', pos: '(adj)', key: 'd', ipa: '/ˈkɔːʃəs/', phon: 'KAW-shuhss', example: 'Hospitals have been cautious, and reasonably so.' }
       ]
     },
 
     {
-      n: 3, type: 'text', title: 'Reading for gist', skill: 'Reading',
+      n: 4, type: 'text', title: 'Reading for gist', skill: 'Reading',
       instr: 'Read it straight through. You are after the writer’s position, not the detail.',
       heading: 'THE QUIET HANDOVER',
       html: `<p>There was no announcement. No morning when we were asked whether we would like machines to begin deciding things on our behalf. Instead there was a route suggested rather than chosen, a sentence finished before we had finished thinking it, a song that followed the last one without anyone pressing anything. The handover has been quiet, and the quietness is the point.</p>
@@ -68,7 +76,7 @@ const LESSON = {
     },
 
     {
-      n: 4, type: 'gapfill', title: 'Multiple-choice cloze', skill: 'Reading & Use of English Part 1',
+      n: 5, type: 'gapfill', title: 'Multiple-choice cloze', skill: 'Reading & Use of English Part 1',
       instr: 'Complete each sentence with the word that fits best. One word only, and watch the form – two of these need a different ending from the one in the box.',
       hint: 'opaque · drift · accountable · trade-off · unprompted · bias · threshold · delegate · self-reinforcing · cautious',
       items: [
@@ -86,7 +94,7 @@ const LESSON = {
     },
 
     {
-      n: 5, type: 'rephrase', title: 'Say it another way', skill: 'Use of English – paraphrase',
+      n: 6, type: 'rephrase', title: 'Say it another way', skill: 'Use of English – paraphrase',
       instr: 'Rephrase each sentence so that the meaning stays the same, using the language from Activities 2 and 4. There is no single right wording – press Check, then compare yours with the model.',
       items: [
         { s: 'Nobody at the company could explain how the decision had been reached.',
@@ -111,7 +119,7 @@ const LESSON = {
     },
 
     {
-      n: 6, type: 'match', title: 'Make the sentences', skill: 'Vocabulary',
+      n: 7, type: 'match', title: 'Make the sentences', skill: 'Vocabulary',
       instr: 'Match each beginning (1\u20138) with its ending (a\u2013h). The collocation is the clue, not the topic.',
       options: [
         { k: 'a', h: 'and the gap between them widens every month.' },
@@ -147,7 +155,7 @@ const LESSON = {
     },
 
     {
-      n: 7, type: 'discuss', title: 'Speaking task', skill: 'Speaking Parts 3–4',
+      n: 8, type: 'discuss', title: 'Speaking task', skill: 'Speaking Parts 3–4',
       instr: 'In pairs or threes. Part 3 first: two minutes to talk through the options, then one minute to agree on an answer. Use at least four items from Activities 2 and 4 – the examiner is listening for range.',
       prompts: [
         { q: 'Here are some decisions a machine could make for you. Talk about how comfortable you would be with each, and then decide which one would need the most human oversight.',

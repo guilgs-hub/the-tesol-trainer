@@ -22,36 +22,44 @@ const LESSON = {
     },
 
     {
-      n: 2, type: 'vocab', title: 'The vocabulary of making things', skill: 'Vocabulary',
-      instr: 'Ten items from the reading. Match each to its meaning, then check.',
+      n: 2, type: 'vocab', title: 'The vocabulary of making things (A)', skill: 'Vocabulary',
+      instr: 'Five items from the reading. Match each to its meaning, then check.',
       defs: [
         'The first rough version, made to be changed.',
-        'Carefully selecting and arranging the work of others.',
-        'Afraid to begin because the result might be poor.',
-        'Doing something so often it stops requiring attention.',
-        'Borrowing openly and transforming, rather than copying.',
-        'Sudden understanding that reorganises what you already knew.',
+        'Taking something apart to see how it was built.',
         'A limit that shapes what can be made.',
-        'Continuing although results are slow or absent.',
         'All the work one person has produced over time.',
-        'Taking something apart to see how it was built.'
+        'Continuing although results are slow or absent.'
       ],
       items: [
-        { word: 'a constraint', pos: '(n)', key: 'g', ipa: '/kənˈstreɪnt/', phon: 'kuhn-STRAYNT', example: 'The budget was a constraint, and the film was better for it.' },
-        { word: 'a body of work', pos: '(n)', key: 'i', ipa: '/ˈbɒdi əv wɜːk/', phon: 'BOD-ee uhv WURK', example: 'Judge her on the body of work, not on one bad exhibition.' },
+        { word: 'a constraint', pos: '(n)', key: 'c', ipa: '/kənˈstreɪnt/', phon: 'kuhn-STRAYNT', example: 'The budget was a constraint, and the film was better for it.' },
+        { word: 'a body of work', pos: '(n)', key: 'd', ipa: '/ˈbɒdi əv wɜːk/', phon: 'BOD-ee uhv WURK', example: 'Judge her on the body of work, not on one bad exhibition.' },
         { word: 'a draft', pos: '(n)', key: 'a', ipa: '/drɑːft/', phon: 'drahft', example: 'The first draft is allowed to be bad; that is what it is for.' },
-        { word: 'persistence', pos: '(n)', key: 'h', ipa: '/pəˈsɪstəns/', phon: 'puh-SIST-uhns', example: 'Persistence looks unremarkable until you see ten years of it at once.' },
-        { word: 'reverse-engineer', pos: '(v)', key: 'j', ipa: '/rɪˈvɜːs ˌendʒɪˈnɪə/', phon: 'ri-VURSS en-ji-NEER', example: 'He reverse-engineered the opening chapter to see how the tension was built.' },
+        { word: 'persistence', pos: '(n)', key: 'e', ipa: '/pəˈsɪstəns/', phon: 'puh-SIST-uhns', example: 'Persistence looks unremarkable until you see ten years of it at once.' },
+        { word: 'reverse-engineer', pos: '(v)', key: 'b', ipa: '/rɪˈvɜːs ˌendʒɪˈnɪə/', phon: 'ri-VURSS en-ji-NEER', example: 'He reverse-engineered the opening chapter to see how the tension was built.' }
+      ]
+    },
+    {
+      n: 3, type: 'vocab', title: 'The vocabulary of making things (B)', skill: 'Vocabulary',
+      instr: 'Five items from the reading. Match each to its meaning, then check.',
+      defs: [
+        'Sudden understanding that reorganises what you already knew.',
+        'Carefully selecting and arranging the work of others.',
+        'Borrowing openly and transforming, rather than copying.',
+        'Doing something so often it stops requiring attention.',
+        'Afraid to begin because the result might be poor.'
+      ],
+      items: [
         { word: 'curate', pos: '(v)', key: 'b', ipa: '/kjʊˈreɪt/', phon: 'kyuu-RATE', example: 'Curating what you take in matters as much as what you put out.' },
-        { word: 'an insight', pos: '(n)', key: 'f', ipa: '/ˈɪnsaɪt/', phon: 'IN-site', example: 'The insight was not new information but a new arrangement of old information.' },
+        { word: 'an insight', pos: '(n)', key: 'a', ipa: '/ˈɪnsaɪt/', phon: 'IN-site', example: 'The insight was not new information but a new arrangement of old information.' },
         { word: 'internalise', pos: '(v)', key: 'd', ipa: '/ɪnˈtɜːnəlaɪz/', phon: 'in-TUR-nuh-lize', example: 'After a thousand sketches the proportions are internalised.' },
-        { word: 'inhibited', pos: '(adj)', key: 'c', ipa: '/ɪnˈhɪbɪtɪd/', phon: 'in-HIB-i-tid', example: 'Beginners are often too inhibited to make anything badly.' },
-        { word: 'derivative', pos: '(adj)', key: 'e', ipa: '/dɪˈrɪvətɪv/', phon: 'di-RIV-uh-tiv', example: 'The early songs were derivative, and he says so himself.' }
+        { word: 'inhibited', pos: '(adj)', key: 'e', ipa: '/ɪnˈhɪbɪtɪd/', phon: 'in-HIB-i-tid', example: 'Beginners are often too inhibited to make anything badly.' },
+        { word: 'derivative', pos: '(adj)', key: 'c', ipa: '/dɪˈrɪvətɪv/', phon: 'di-RIV-uh-tiv', example: 'The early songs were derivative, and he says so himself.' }
       ]
     },
 
     {
-      n: 3, type: 'text', title: 'Reading for gist', skill: 'Reading',
+      n: 4, type: 'text', title: 'Reading for gist', skill: 'Reading',
       instr: 'Read it straight through for the argument, not the examples.',
       heading: 'NOBODY STARTS FROM NOTHING',
       html: `<p>Ask people where ideas come from and most will describe a moment: the bath, the walk, the sudden arrival of the thing fully formed. Ask them to describe the following six months and the story goes quiet, because the following six months consist of revision, and revision does not make an anecdote.</p>
@@ -68,7 +76,7 @@ const LESSON = {
     },
 
     {
-      n: 4, type: 'gapfill', title: 'Word formation', skill: 'Reading & Use of English Part 3',
+      n: 5, type: 'gapfill', title: 'Word formation', skill: 'Reading & Use of English Part 3',
       instr: 'Put the word in brackets into the right form. One word per gap – and look at whether the gap needs a noun, an adjective or a verb before you decide.',
       hint: 'Part 3 tests the family, not the word: persist → persistence → persistent → persistently',
       items: [
@@ -86,7 +94,7 @@ const LESSON = {
     },
 
     {
-      n: 5, type: 'rephrase', title: 'Say it another way', skill: 'Use of English – paraphrase',
+      n: 6, type: 'rephrase', title: 'Say it another way', skill: 'Use of English – paraphrase',
       instr: 'Rephrase each sentence with the language from this lesson. Press Check, then compare with the model.',
       items: [
         { s: 'He kept making things for years before any of them were good.',
@@ -111,7 +119,7 @@ const LESSON = {
     },
 
     {
-      n: 6, type: 'match', title: 'Make the sentences', skill: 'Vocabulary',
+      n: 7, type: 'match', title: 'Make the sentences', skill: 'Vocabulary',
       instr: 'Match each beginning (1–8) with its ending (a–h).',
       options: [
         { k: 'a', h: 'which is why it feels like luck rather than work.' },
@@ -147,7 +155,7 @@ const LESSON = {
     },
 
     {
-      n: 7, type: 'discuss', title: 'Speaking task', skill: 'Speaking Parts 3–4',
+      n: 8, type: 'discuss', title: 'Speaking task', skill: 'Speaking Parts 3–4',
       instr: 'In pairs or threes. Two minutes on the options, one minute to agree. Use at least four items from Activities 2 and 4.',
       prompts: [
         { q: 'Here are things that might make someone more creative. Talk about how much each would really help, then decide which two matter most.',

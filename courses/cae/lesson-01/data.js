@@ -28,36 +28,44 @@ const LESSON = {
     },
 
     {
-      n: 2, type: 'vocab', title: 'Vocabulary from the article', skill: 'Vocabulary',
-      instr: 'These ten items all appear in the reading. Match each one to its meaning, then check – the answer brings the pronunciation and an example sentence with it.',
+      n: 2, type: 'vocab', title: 'Vocabulary from the article (A)', skill: 'Vocabulary',
+      instr: 'Five of them. these ten items all appear in the reading. Match each one to its meaning, then check – the answer brings the pronunciation and an example sentence with it.',
       defs: [
-        'Noticeable in an annoying or unwanted way.',
-        'Able to read and write; knowledgeable in a particular area.',
-        'To tease or annoy someone deliberately.',
-        'Empty, abandoned, with no people around.',
-        'A large amount of something valuable.',
-        'Continuous change or instability.',
-        'Trying to appear more important or sophisticated than one really is.',
         'To enjoy something with great pleasure.',
-        'Almost, nearly – often used to stress that something is close to being true.',
-        'Full of energy, brightness and life.'
+        'Full of energy, brightness and life.',
+        'Empty, abandoned, with no people around.',
+        'Continuous change or instability.',
+        'Able to read and write; knowledgeable in a particular area.'
       ],
       items: [
-        { word: 'deserted', pos: '(adj)', key: 'd', ipa: '/dɪˈzɜːrtɪd/', phon: 'dih-ZUR-tid', example: 'The streets were deserted at midnight.' },
-        { word: 'flux', pos: '(n)', key: 'f', ipa: '/flʌks/', phon: 'fluhks – rhymes with "ducks"', example: 'The company is in a state of flux as new policies are introduced.' },
-        { word: 'literate', pos: '(adj)', key: 'b', ipa: '/ˈlɪtərɪt/', phon: 'LIT-uh-rit', example: 'She is highly literate in both English and French.' },
-        { word: 'revel (in something)', pos: '(v)', key: 'h', ipa: '/ˈrɛvəl/', phon: 'REV-uhl', example: 'He revelled in the praise he received for his performance.' },
-        { word: 'vibrant', pos: '(adj)', key: 'j', ipa: '/ˈvaɪbrənt/', phon: 'VY-bruhnt', example: 'The city has a vibrant nightlife.' },
-        { word: 'obtrusive', pos: '(adj)', key: 'a', ipa: '/əbˈtruːsɪv/', phon: 'uhb-TROO-siv', example: 'The bright sign was obtrusive and distracted drivers.' },
-        { word: 'pretentious', pos: '(adj)', key: 'g', ipa: '/prɪˈtɛnʃəs/', phon: 'prih-TEN-shuhs', example: 'His pretentious speech made him seem arrogant.' },
-        { word: 'virtually', pos: '(adv)', key: 'i', ipa: '/ˈvɜːrtʃuəli/', phon: 'VUR-choo-uh-lee', example: 'The project is virtually complete.' },
-        { word: '(a) wealth of something', pos: '(n)', key: 'e', ipa: '/wɛlθ/', phon: 'welth – rhymes with "health"', example: 'The library has a wealth of historical documents.' },
+        { word: 'deserted', pos: '(adj)', key: 'c', ipa: '/dɪˈzɜːrtɪd/', phon: 'dih-ZUR-tid', example: 'The streets were deserted at midnight.' },
+        { word: 'flux', pos: '(n)', key: 'd', ipa: '/flʌks/', phon: 'fluhks – rhymes with "ducks"', example: 'The company is in a state of flux as new policies are introduced.' },
+        { word: 'literate', pos: '(adj)', key: 'e', ipa: '/ˈlɪtərɪt/', phon: 'LIT-uh-rit', example: 'She is highly literate in both English and French.' },
+        { word: 'revel (in something)', pos: '(v)', key: 'a', ipa: '/ˈrɛvəl/', phon: 'REV-uhl', example: 'He revelled in the praise he received for his performance.' },
+        { word: 'vibrant', pos: '(adj)', key: 'b', ipa: '/ˈvaɪbrənt/', phon: 'VY-bruhnt', example: 'The city has a vibrant nightlife.' }
+      ]
+    },
+    {
+      n: 3, type: 'vocab', title: 'Vocabulary from the article (B)', skill: 'Vocabulary',
+      instr: 'Five of them. these ten items all appear in the reading. Match each one to its meaning, then check – the answer brings the pronunciation and an example sentence with it.',
+      defs: [
+        'Almost, nearly – often used to stress that something is close to being true.',
+        'A large amount of something valuable.',
+        'To tease or annoy someone deliberately.',
+        'Noticeable in an annoying or unwanted way.',
+        'Trying to appear more important or sophisticated than one really is.'
+      ],
+      items: [
+        { word: 'obtrusive', pos: '(adj)', key: 'd', ipa: '/əbˈtruːsɪv/', phon: 'uhb-TROO-siv', example: 'The bright sign was obtrusive and distracted drivers.' },
+        { word: 'pretentious', pos: '(adj)', key: 'e', ipa: '/prɪˈtɛnʃəs/', phon: 'prih-TEN-shuhs', example: 'His pretentious speech made him seem arrogant.' },
+        { word: 'virtually', pos: '(adv)', key: 'a', ipa: '/ˈvɜːrtʃuəli/', phon: 'VUR-choo-uh-lee', example: 'The project is virtually complete.' },
+        { word: '(a) wealth of something', pos: '(n)', key: 'b', ipa: '/wɛlθ/', phon: 'welth – rhymes with "health"', example: 'The library has a wealth of historical documents.' },
         { word: 'wind (someone) up', pos: '(phr v)', key: 'c', ipa: '/waɪnd/', phon: 'wynd – rhymes with "kind", not the weather word', example: 'He kept winding me up by hiding my keys.' }
       ]
     },
 
     {
-      n: 3, type: 'text', title: 'Reading for gist', skill: 'Reading',
+      n: 4, type: 'text', title: 'Reading for gist', skill: 'Reading',
       instr: 'Read the article straight through. Ignore the gaps for now – you are only after the main idea.',
       heading: "YOU'VE BEEN VERBED!",
       html: `<p>Mothers and fathers used to bring up children: now they <em>parent</em>. Critics used to review plays: now they <em>critique</em> them. Executives <em>flipchart</em> and almost everybody <em>googles</em>. The English language is in a constant state of flux. New words are formed all the time, while old ones fall into disuse.</p>
@@ -74,7 +82,7 @@ const LESSON = {
     },
 
     {
-      n: 4, type: 'gapped', title: 'Gapped text', skill: 'Reading & Use of English Part 7',
+      n: 5, type: 'gapped', title: 'Gapped text', skill: 'Reading & Use of English Part 7',
       instr: 'Six paragraphs have been removed from the article. Choose from the paragraphs A–G the one which fits each gap. There is one extra paragraph you do not need. Work on the links, not the topic: a pronoun with nothing to point at, a determiner, a contrast word.',
       chunks: [
         { t:'p', h: "Mothers and fathers used to bring up children: now they <em>parent</em>. Critics used to review plays: now they <em>critique</em> them. Executives <em>flipchart</em> and almost everybody <em>googles</em>. The English language is in a constant state of flux. New words are formed all the time, while old ones fall into disuse." },
@@ -113,7 +121,7 @@ const LESSON = {
     },
 
     {
-      n: 5, type: 'discuss', title: 'Should we resist language change?', skill: 'Speaking',
+      n: 6, type: 'discuss', title: 'Should we resist language change?', skill: 'Speaking',
       instr: 'Discuss in pairs, then open it up.',
       prompts: [
         { q: 'Do you think people should resist language change? Is it generally better or worse to change?' },

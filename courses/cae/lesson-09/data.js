@@ -69,32 +69,40 @@ const LESSON = {
     },
 
     {
-      n: 4, type: 'vocab', title: 'The adjectives, pinned down', skill: 'Vocabulary',
-      instr: 'Match each adjective from the letter to its meaning.',
+      n: 4, type: 'vocab', title: 'The adjectives, pinned down (A)', skill: 'Vocabulary',
+      instr: 'Four of them. match each adjective from the letter to its meaning.',
       defs: [
         'Of a landscape, a piece of music or art: beautiful on an overwhelming scale.',
         'Very shocked or surprised.',
-        'Worth remembering; it stays with you.',
-        'Extremely interesting, holding your attention completely.',
-        'Very good indeed, with some formality to it.',
         'Combining intense happiness and excitement.',
-        'Very good indeed, with none.',
-        'Inspiring wonder, or even a little fear.'
+        'Extremely interesting, holding your attention completely.'
       ],
       items: [
-        { word: 'exhilarating', pos: '(adj)', key: 'f', ipa: '/ɪɡˈzɪləreɪtɪŋ/', phon: 'ig-ZIL-uh-ray-ting', example: 'The ride down was exhilarating.' },
+        { word: 'exhilarating', pos: '(adj)', key: 'c', ipa: '/ɪɡˈzɪləreɪtɪŋ/', phon: 'ig-ZIL-uh-ray-ting', example: 'The ride down was exhilarating.' },
         { word: 'riveting', pos: '(adj)', key: 'd', ipa: '/ˈrɪvɪtɪŋ/', phon: 'RIV-i-ting', example: 'The exhibition turned out to be riveting.' },
         { word: 'staggered', pos: '(adj)', key: 'b', ipa: '/ˈstæɡəd/', phon: 'STAG-uhd', example: 'I was staggered to learn how old it was.' },
-        { word: 'sublime', pos: '(adj)', key: 'a', ipa: '/səˈblaɪm/', phon: 'suh-BLIME', example: 'The scenery is sublime. Also: sublime faith, a sublime idea.' },
-        { word: 'memorable', pos: '(adj)', key: 'c', ipa: '/ˈmemərəbl/', phon: 'MEM-uh-ruh-bl', example: 'A memorable view, a memorable opportunity.' },
-        { word: 'awesome', pos: '(adj)', key: 'h', ipa: '/ˈɔːsəm/', phon: 'AW-suhm', example: 'An awesome moment, an amazing performance.' },
-        { word: 'splendid', pos: '(adj)', key: 'e', ipa: '/ˈsplendɪd/', phon: 'SPLEN-did', example: 'We had a splendid time.' },
-        { word: 'fabulous', pos: '(adj)', key: 'g', ipa: '/ˈfæbjələs/', phon: 'FAB-yuh-luhs', example: 'Such a fabulous place.' }
+        { word: 'sublime', pos: '(adj)', key: 'a', ipa: '/səˈblaɪm/', phon: 'suh-BLIME', example: 'The scenery is sublime. Also: sublime faith, a sublime idea.' }
+      ]
+    },
+    {
+      n: 5, type: 'vocab', title: 'The adjectives, pinned down (B)', skill: 'Vocabulary',
+      instr: 'Four of them. match each adjective from the letter to its meaning.',
+      defs: [
+        'Very good indeed, with some formality to it.',
+        'Very good indeed, with none.',
+        'Inspiring wonder, or even a little fear.',
+        'Worth remembering; it stays with you.'
+      ],
+      items: [
+        { word: 'memorable', pos: '(adj)', key: 'd', ipa: '/ˈmemərəbl/', phon: 'MEM-uh-ruh-bl', example: 'A memorable view, a memorable opportunity.' },
+        { word: 'awesome', pos: '(adj)', key: 'c', ipa: '/ˈɔːsəm/', phon: 'AW-suhm', example: 'An awesome moment, an amazing performance.' },
+        { word: 'splendid', pos: '(adj)', key: 'a', ipa: '/ˈsplendɪd/', phon: 'SPLEN-did', example: 'We had a splendid time.' },
+        { word: 'fabulous', pos: '(adj)', key: 'b', ipa: '/ˈfæbjələs/', phon: 'FAB-yuh-luhs', example: 'Such a fabulous place.' }
       ]
     },
 
     {
-      n: 5, type: 'gapfill', title: 'Six verbs', skill: 'Vocabulary',
+      n: 6, type: 'gapfill', title: 'Six verbs', skill: 'Vocabulary',
       instr: 'Put the verb in brackets into the right form for the sentence.',
       hint: 'Groups 1 and 2 share a pattern each. Group 1 all end in <em>-ate</em>; Group 2 are all two syllables with the stress on the second.',
       items: [
@@ -114,7 +122,7 @@ const LESSON = {
     },
 
     {
-      n: 6, type: 'match', title: 'Six more verbs', skill: 'Vocabulary',
+      n: 7, type: 'match', title: 'Six more verbs', skill: 'Vocabulary',
       instr: 'Match each sentence (1–6) with the meaning of the verb in it (a–f).',
       options: [
         { k: 'a', h: 'admired, appreciated and enjoyed' },
@@ -145,7 +153,7 @@ const LESSON = {
     },
 
     {
-      n: 7, type: 'gapfill', title: 'Practice', skill: 'Vocabulary',
+      n: 8, type: 'gapfill', title: 'Practice', skill: 'Vocabulary',
       instr: 'Complete the sentences with the most suitable word from this lesson.',
       items: [
         { s: 'The landscape in this region is absolutely ___; I have rarely seen anything so breathtaking.', a: 'sublime',
@@ -162,7 +170,7 @@ const LESSON = {
     },
 
     {
-      n: 8, type: 'text', title: 'Treasure Caves', skill: 'Reading & Use of English Part 8',
+      n: 9, type: 'text', title: 'Treasure Caves', skill: 'Reading & Use of English Part 8',
       instr: 'Paper 1 ends with Part 8, a multiple matching task: ten questions against four to six short sections. Read the whole article once before you look at the questions.',
       heading: 'TREASURE CAVES',
       html: `<p>The universal desire to explore caves is understandable given the wonders they contain. But tourism raises a range of issues for this type of attraction.</p>
@@ -179,7 +187,7 @@ const LESSON = {
     },
 
     {
-      n: 9, type: 'gapfill', title: 'Multiple matching', skill: 'Reading & Use of English Part 8',
+      n: 10, type: 'gapfill', title: 'Multiple matching', skill: 'Reading & Use of English Part 8',
       instr: 'For questions 1 to 10, choose from sections A to E. Each section can be chosen more than once. Type a single letter.',
       hint: 'Match on meaning, not on repeated words. Two questions point at the same section more than once.',
       items: [
@@ -207,7 +215,7 @@ const LESSON = {
     },
 
     {
-      n: 10, type: 'rephrase', title: 'Five phrases from the article', skill: 'Vocabulary',
+      n: 11, type: 'rephrase', title: 'Five phrases from the article', skill: 'Vocabulary',
       instr: 'Explain what each phrase in bold means. There is no single right wording – press Check, then compare.',
       items: [
         { s: 'Native peoples <b>expressed outrage</b> about the way the remains had been treated.',
@@ -229,7 +237,7 @@ const LESSON = {
     },
 
     {
-      n: 11, type: 'discuss', title: 'Closing', skill: 'Speaking Parts 3–4',
+      n: 12, type: 'discuss', title: 'Closing', skill: 'Speaking Parts 3–4',
       instr: 'In pairs or threes. Ten minutes.',
       prompts: [
         { q: 'How should natural or cultural sites be protected from mass tourism?',

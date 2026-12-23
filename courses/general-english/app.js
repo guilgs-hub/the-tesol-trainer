@@ -1064,6 +1064,7 @@
   }
   function openLesson(id) {
     if (!GATE.all && !GATE.keys['ge/' + id]) return notYours();
+    if (TT.shareNote) TT.shareNote.start('ge/' + id);
 
     var L = LESSONS.filter(function (x) { return x.id === id; })[0]; if (!L) return;
     state.lesson = L; state.task = 0;

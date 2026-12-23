@@ -27,9 +27,45 @@
       '</a>' +
       '<span class="tt-sp"></span>' +
       '<span class="tt-actions" id="ttActions"></span>' +
+      '<span class="tt-jump" id="ttJump"></span>' +
       '<a class="tt-back" href="' + up + 'index.html">All courses</a>';
     document.body.insertBefore(band, document.body.firstChild);
     document.documentElement.classList.add('tt-chromed');
+    jumps();
+  }
+
+  /* Straight into any other course from wherever you are. Every course is in
+     the teacher's library, so the band carries them all: a course with its
+     own shelf of lessons goes there, and one still being built goes to its
+     course page. Teachers only, since a learner should see their own
+     courses on their home page and nothing else. */
+  function jumps() {
+    var host = document.getElementById('ttJump');
+    if (!host) return;
+
+    function paint(isTeacher) {
+      if (!isTeacher || !window.TT || !TT.COURSES) return;
+      var here = location.pathname;
+      host.innerHTML = TT.COURSES.map(function (c) {
+        var to = c.href ? up + c.href : up + 'course.html?c=' + encodeURIComponent(c.slug);
+        var on = c.href && here.indexOf('/' + c.href.replace(/\/index\.html$/, '')) > -1;
+        return '<a class="tt-jbtn' + (on ? ' on' : '') + '" href="' + to + '" title="' +
+          String(c.title).replace(/"/g, '&quot;') + '">' +
+          String(c.short || c.title).replace(/[<>]/g, '') + '</a>';
+      }).join('');
+    }
+
+    /* the platform's scripts arrive a moment later on some pages */
+    var tries = 0;
+    (function wait() {
+      if (window.TT && TT.COURSES && TT.auth) {
+        TT.auth.profile().then(function (me) {
+          paint(me && me.role === 'teacher');
+        }).catch(function () {});
+        return;
+      }
+      if (++tries < 40) setTimeout(wait, 150);
+    })();
   }
 
   /* the platform's own scripts, for pages that do not already load them */

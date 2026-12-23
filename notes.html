@@ -22,6 +22,23 @@
     color:var(--muted); font-weight:700; display:block; margin-bottom:4px}
   .nnote p{margin:0; font-size:.93rem; line-height:1.6; white-space:pre-wrap}
   .ntools{display:flex; gap:10px; flex-wrap:wrap; margin:0 0 26px}
+
+  .shh{font-family:"Zilla Slab",Georgia,serif; font-size:1.2rem; margin:0 0 4px}
+  #sharedWrap{margin-bottom:34px; padding-bottom:26px; border-bottom:1px solid var(--line)}
+  .shperson{border:1px solid var(--line); border-radius:14px; background:var(--surface);
+    margin:12px 0; padding:4px 16px}
+  .shperson > summary{cursor:pointer; font-weight:700; padding:11px 0; display:flex;
+    align-items:center; gap:10px; font-family:"Zilla Slab",Georgia,serif; font-size:1.02rem}
+  .shperson .cnt{margin-left:auto; font-family:Inter,sans-serif; font-size:.74rem;
+    font-weight:700; color:var(--muted); background:var(--mist); border-radius:999px;
+    padding:3px 9px}
+  .shnotecard{border-top:1px solid var(--line); padding:12px 0}
+  .shnotecard header{display:flex; gap:9px; align-items:baseline; flex-wrap:wrap;
+    margin-bottom:5px; font-size:.8rem}
+  .shnotecard header b{color:var(--rust)}
+  .shnotecard header span{color:var(--muted)}
+  .shnotecard header time{margin-left:auto; color:var(--muted); font-size:.74rem}
+  .shnotecard p{margin:0; white-space:pre-wrap; line-height:1.6}
 </style>
 </head>
 <body>
@@ -160,6 +177,11 @@
     var list = gather();
     paint(list);
 
+    /* What learners have chosen to send. Their own notes stay in their own
+       browser; only these were shared on purpose, so this is the whole of
+       what a teacher can see. */
+    if (me && me.role === 'teacher') await paintShared();
+
     $('copyAll').addEventListener('click', function () {
       try {
         navigator.clipboard.writeText(asText(list));
@@ -168,6 +190,58 @@
       } catch (e) {}
     });
     $('printAll').addEventListener('click', function () { window.print(); });
+  }
+
+  async function paintShared() {
+    var host = document.createElement('section');
+    host.id = 'sharedWrap';
+    host.innerHTML = '<h2 class="shh">Shared with you</h2>' +
+      '<p class="greet-sub" id="shLede">Looking&hellip;</p><div id="shared"></div>';
+    $('body').parentNode.insertBefore(host, $('body'));
+
+    var rows = [], people = {};
+    try {
+      var r = await TT.sb().from('shared_notes').select('*').order('shared_at', { ascending: false });
+      if (r.error) throw r.error;
+      rows = r.data || [];
+      var pr = await TT.sb().from('profiles').select('id, full_name');
+      if (!pr.error) (pr.data || []).forEach(function (p) { people[p.id] = p.full_name; });
+    } catch (e) {
+      $('shLede').textContent = 'Shared notes are not switched on yet. ' +
+        'Run upgrade-notes-inbox-register-payments.sql in Supabase.';
+      return;
+    }
+
+    if (!rows.length) {
+      $('shLede').textContent = 'Nothing yet. A learner sends a note with the ' +
+        'Share with the teacher button underneath it.';
+      return;
+    }
+
+    var titles = {};
+    (window.TT.CATALOG || []).forEach(function (l) { titles[l.key] = l.title; });
+
+    var byPerson = {};
+    rows.forEach(function (r) { (byPerson[r.user_id] = byPerson[r.user_id] || []).push(r); });
+
+    $('shLede').textContent = rows.length + ' note' + (rows.length === 1 ? '' : 's') +
+      ' from ' + Object.keys(byPerson).length + ' learner' +
+      (Object.keys(byPerson).length === 1 ? '' : 's') + '.';
+
+    $('shared').innerHTML = Object.keys(byPerson).map(function (uid) {
+      var mine = byPerson[uid];
+      return '<details class="shperson" open><summary>' +
+        esc(people[uid] || 'A learner') +
+        '<span class="cnt">' + mine.length + '</span></summary>' +
+        mine.map(function (r) {
+          return '<article class="shnotecard">' +
+            '<header><b>' + esc(titles[r.lesson_key] || r.lesson_key) + '</b>' +
+            (r.heading ? '<span>' + esc(r.heading) + '</span>' : '') +
+            '<time>' + new Date(r.shared_at).toLocaleDateString('en-GB',
+              { day: 'numeric', month: 'short' }) + '</time></header>' +
+            '<p>' + esc(r.body) + '</p></article>';
+        }).join('') + '</details>';
+    }).join('');
   }
 
   start();

@@ -598,6 +598,8 @@ function init() {
   const folder = bits[bits.length - 1] === 'index.html' ? bits[bits.length - 2] : bits[bits.length - 1];
   const myKey = folder ? 'cae/' + folder : null;
 
+  if (myKey && window.TT && TT.shareNote) TT.shareNote.start(myKey);
+
   if (window.TT && TT.lessonDone) {
     const host = document.getElementById('doneHost');
     if (host && folder) TT.lessonDone.mount({ host: host, key: myKey, slug: 'cae' });

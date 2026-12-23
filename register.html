@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Class register &middot; The TESOL Trainer</title>
+<link rel="icon" href="favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="platform/platform.css">
+<style>
+  .regwrap{max-width:none}
+  .regbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+  .regbar h2{font-family:"Zilla Slab",Georgia,serif;font-size:1.3rem;margin:0}
+  .regbar .sp{flex:1}
+  .regbar select,.regbar input{margin:0;padding:9px 12px;font-size:.88rem;width:auto}
+
+  .newrow{display:grid;gap:10px;grid-template-columns:150px 1.1fr 1.4fr 90px auto;
+    align-items:end;padding:15px 17px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);margin-bottom:18px}
+  .newrow label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .newrow input,.newrow select{margin:0;padding:9px 11px;font-size:.88rem;width:100%}
+  .newrow .btn{width:auto;white-space:nowrap}
+  @media (max-width:860px){ .newrow{grid-template-columns:1fr} }
+
+  table.reg{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--surface)}
+  table.reg th{text-align:left;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);background:var(--mist)}
+  table.reg td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.reg tr:last-child td{border-bottom:0}
+  table.reg .dt{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+  table.reg .les{color:var(--rust);font-weight:600}
+  table.reg .note{color:var(--ink);opacity:.85}
+  table.reg .x{background:none;border:0;cursor:pointer;color:var(--muted);font:inherit;
+    font-size:1rem;padding:0 4px}
+  table.reg .x:hover{color:var(--terracotta)}
+  .wrapt{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .mon{margin:22px 0 8px;font-family:"Zilla Slab",Georgia,serif;font-size:1.05rem;
+    display:flex;align-items:baseline;gap:10px}
+  .mon span{font-family:Inter,sans-serif;font-size:.78rem;color:var(--muted);font-weight:600}
+  @media print{ .rail,.topbar,.newrow,.regbar .btn,.x{display:none!important} }
+</style>
+</head>
+<body>
+
+<header class="topbar"></header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="me" id="me"></div>
+    <nav class="nav"></nav>
+  </aside>
+
+  <main class="main regwrap">
+    <div class="regbar">
+      <h2>Class register</h2>
+      <span class="sp"></span>
+      <select id="filter"><option value="">Everyone</option></select>
+      <span class="greet-sub" id="say"></span>
+    </div>
+
+    <div class="newrow">
+      <div><label for="nDate">Date</label><input id="nDate" type="date"></div>
+      <div><label for="nWho">Learner</label><select id="nWho"></select></div>
+      <div><label for="nLesson">Lesson taught</label><select id="nLesson"></select></div>
+      <div><label for="nMin">Minutes</label><input id="nMin" type="number" min="0" max="600" step="15" value="60"></div>
+      <div><button class="btn" id="add" type="button">Add it</button></div>
+    </div>
+
+    <div id="body"></div>
+  </main>
+</div>
+
+<script src="platform/vendor/supabase.js"></script>
+<script src="platform/config.js"></script>
+<script src="platform/auth.js"></script>
+<script src="platform/courses.js"></script>
+<script src="platform/catalog.js"></script>
+<script src="platform/students.js"></script>
+<script src="platform/icons.js"></script>
+<script src="platform/shell.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g,
+    function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+
+  var people = [], rows = [], names = {}, titles = {};
+
+  function say(t, bad) {
+    $('say').textContent = t || '';
+    $('say').style.color = bad ? 'var(--terracotta)' : 'var(--muted)';
+    if (t) setTimeout(function () { $('say').textContent = ''; }, 2600);
+  }
+
+  var pretty = function (d) {
+    return new Date(d + 'T12:00:00').toLocaleDateString('en-GB',
+      { weekday: 'short', day: 'numeric', month: 'short' });
+  };
+
+  async function load() {
+    people = await TT.students.list();
+    people.forEach(function (p) { names[p.id] = p.full_name; });
+    (window.TT.CATALOG || []).forEach(function (l) { titles[l.key] = l.title; });
+
+    var r = await TT.sb().from('class_log').select('*').order('happened_on', { ascending: false });
+    if (r.error) throw r.error;
+    rows = r.data || [];
+  }
+
+  function fillPickers() {
+    var who = people.map(function (p) {
+      return '<option value="' + p.id + '">' + esc(p.full_name) + '</option>';
+    }).join('');
+    $('nWho').innerHTML = who;
+    $('filter').innerHTML = '<option value="">Everyone</option>' + who;
+
+    var byCourse = {};
+    (window.TT.CATALOG || []).forEach(function (l) {
+      (byCourse[l.course] = byCourse[l.course] || []).push(l);
+    });
+    $('nLesson').innerHTML = '<option value="">(none)</option>' +
+      Object.keys(byCourse).map(function (slug) {
+        var course = (window.TT.COURSES || []).filter(function (c) { return c.slug === slug; })[0];
+        return '<optgroup label="' + esc(course ? course.title : slug) + '">' +
+          byCourse[slug].map(function (l) {
+            return '<option value="' + esc(l.key) + '">' + esc(l.title) + '</option>';
+          }).join('') + '</optgroup>';
+      }).join('');
+  }
+
+  function paint() {
+    var only = $('filter').value;
+    var list = only ? rows.filter(function (r) { return r.user_id === only; }) : rows;
+
+    if (!list.length) {
+      $('body').innerHTML = '<p class="greet-sub">Nothing written down yet. ' +
+        'Add a class above and it appears here, newest first.</p>';
+      return;
+    }
+
+    /* grouped by month, because that is how the record gets read back */
+    var byMonth = {};
+    list.forEach(function (r) {
+      var k = String(r.happened_on).slice(0, 7);
+      (byMonth[k] = byMonth[k] || []).push(r);
+    });
+
+    $('body').innerHTML = Object.keys(byMonth).sort().reverse().map(function (k) {
+      var mine = byMonth[k];
+      var mins = mine.reduce(function (a, r) { return a + (r.minutes || 0); }, 0);
+      var when = new Date(k + '-01T12:00:00')
+        .toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      return '<div class="mon">' + esc(when) +
+        '<span>' + mine.length + ' class' + (mine.length === 1 ? '' : 'es') +
+        (mins ? ' \u00B7 ' + (mins / 60).toFixed(1).replace('.0', '') + ' h' : '') +
+        '</span></div>' +
+        '<div class="wrapt"><table class="reg"><thead><tr>' +
+        '<th>Date</th><th>Learner</th><th>Lesson</th><th>Note</th><th></th>' +
+        '</tr></thead><tbody>' +
+        mine.map(function (r) {
+          return '<tr><td class="dt">' + esc(pretty(r.happened_on)) +
+            (r.minutes ? '<br><small style="color:var(--muted);font-weight:400">' +
+              r.minutes + ' min</small>' : '') + '</td>' +
+            '<td>' + esc(names[r.user_id] || 'a learner') + '</td>' +
+            '<td class="les">' + esc(r.lesson_key ? (titles[r.lesson_key] || r.lesson_key) : '\u2014') + '</td>' +
+            '<td class="note"><input type="text" data-note="' + r.id + '" value="' +
+              esc(r.note || '') + '" placeholder="a short note\u2026" ' +
+              'style="margin:0;padding:6px 9px;font-size:.84rem;width:100%"></td>' +
+            '<td><button class="x" data-del="' + r.id + '" title="Remove">&times;</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }).join('');
+
+    $('body').querySelectorAll('[data-note]').forEach(function (i) {
+      i.addEventListener('change', async function () {
+        var r = await TT.sb().from('class_log').update({ note: i.value })
+          .eq('id', Number(i.dataset.note));
+        if (r.error) { say(r.error.message, true); return; }
+        var hit = rows.filter(function (x) { return String(x.id) === i.dataset.note; })[0];
+        if (hit) hit.note = i.value;
+        say('Noted.');
+      });
+    });
+
+    $('body').querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        if (!confirm('Remove this class from the register?')) return;
+        var r = await TT.sb().from('class_log').delete().eq('id', Number(b.dataset.del));
+        if (r.error) { say(r.error.message, true); return; }
+        rows = rows.filter(function (x) { return String(x.id) !== b.dataset.del; });
+        paint(); say('Removed.');
+      });
+    });
+  }
+
+  async function start() {
+    if (!await TT.auth.guard()) return;
+    var me = await TT.auth.profile();
+    TT.shell.start(me);
+    if (!me || me.role !== 'teacher') {
+      document.querySelector('.regwrap').innerHTML =
+        '<h2>Class register</h2><p class="greet-sub">This page is the teacher\u2019s.</p>';
+      return;
+    }
+
+    $('nDate').value = new Date().toISOString().slice(0, 10);
+
+    try { await load(); }
+    catch (e) {
+      $('body').innerHTML = '<p class="greet-sub">The register is not switched on yet. ' +
+        'Run <b>upgrade-notes-inbox-register-payments.sql</b> in Supabase.</p>';
+      document.querySelector('.newrow').hidden = true;
+      return;
+    }
+
+    fillPickers();
+    paint();
+
+    $('filter').addEventListener('change', paint);
+
+    $('add').addEventListener('click', async function () {
+      var row = {
+        user_id: $('nWho').value,
+        happened_on: $('nDate').value,
+        lesson_key: $('nLesson').value || null,
+        minutes: Number($('nMin').value) || null,
+        note: ''
+      };
+      if (!row.user_id || !row.happened_on) { say('Pick a learner and a date.', true); return; }
+      this.disabled = true;
+      var r = await TT.sb().from('class_log').insert(row).select().single();
+      this.disabled = false;
+      if (r.error) { say(r.error.message, true); return; }
+      rows.unshift(r.data || Object.assign({ id: Date.now() }, row));
+      rows.sort(function (a, b) { return String(b.happened_on).localeCompare(String(a.happened_on)); });
+      paint(); say('Added.');
+    });
+
+    if (TT.paintIcons) TT.paintIcons();
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>

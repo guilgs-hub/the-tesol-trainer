@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Payments &middot; The TESOL Trainer</title>
+<link rel="icon" href="favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="platform/platform.css">
+<style>
+  .moneywrap{max-width:none}
+  .yearbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+  .yearbar h2{font-family:"Zilla Slab",Georgia,serif;font-size:1.3rem;margin:0}
+  .yearbar .sp{flex:1}
+
+  .grid{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+  table.pay{border-collapse:separate;border-spacing:0;font-size:.85rem;min-width:900px;width:100%}
+  table.pay th,table.pay td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);
+    padding:0;text-align:center;white-space:nowrap}
+  table.pay thead th{background:var(--mist);font-size:.72rem;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted);padding:9px 10px;position:sticky;top:0;z-index:2}
+  table.pay th.who{text-align:left;padding:9px 12px;position:sticky;left:0;z-index:3;
+    background:var(--mist);min-width:150px}
+  table.pay td.who{text-align:left;padding:8px 12px;position:sticky;left:0;z-index:1;
+    background:var(--surface);font-weight:600}
+  table.pay td.who small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+  table.pay tr.off td.who{opacity:.55}
+  table.pay tr.off td.who b::after{content:' · stopped';font-weight:400;font-size:.7rem;
+    color:var(--muted)}
+
+  .cell{width:100%;border:0;background:none;font:inherit;font-size:.85rem;text-align:center;
+    padding:9px 6px;cursor:pointer;min-height:36px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .cell:focus{outline:2px solid var(--peach);outline-offset:-2px}
+  td.m{padding:0}
+
+  table.pay tfoot td{background:#fdf3d8;font-weight:700;padding:10px;
+    font-variant-numeric:tabular-nums;border-top:2px solid var(--line)}
+  table.pay tfoot td.who{background:#fdf3d8}
+
+  .legend{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0 0;font-size:.8rem}
+  .legend label{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;
+    border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+  .legend input[type=color]{width:26px;height:22px;padding:0;border:1px solid var(--line);
+    border-radius:5px;background:none;cursor:pointer;margin:0}
+  .hint{font-size:.8rem;color:var(--muted);margin:10px 0 0;line-height:1.6}
+
+  .people{display:grid;gap:9px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:12px}
+  .prow{display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid var(--line);
+    border-radius:11px;background:var(--surface);font-size:.86rem}
+  .prow .nm{flex:1}
+  .prow input.rate{width:92px;margin:0;padding:6px 9px;font-size:.82rem;text-align:center}
+  .prow button{font:inherit;font-size:.74rem;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line);background:var(--mist);cursor:pointer;color:var(--muted)}
+  .prow button:hover{border-color:var(--rust);color:var(--rust)}
+  .prow.off{opacity:.62}
+
+  .cmenu{position:fixed;z-index:200;background:var(--surface);border:1px solid var(--line);
+    border-radius:12px;box-shadow:0 14px 38px rgba(43,37,32,.2);padding:9px;min-width:190px}
+  .cmenu input{margin:0 0 8px;padding:8px 10px;font-size:.88rem;text-align:center}
+  .cmenu button{display:flex;align-items:center;gap:9px;width:100%;font:inherit;font-size:.82rem;
+    padding:7px 9px;border:0;background:none;cursor:pointer;border-radius:8px;text-align:left}
+  .cmenu button:hover{background:var(--mist)}
+  .cmenu .sw{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.18);flex:none}
+  @media print{ .rail,.topbar,.legend,.people,.hint{display:none!important} }
+</style>
+</head>
+<body>
+
+<header class="topbar"></header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="me" id="me"></div>
+    <nav class="nav"></nav>
+  </aside>
+
+  <main class="main moneywrap">
+    <div class="yearbar">
+      <h2>Payments</h2>
+      <button class="iconbtn" id="prev" type="button" aria-label="Year before">&larr;</button>
+      <b id="yearLabel" style="font-size:1.05rem"></b>
+      <button class="iconbtn" id="next" type="button" aria-label="Year after">&rarr;</button>
+      <span class="sp"></span>
+      <span class="greet-sub" id="say"></span>
+    </div>
+
+    <div class="grid">
+      <table class="pay">
+        <thead><tr id="head"></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr id="foot"></tr></tfoot>
+      </table>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <p class="hint">
+      Click any amount to type a figure and set how it stands. Totals at the
+      bottom add up each month. Nothing here is a payment: it is your own
+      record of them.
+    </p>
+
+    <h3 class="sub" style="margin-top:30px">Who pays what</h3>
+    <p class="greet-sub" style="margin-bottom:0">
+      Write the rate however you think of it &mdash; 120/h, 400/m&ecirc;s. Stopping
+      someone keeps their history and takes them off the top of the list.
+    </p>
+    <div class="people" id="people"></div>
+  </main>
+</div>
+
+<script src="platform/vendor/supabase.js"></script>
+<script src="platform/config.js"></script>
+<script src="platform/auth.js"></script>
+<script src="platform/courses.js"></script>
+<script src="platform/catalog.js"></script>
+<script src="platform/students.js"></script>
+<script src="platform/icons.js"></script>
+<script src="platform/shell.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g,
+    function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+
+  var MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+                'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var STATES = [
+    { k:'none',   label:'Just a total' },
+    { k:'sent',   label:'Sent for payment' },
+    { k:'paid',   label:'Paid' },
+    { k:'unpaid', label:'Not paid' }
+  ];
+
+  var year = new Date().getFullYear();
+  var people = [], rates = {}, cells = {}, colours = {};
+
+  function say(t, bad) {
+    $('say').textContent = t || '';
+    $('say').style.color = bad ? 'var(--terracotta)' : 'var(--muted)';
+    if (t) setTimeout(function () { $('say').textContent = ''; }, 2600);
+  }
+
+  var money = function (n) {
+    if (n == null || n === '') return '';
+    return 'R$ ' + Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2 });
+  };
+
+  var ymOf = function (m) { return year + '-' + String(m + 1).padStart(2, '0'); };
+
+  /* ------------------------------------------------------------- loading */
+  async function load() {
+    var c = TT.sb();
+    people = await TT.students.list();
+
+    var pr = await c.from('pay_rates').select('*');
+    if (pr.error) throw pr.error;
+    rates = {};
+    (pr.data || []).forEach(function (r) { rates[r.user_id] = r; });
+
+    var pc = await c.from('pay_cells').select('*').like('ym', year + '-%');
+    if (pc.error) throw pc.error;
+    cells = {};
+    (pc.data || []).forEach(function (r) { cells[r.user_id + '|' + r.ym] = r; });
+
+    var tp = await c.from('teacher_prefs').select('colours').eq('id', 1).maybeSingle();
+    colours = (tp.data && tp.data.colours) ||
+      { none:'#ffffff', sent:'#f3e2cc', paid:'#cfe9d4', unpaid:'#f6cfcb' };
+  }
+
+  /* ------------------------------------------------------------- drawing */
+  function sorted() {
+    return people.slice().sort(function (a, b) {
+      var ao = rates[a.id] && rates[a.id].active === false;
+      var bo = rates[b.id] && rates[b.id].active === false;
+      if (ao !== bo) return ao ? 1 : -1;            /* stopped ones last */
+      return String(a.full_name).localeCompare(String(b.full_name));
+    });
+  }
+
+  function paint() {
+    $('yearLabel').textContent = year;
+
+    $('head').innerHTML = '<th class="who">Learner</th>' +
+      MONTHS.map(function (m) { return '<th>' + m.slice(0, 3) + '</th>'; }).join('') +
+      '<th>Year</th>';
+
+    $('rows').innerHTML = sorted().map(function (p) {
+      var rate = rates[p.id] || {};
+      var off = rate.active === false;
+      var yr = 0;
+      var tds = MONTHS.map(function (_, m) {
+        var cell = cells[p.id + '|' + ymOf(m)] || {};
+        if (cell.amount != null) yr += Number(cell.amount);
+        var bg = colours[cell.status || 'none'] || '#fff';
+        return '<td class="m" style="background:' + esc(bg) + '">' +
+          '<button class="cell" data-c="' + p.id + '|' + ymOf(m) + '">' +
+          (cell.amount != null ? money(cell.amount) : '') + '</button></td>';
+      }).join('');
+      return '<tr class="' + (off ? 'off' : '') + '">' +
+        '<td class="who"><b>' + esc(p.full_name) + '</b>' +
+        '<small>' + esc(rate.rate || 'no rate set') + '</small></td>' +
+        tds + '<td style="font-weight:700">' + (yr ? money(yr) : '') + '</td></tr>';
+    }).join('');
+
+    var grand = 0;
+    $('foot').innerHTML = '<td class="who">Total</td>' +
+      MONTHS.map(function (_, m) {
+        var t = 0;
+        people.forEach(function (p) {
+          var cell = cells[p.id + '|' + ymOf(m)];
+          if (cell && cell.amount != null) t += Number(cell.amount);
+        });
+        grand += t;
+        return '<td>' + (t ? money(t) : '') + '</td>';
+      }).join('') + '<td>' + (grand ? money(grand) : '') + '</td>';
+
+    $('legend').innerHTML = STATES.map(function (s) {
+      return '<label><input type="color" data-col="' + s.k + '" value="' +
+        esc(colours[s.k] || '#ffffff') + '">' + s.label + '</label>';
+    }).join('');
+
+    $('people').innerHTML = sorted().map(function (p) {
+      var rate = rates[p.id] || {};
+      var off = rate.active === false;
+      return '<div class="prow' + (off ? ' off' : '') + '">' +
+        '<span class="nm">' + esc(p.full_name) + '</span>' +
+        '<input class="rate" type="text" data-rate="' + p.id + '" value="' +
+          esc(rate.rate || '') + '" placeholder="120/h">' +
+        '<button type="button" data-stop="' + p.id + '">' +
+          (off ? 'Restart' : 'Stop') + '</button></div>';
+    }).join('');
+
+    wire();
+  }
+
+  /* ------------------------------------------------------------- editing */
+  var menu = null;
+  function shutMenu() { if (menu) { menu.remove(); menu = null; } }
+
+  function openCell(btn) {
+    shutMenu();
+    var id = btn.dataset.c, bits = id.split('|');
+    var cell = cells[id] || {};
+    var box = document.createElement('div');
+    box.className = 'cmenu';
+    box.innerHTML = '<input type="number" step="0.01" inputmode="decimal" id="cAmt" value="' +
+      (cell.amount != null ? cell.amount : '') + '" placeholder="amount">' +
+      STATES.map(function (s) {
+        return '<button type="button" data-s="' + s.k + '">' +
+          '<span class="sw" style="background:' + esc(colours[s.k]) + '"></span>' +
+          s.label + (cell.status === s.k ? ' ·' : '') + '</button>';
+      }).join('') +
+      '<button type="button" data-s="clear" style="color:var(--terracotta)">Clear this month</button>';
+    document.body.appendChild(box);
+
+    var r = btn.getBoundingClientRect();
+    box.style.left = Math.min(r.left, innerWidth - 210) + 'px';
+    box.style.top  = Math.min(r.bottom + 6, innerHeight - box.offsetHeight - 10) + 'px';
+    menu = box;
+    box.querySelector('#cAmt').focus();
+
+    box.querySelectorAll('[data-s]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var amt = box.querySelector('#cAmt').value;
+        shutMenu();
+        await saveCell(bits[0], bits[1], b.dataset.s === 'clear' ? null : amt,
+                       b.dataset.s === 'clear' ? 'none' : b.dataset.s);
+      });
+    });
+    box.querySelector('#cAmt').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        var amt = this.value; shutMenu();
+        saveCell(bits[0], bits[1], amt, cell.status || 'none');
+      }
+      if (e.key === 'Escape') shutMenu();
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (menu && !menu.contains(e.target) && !e.target.closest('.cell')) shutMenu();
+  });
+
+  async function saveCell(uid, ym, amount, status) {
+    var row = { user_id: uid, ym: ym,
+                amount: amount === null || amount === '' ? null : Number(amount),
+                status: status || 'none' };
+    var r = await TT.sb().from('pay_cells').upsert(row, { onConflict: 'user_id,ym' });
+    if (r.error) { say(r.error.message, true); return; }
+    cells[uid + '|' + ym] = row;
+    paint();
+  }
+
+  function wire() {
+    document.querySelectorAll('.cell').forEach(function (b) {
+      b.addEventListener('click', function (e) { e.stopPropagation(); openCell(b); });
+    });
+
+    document.querySelectorAll('[data-rate]').forEach(function (i) {
+      i.addEventListener('change', async function () {
+        var uid = i.dataset.rate;
+        var row = Object.assign({ active: true }, rates[uid] || {},
+                                { user_id: uid, rate: i.value.trim() });
+        delete row.updated_at;
+        var r = await TT.sb().from('pay_rates').upsert(row, { onConflict: 'user_id' });
+        if (r.error) { say(r.error.message, true); return; }
+        rates[uid] = row; say('Rate saved.'); paint();
+      });
+    });
+
+    document.querySelectorAll('[data-stop]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var uid = b.dataset.stop;
+        var was = rates[uid] || { user_id: uid };
+        var now = was.active === false;
+        var row = Object.assign({}, was, { user_id: uid, active: now,
+          started_on: now ? new Date().toISOString().slice(0, 10) : was.started_on,
+          stopped_on: now ? null : new Date().toISOString().slice(0, 10) });
+        delete row.updated_at;
+        var r = await TT.sb().from('pay_rates').upsert(row, { onConflict: 'user_id' });
+        if (r.error) { say(r.error.message, true); return; }
+        rates[uid] = row;
+        say(now ? 'Back on the list.' : 'Marked as stopped.');
+        paint();
+      });
+    });
+
+    document.querySelectorAll('[data-col]').forEach(function (i) {
+      i.addEventListener('change', async function () {
+        colours[i.dataset.col] = i.value;
+        var r = await TT.sb().from('teacher_prefs')
+          .upsert({ id: 1, colours: colours }, { onConflict: 'id' });
+        if (r.error) { say(r.error.message, true); return; }
+        say('Colour saved.'); paint();
+      });
+    });
+  }
+
+  /* --------------------------------------------------------------- start */
+  async function start() {
+    if (!await TT.auth.guard()) return;
+    var me = await TT.auth.profile();
+    TT.shell.start(me);
+    if (!me || me.role !== 'teacher') {
+      document.querySelector('.moneywrap').innerHTML =
+        '<h2>Payments</h2><p class="greet-sub">This page is the teacher\u2019s.</p>';
+      return;
+    }
+
+    $('prev').addEventListener('click', function () { year--; go(); });
+    $('next').addEventListener('click', function () { year++; go(); });
+
+    await go();
+  }
+
+  async function go() {
+    try { await load(); paint(); }
+    catch (e) {
+      document.querySelector('.grid').innerHTML =
+        '<p class="greet-sub" style="padding:18px">The payment record is not switched on yet. ' +
+        'Run <b>upgrade-notes-inbox-register-payments.sql</b> in Supabase.</p>';
+    }
+    if (TT.paintIcons) TT.paintIcons();
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>

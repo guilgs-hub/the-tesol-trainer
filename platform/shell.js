@@ -155,6 +155,8 @@
     { href: 'badges.html',         i: 'badges',    t: 'Badges' },
     { href: 'notes.html',          i: 'notes',     t: 'Notes' },
     { href: 'students.html',       i: 'students',  t: 'Students', teacher: true },
+    { href: 'register.html',       i: 'notes',     t: 'Register', teacher: true },
+    { href: 'money.html',          i: 'money',     t: 'Payments', teacher: true },
     { href: 'admin.html',          i: 'admin',     t: 'Admin',    teacher: true },
     { href: 'profile.html',        i: 'profile',   t: 'My profile' },
     { href: '#',                   i: 'live',      t: 'Live class', id: 'navLive' }

@@ -79,26 +79,67 @@
   /* --------------------------------------------------- learners' answers */
   var sent = {}, timer = null, pending = {};
 
+  function clean(s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+  /* an answer control the lesson engine made, however it is named */
+  var ANSWER_ATTRS = ['data-note', 'data-i', 'data-gap', 'data-stem', 'data-q'];
+  /* the smallest block that holds one question */
+  var ROW = 'li, tr, .qrow, .stem, .dlg, .vrow, .sentrow, .wf, .gapline, .qline, p';
+  function answerKey(el) {
+    for (var i = 0; i < ANSWER_ATTRS.length; i++) {
+      var v = el.getAttribute(ANSWER_ATTRS[i]);
+      if (v) return v;
+    }
+    return '';
+  }
+  /* the words of the question, with the learner's own typing taken out */
+  function rowWords(row) {
+    if (!row || !row.cloneNode) return '';
+    var copy = row.cloneNode(true);
+    var kill = copy.querySelectorAll('input, textarea, select, button, .fb, .sol, .answered-tag');
+    for (var i = 0; i < kill.length; i++) {
+      if (kill[i].parentNode) kill[i].parentNode.removeChild(kill[i]);
+    }
+    /* tags become spaces, so "<b>1</b>What" does not read as "1What" */
+    return clean(copy.innerHTML.replace(/<[^>]*>/g, ' ')
+                               .replace(/&nbsp;/g, ' ')
+                               .replace(/&[a-z]+;/g, ' ')).slice(0, 60);
+  }
+
   function label(el) {
-    var t = (el.getAttribute('aria-label') || el.getAttribute('data-note') ||
-             el.getAttribute('title') || '').trim();
-    if (t) return t;
+    var t = clean(el.getAttribute('aria-label') || el.getAttribute('title'));
+    if (t) return t.slice(0, 60);
     if (el.id) {
       var lab = document.querySelector('label[for="' + el.id + '"]');
-      if (lab) return lab.textContent.trim().slice(0, 60);
+      if (lab) return clean(lab.textContent).slice(0, 60);
     }
     var wrap = el.closest ? el.closest('label') : null;
-    if (wrap) return wrap.textContent.trim().slice(0, 60);
-    return el.id || el.name || '';
+    if (wrap) return clean(wrap.textContent).slice(0, 60);
+    var row = el.closest ? el.closest(ROW) : null;
+    var words = rowWords(row);
+    if (words) return words;
+    /* no words to show, but it still holds an answer: never drop it.
+       A bare engine key (q4, i12) means nothing to a teacher, so say
+       which answer it is within the activity instead. */
+    var k = answerKey(el);
+    if (!k) return el.id || el.name || '';
+    if (!/^[a-z]{0,3}\d+$/i.test(k)) return k;
+    var sec = el.closest ? el.closest('section.part, section[data-acc], .task, .panel, section') : null;
+    if (!sec) return k;
+    var boxes = sec.querySelectorAll('input[type=text], textarea');
+    if (boxes.length < 2) return 'Answer';
+    for (var i = 0; i < boxes.length; i++) if (boxes[i] === el) return 'Answer ' + (i + 1);
+    return k;
   }
   function words(el) {
     return (el.textContent || el.value || '').replace(/\s+/g, ' ').trim().slice(0, 70);
   }
   function near(el) {
-    /* the question this control belongs to, for the teacher's column */
-    var box = el.closest ? el.closest('[data-q], .q, .item, li, tr, .task, section') : null;
-    var head = box && box.querySelector ? box.querySelector('b, strong, h3, h4, .stem, legend') : null;
-    if (head) return head.textContent.replace(/\s+/g, ' ').trim().slice(0, 60);
+    /* the activity this control belongs to, for the teacher's Task column */
+    var sec = el.closest ? el.closest('section.part, section[data-acc], .task, .panel, section') : null;
+    var head = sec && sec.querySelector ? sec.querySelector('h2, h3, h4, legend') : null;
+    if (head) return clean(head.textContent).slice(0, 60);
     return pageName();
   }
 
@@ -146,7 +187,11 @@
     if (hit.id === 'ttLive' || hit.closest('#ttLive') || hit.closest('.tt-band')) return;
     var text = words(hit);
     if (!text) return;
-    push(near(hit), 'clicked', text);
+    var row = hit.closest(ROW);
+    var asked = rowWords(row);
+    /* a row that is only the options themselves names no question */
+    if (asked && asked.length < 4) asked = '';
+    push(near(hit), asked || 'clicked', text);
   }
 
   /* when they open a tip, a hint or an answer panel */

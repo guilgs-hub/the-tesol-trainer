@@ -21,7 +21,11 @@
   table{width:100%; border-collapse:collapse; font-size:.88rem}
   th,td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top}
   th{font-size:.74rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
-  td.val{font-weight:500}
+  td.val{font-weight:500; white-space:pre-wrap}
+  /* a name belongs on one line; the answer column takes the slack */
+  td.nm{white-space:nowrap; width:1%}
+  td.tk{white-space:nowrap; width:1%; color:var(--muted)}
+  td.it{max-width:22ch}
   .lessonname{font-size:.85rem; color:rgba(255,255,255,.8); margin-left:6px}
   .rowbtns{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
   .rowbtns .btn{width:auto; padding:10px 16px}

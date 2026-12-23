@@ -58,16 +58,114 @@
   }
   function liveHide() { var bar = $('#liveBar'); if (bar) bar.hidden = true; }
 
-  /* a learner's answers travel to the teacher as they are typed */
+  /* a learner's answers travel to the teacher as they are typed.
+     The lesson keeps each task's answers as one nested object; the
+     teacher needs one readable line per answer, under the real task
+     title, with a tick or a cross. */
+
+  /* every answer map, and the map that holds its result */
+  var ANSMAP = {
+    g:     { res: 'r',  fall: function (k) { return 'Gap ' + k; } },
+    lt:    { res: 'lr', fall: function (k) { return 'Item ' + k; } },
+    stems: { res: 'sr', fall: function (k) { return 'Word ' + k; } },
+    forms: { res: 'fr', fall: function (k) { return 'Form ' + k; } },
+    sent:  { res: '',   fall: function (k) { return 'Sentence ' + k; } },
+    q:     { res: 'qr', fall: function (k) { return 'Question ' + k; } },
+    p:     { res: 'r',  field: 'd', fall: function (k) { return 'Slot ' + k; } },
+    n:     { res: 'r',  fall: function (k) { return 'Item ' + k; } }
+  };
+
+  function taskById(id) {
+    var ts = (state.lesson && state.lesson.tasks) || [];
+    for (var i = 0; i < ts.length; i++) if (String(ts[i].id) === String(id)) return ts[i];
+    return null;
+  }
+  function findIn(list, k) {
+    if (!list || !list.length) return null;
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i];
+      if (!x || typeof x !== 'object') continue;
+      if (String(x.l) === String(k) || String(x.id) === String(k) ||
+          String(x.n) === String(k) || String(i) === String(k)) return x;
+    }
+    return null;
+  }
+  function plain(v) {
+    return String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function textOf(x, field) {
+    if (!x) return '';
+    if (field && x[field]) return plain(x[field]).slice(0, 60);
+    return plain(x.stem || x.q || x.prompt || x.noun || x.text || x.d || x.w ||
+                 x.letter || x.s || x.t || '').slice(0, 60);
+  }
+  /* the words of the question, so the teacher knows what was asked */
+  function itemText(t, k, fall, field) {
+    if (!t) return fall;
+    var lists = [t.pairs, t.stems, t.forms, t.gaps, t.grams, t.items, t.questions, t.quiz];
+    for (var i = 0; i < lists.length; i++) {
+      var hit = findIn(lists[i], k);
+      if (hit) { var s = textOf(hit, field); if (s) return s; }
+    }
+    return fall;
+  }
+  /* a dragged word arrives as its place in the list, not as the word */
+  function valText(t, mapKey, v) {
+    if (mapKey === 'p' && t && t.pairs && t.pairs[v] && t.pairs[v].w) return t.pairs[v].w;
+    return v;
+  }
+  function markOf(res) {
+    if (res === 'ok') return '  \u2713';
+    if (res === 'no') return '  \u2717';
+    if (res === 'shown') return '  (answer shown)';
+    return '';
+  }
+
+  function liveRows() {
+    var rows = [];
+    if (!state.lesson) return rows;
+    Object.keys(ans).forEach(function (key) {
+      var v = ans[key];
+      if (v === null || v === undefined || v === '') return;
+      var bits = String(key).split(':');
+      var note = bits[0] === 'n';
+      var t = taskById(note ? bits[1] : bits[0]);
+      var title = (t && t.title) || (note ? bits[1] : bits[0]);
+
+      if (note) {
+        rows.push({ t: title, i: bits[2] ? 'Note \u2014 ' + bits[2] : 'Notes', v: plain(v) });
+        return;
+      }
+      /* :rev, :show, :sel, :ord, :r0 and friends are how the page looks,
+         not what the learner answered */
+      if (bits.length > 1) return;
+      if (typeof v !== 'object') { rows.push({ t: title, i: 'Answer', v: plain(v) }); return; }
+
+      Object.keys(ANSMAP).forEach(function (mk) {
+        var sub = v[mk];
+        if (!sub || typeof sub !== 'object') return;
+        var res = (ANSMAP[mk].res && v[ANSMAP[mk].res]) || {};
+        Object.keys(sub).forEach(function (k) {
+          var a = sub[k];
+          if (a === '' || a === null || a === undefined) return;
+          var shown = plain(valText(t, mk, a));
+          var asked = itemText(t, k, ANSMAP[mk].fall(k), ANSMAP[mk].field);
+          /* a question that merely repeats the answer tells the teacher nothing */
+          if (asked.toLowerCase() === shown.toLowerCase()) asked = ANSMAP[mk].fall(k);
+          rows.push({ t: title, i: asked, v: shown + markOf(res[k]) });
+        });
+      });
+    });
+    return rows;
+  }
+
   function liveSend() {
     if (!live.on || live.role !== 'learner') return;
-    var t = state.lesson ? state.lesson.tasks[state.task] : null;
-    var taskKey = t ? (t.label || String(state.task)) : String(state.task);
-    Object.keys(ans).forEach(function (k) {
-      var v = JSON.stringify(ans[k]);
-      if (live.sent[k] === v) return;
-      live.sent[k] = v;
-      TT.live.answer(taskKey, k, typeof ans[k] === 'object' ? v : ans[k]);
+    liveRows().forEach(function (row) {
+      var k = row.t + '|' + row.i;
+      if (live.sent[k] === row.v) return;
+      live.sent[k] = row.v;
+      TT.live.answer(row.t, row.i, row.v);
     });
   }
 

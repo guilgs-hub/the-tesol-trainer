@@ -154,6 +154,7 @@
     { href: 'resources.html',      i: 'resources', t: 'Resources' },
     { href: 'badges.html',         i: 'badges',    t: 'Badges' },
     { href: 'notes.html',          i: 'notes',     t: 'Notes' },
+    { href: 'inbox.html',          i: 'inbox',     t: 'Inbox' },
     { href: 'students.html',       i: 'students',  t: 'Students', teacher: true },
     { href: 'register.html',       i: 'notes',     t: 'Register', teacher: true },
     { href: 'money.html',          i: 'money',     t: 'Payments', teacher: true },
@@ -348,6 +349,7 @@
     if (TT.paintIcons) TT.paintIcons(document);
     wireLive(profile);
     stepperise(document);
+    if (TT.alerts) TT.alerts.mount(profile);
   }
 
   TT.shell_chrome = chrome;

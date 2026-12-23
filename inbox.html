@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Inbox &middot; The TESOL Trainer</title>
+<link rel="icon" href="favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="platform/platform.css">
+<style>
+  .send{border:1px solid var(--line);border-radius:15px;background:var(--surface);
+    padding:17px 19px;margin-bottom:26px}
+  .send h2{font-family:"Zilla Slab",Georgia,serif;font-size:1.1rem;margin:0 0 3px}
+  .send .two{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:12px}
+  @media (max-width:700px){ .send .two{grid-template-columns:1fr} }
+  .send label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .send select,.send textarea{width:100%;margin:0;font-size:.9rem}
+  .send textarea{min-height:92px;padding:11px 13px;margin-top:12px}
+  .send .go{display:flex;gap:11px;align-items:center;flex-wrap:wrap;margin-top:13px}
+  .send .go .btn{width:auto}
+
+  .thread{display:grid;gap:11px}
+  .inmsg{border:1px solid var(--line);border-radius:14px;background:var(--surface);
+    padding:14px 17px}
+  .inmsg.unread{border-color:var(--terracotta);background:#fffaf6}
+  .inmsg header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;
+    font-size:.8rem}
+  .inmsg header b{font-family:"Zilla Slab",Georgia,serif;font-size:.98rem}
+  .inmsg header time{margin-left:auto;color:var(--muted);font-size:.75rem}
+  .inmsg header .new{background:var(--terracotta);color:#fff;font-size:.64rem;font-weight:700;
+    letter-spacing:.06em;padding:2px 8px;border-radius:999px}
+  .inmsg p{margin:0;white-space:pre-wrap;line-height:1.6}
+  .inmsg .lesson{display:inline-flex;align-items:center;gap:7px;margin-top:11px;
+    font-size:.84rem;font-weight:600;color:#fff;background:var(--rust);
+    padding:8px 14px;border-radius:999px;text-decoration:none}
+  .inmsg .lesson:hover{background:var(--terracotta)}
+  .inmsg .x{background:none;border:0;cursor:pointer;color:var(--muted);font-size:1rem;
+    padding:0 2px;margin-left:8px}
+  .inmsg .x:hover{color:var(--terracotta)}
+</style>
+</head>
+<body>
+
+<header class="topbar"></header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="me" id="me"></div>
+    <nav class="nav"></nav>
+  </aside>
+
+  <main class="main">
+    <h1 class="greet" id="title">Inbox</h1>
+    <p class="greet-sub" id="lede">&nbsp;</p>
+
+    <section class="send" id="sendBox" hidden>
+      <h2>Send a message</h2>
+      <p class="greet-sub" style="margin:0">
+        Attach a lesson and they get a button straight to it.
+      </p>
+      <div class="two">
+        <div>
+          <label for="who">To</label>
+          <select id="who"></select>
+        </div>
+        <div>
+          <label for="lesson">A lesson to go with it</label>
+          <select id="lesson"></select>
+        </div>
+      </div>
+      <textarea id="body" placeholder="Write your message&hellip;"></textarea>
+      <div class="go">
+        <button class="btn" id="send" type="button">Send it</button>
+        <span class="greet-sub" id="say"></span>
+      </div>
+    </section>
+
+    <div class="thread" id="thread"></div>
+  </main>
+</div>
+
+<script src="platform/vendor/supabase.js"></script>
+<script src="platform/config.js"></script>
+<script src="platform/auth.js"></script>
+<script src="platform/courses.js"></script>
+<script src="platform/catalog.js"></script>
+<script src="platform/students.js"></script>
+<script src="platform/icons.js"></script>
+<script src="platform/alerts.js"></script>
+<script src="platform/shell.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g,
+    function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+
+  var me = null, people = [], names = {}, lessons = {}, rows = [];
+
+  function say(t, bad) {
+    $('say').textContent = t || '';
+    $('say').style.color = bad ? 'var(--terracotta)' : 'var(--muted)';
+    if (t) setTimeout(function () { $('say').textContent = ''; }, 3000);
+  }
+
+  var when = function (t) {
+    var d = new Date(t), now = new Date();
+    var sameDay = d.toDateString() === now.toDateString();
+    return sameDay
+      ? d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+      : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  };
+
+  async function load() {
+    var c = TT.sb();
+    (window.TT.CATALOG || []).forEach(function (l) { lessons[l.key] = l; });
+
+    if (me.role === 'teacher') {
+      people = await TT.students.list();
+      people.forEach(function (p) { names[p.id] = p.full_name; });
+    }
+    names[me.id] = me.full_name;
+
+    var r = await c.from('messages').select('*').order('created_at', { ascending: false });
+    if (r.error) throw r.error;
+    rows = r.data || [];
+
+    /* fill in any name we do not have yet, so a learner sees who wrote */
+    var need = rows.map(function (m) { return m.from_id; })
+      .filter(function (id) { return !names[id]; });
+    if (need.length) {
+      var pr = await c.from('profiles').select('id, full_name').in('id', need);
+      if (!pr.error) (pr.data || []).forEach(function (p) { names[p.id] = p.full_name; });
+    }
+  }
+
+  function paint() {
+    var mine = me.role === 'teacher'
+      ? rows
+      : rows.filter(function (m) { return m.to_id === me.id; });
+
+    var unread = mine.filter(function (m) { return !m.read_at && m.to_id === me.id; }).length;
+    $('lede').textContent = !mine.length
+      ? (me.role === 'teacher'
+          ? 'Nothing sent yet. Write to a learner above.'
+          : 'No messages yet. Your teacher can write to you here.')
+      : mine.length + ' message' + (mine.length === 1 ? '' : 's') +
+        (unread ? ', ' + unread + ' unread' : '');
+
+    $('thread').innerHTML = mine.map(function (m) {
+      var les = lessons[m.lesson_key];
+      var isNew = !m.read_at && m.to_id === me.id;
+      var other = me.role === 'teacher'
+        ? 'To ' + (names[m.to_id] || 'a learner')
+        : (names[m.from_id] || 'Your teacher');
+      return '<article class="inmsg' + (isNew ? ' unread' : '') + '">' +
+        '<header><b>' + esc(other) + '</b>' +
+        (isNew ? '<span class="new">NEW</span>' : '') +
+        '<time>' + when(m.created_at) + '</time>' +
+        (me.role === 'teacher'
+          ? '<button class="x" data-del="' + m.id + '" title="Remove">&times;</button>' : '') +
+        '</header><p>' + esc(m.body) + '</p>' +
+        (les ? '<a class="lesson" href="' + esc(les.href) + '">' +
+               'Open ' + esc(les.title) + ' &rarr;</a>' : '') +
+        '</article>';
+    }).join('');
+
+    $('thread').querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        if (!confirm('Remove this message?')) return;
+        var r = await TT.sb().from('messages').delete().eq('id', Number(b.dataset.del));
+        if (r.error) { say(r.error.message, true); return; }
+        rows = rows.filter(function (m) { return String(m.id) !== b.dataset.del; });
+        paint();
+      });
+    });
+  }
+
+  async function markRead() {
+    var unread = rows.filter(function (m) { return m.to_id === me.id && !m.read_at; });
+    if (!unread.length) return;
+    var now = new Date().toISOString();
+    for (var i = 0; i < unread.length; i++) {
+      try {
+        await TT.sb().from('messages').update({ read_at: now }).eq('id', unread[i].id);
+        unread[i].read_at = now;
+      } catch (e) {}
+    }
+  }
+
+  function fillPickers() {
+    $('who').innerHTML = '<option value="*">Everybody</option>' +
+      people.map(function (p) {
+        return '<option value="' + p.id + '">' + esc(p.full_name) + '</option>';
+      }).join('');
+
+    var byCourse = {};
+    (window.TT.CATALOG || []).forEach(function (l) {
+      (byCourse[l.course] = byCourse[l.course] || []).push(l);
+    });
+    $('lesson').innerHTML = '<option value="">(none)</option>' +
+      Object.keys(byCourse).map(function (slug) {
+        var course = (window.TT.COURSES || []).filter(function (c) { return c.slug === slug; })[0];
+        return '<optgroup label="' + esc(course ? course.title : slug) + '">' +
+          byCourse[slug].map(function (l) {
+            return '<option value="' + esc(l.key) + '">' + esc(l.title) + '</option>';
+          }).join('') + '</optgroup>';
+      }).join('');
+  }
+
+  async function start() {
+    if (!await TT.auth.guard()) return;
+    me = await TT.auth.profile();
+    TT.shell.start(me);
+    if (!me) return;
+
+    if (me.role === 'teacher') {
+      $('title').textContent = 'Messages';
+      $('sendBox').hidden = false;
+    }
+
+    try { await load(); }
+    catch (e) {
+      $('lede').textContent = 'The inbox is not switched on yet. ' +
+        'Run upgrade-notes-inbox-register-payments.sql in Supabase.';
+      $('sendBox').hidden = true;
+      return;
+    }
+
+    if (me.role === 'teacher') fillPickers();
+    paint();
+    await markRead();
+
+    if (me.role === 'teacher') {
+      $('send').addEventListener('click', async function () {
+        var body = $('body').value.trim();
+        if (!body) { say('Write something first.', true); return; }
+        var to = $('who').value;
+        var targets = to === '*' ? people.map(function (p) { return p.id; }) : [to];
+        if (!targets.length) { say('No learners to write to.', true); return; }
+
+        this.disabled = true;
+        var batch = targets.map(function (id) {
+          return { from_id: me.id, to_id: id, body: body,
+                   lesson_key: $('lesson').value || null };
+        });
+        var r = await TT.sb().from('messages').insert(batch).select();
+        this.disabled = false;
+        if (r.error) { say(r.error.message, true); return; }
+        (r.data || batch).forEach(function (m) {
+          rows.unshift(Object.assign({ created_at: new Date().toISOString() }, m));
+        });
+        $('body').value = '';
+        say('Sent to ' + targets.length + ' learner' + (targets.length === 1 ? '' : 's') + '.');
+        paint();
+      });
+    }
+
+    if (TT.paintIcons) TT.paintIcons();
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>

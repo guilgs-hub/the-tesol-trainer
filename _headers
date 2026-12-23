@@ -26,3 +26,5 @@
   X-Robots-Tag: noindex, nofollow
 /register.html
   X-Robots-Tag: noindex, nofollow
+/inbox.html
+  X-Robots-Tag: noindex, nofollow
